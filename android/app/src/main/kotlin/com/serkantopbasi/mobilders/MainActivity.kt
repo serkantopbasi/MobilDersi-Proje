@@ -1,4 +1,4 @@
-package com.abonecep.mobile.abone_cep
+package com.serkantopbasi.mobilders
 
 import io.flutter.embedding.android.FlutterActivity
 
