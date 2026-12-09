@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function roleOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+    }
+    function isAdmin() { return signedIn() && roleOf(request.auth.uid) == 'admin'; }
+    function isModerator() {
+      return signedIn() && roleOf(request.auth.uid) in ['admin', 'moderator'];
+    }
+
+    // Kullanıcı profilleri
+    match /users/{uid} {
+      // Kendi profilini veya (moderatör/yönetici ise) herkesinkini okuyabilir.
+      allow read: if signedIn() && (request.auth.uid == uid || isModerator());
+
+      // Kayıt: yalnızca kendi dokümanını ve yalnızca role == 'user' ile oluşturabilir.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt'])
+        && request.resource.data.role == 'user'
+        && request.resource.data.email == request.auth.token.email;
+
+      // Güncelleme: kullanıcı rolünü değiştiremez; rolü yalnızca yönetici değiştirir.
+      allow update: if signedIn() && (
+        isAdmin() ||
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Varsayılan: açıkça izin verilmeyen her şey kapalı.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
