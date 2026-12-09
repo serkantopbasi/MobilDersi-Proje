@@ -29,6 +29,6 @@ Kaynak: `firestore.rules`. Arayüzde buton gizlemek tek başına yetki sayılmaz
 Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if false`). Yeni koleksiyon eklendikçe kural bu dosyaya ve bu tabloya eklenir.
 
 ## Bilinen sınırlar / yapılacaklar
-- Kurallar yazıldı ve söz dizimi doğrulandı; **projeye yayınlanmadı, emülatörle test edilmedi**.
+- Kurallar yazıldı, doğrulandı ve Firebase projesine **yayınlandı** (2026-12-09); emülatörle test edilmedi.
 - Rol atama ekranı (yönetici) henüz yok. Şimdilik ilk yönetici Firebase konsolundan elle atanır.
 - E-posta doğrulama ve şifre sıfırlama henüz yok.

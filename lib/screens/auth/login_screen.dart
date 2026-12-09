@@ -47,8 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.travel_explore,
-                        size: 64, color: Theme.of(context).colorScheme.primary),
+                    Image.asset('assets/logo/logo.png', height: 120),
                     const SizedBox(height: 12),
                     Text('Kayıp Eşya Takip',
                         textAlign: TextAlign.center,
