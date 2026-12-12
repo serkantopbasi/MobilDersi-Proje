@@ -5,6 +5,8 @@
 - Oturum Firebase tarafından saklanır; uygulama yeniden açılınca korunur. `AuthGate` oturuma göre Login veya Home gösterir.
 - Kod: `lib/services/auth_service.dart`, `lib/providers/auth_provider.dart`, `lib/screens/auth/`.
 
+- Şifre sıfırlama: `sendPasswordResetEmail`. Hesap var/yok bilgisi sızdırılmaz. Ayrıntı: `docs/prompts/login-screen.md`.
+
 ## Roller
 | Rol | Atama |
 |---|---|
@@ -31,4 +33,4 @@ Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if
 ## Bilinen sınırlar / yapılacaklar
 - Kurallar yazıldı, doğrulandı ve Firebase projesine **yayınlandı** (2026-12-09); emülatörle test edilmedi.
 - Rol atama ekranı (yönetici) henüz yok. Şimdilik ilk yönetici Firebase konsolundan elle atanır.
-- E-posta doğrulama ve şifre sıfırlama henüz yok.
+- E-posta doğrulama henüz yok. (Şifre sıfırlama eklendi, cihazda denenmedi.)

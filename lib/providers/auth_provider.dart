@@ -56,6 +56,30 @@ class AuthProvider extends ChangeNotifier {
         ),
       );
 
+  /// Şifre sıfırlama e-postası gönderir.
+  ///
+  /// Güvenlik: hesap var/yok bilgisi sızdırılmaz. `user-not-found` durumunda
+  /// da başarılıymış gibi davranılır (kullanıcı numaralandırma saldırısını önler).
+  Future<bool> sendPasswordReset(String email) async {
+    busy = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _service.sendPasswordReset(email);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') return true;
+      error = authErrorMessage(e);
+      return false;
+    } catch (e) {
+      error = authErrorMessage(e);
+      return false;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> signOut() => _service.signOut();
 
   void clearError() {

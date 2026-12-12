@@ -14,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailKey = GlobalKey<FormFieldState<String>>();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
@@ -27,8 +28,29 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    await context.read<AuthProvider>().signIn(_email.text, _password.text);
+    await context.read<AuthProvider>().signIn(_email.text.trim(), _password.text);
     // Başarılı girişte AuthGate otomatik olarak ana sayfaya geçer.
+  }
+
+  Future<void> _forgotPassword() async {
+    final auth = context.read<AuthProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (_email.text.trim().isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Önce e-posta adresini yaz.')),
+      );
+      return;
+    }
+    // Yalnızca e-posta alanı doğrulanır; şifre alanına bakılmaz.
+    if (!(_emailKey.currentState?.validate() ?? false)) return;
+    final ok = await auth.sendPasswordReset(_email.text.trim());
+    if (ok && mounted) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Şifre sıfırlama bağlantısı e-postana gönderildi.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -54,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: Theme.of(context).textTheme.headlineSmall),
                     const SizedBox(height: 32),
                     TextFormField(
+                      key: _emailKey,
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
@@ -102,6 +125,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text('Giriş yap'),
                     ),
                     const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: auth.busy ? null : _forgotPassword,
+                      child: const Text('Şifremi unuttum'),
+                    ),
                     TextButton(
                       onPressed: auth.busy
                           ? null

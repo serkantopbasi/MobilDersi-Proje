@@ -29,3 +29,5 @@ Kayıtta rol **her zaman** `user` yazılır; istemci başka rol gönderemez (kur
 ## Durum
 Kod yazıldı, analiz ve birim testleri geçti; cihazda test edilmedi.
 Güvenlik kuralları: `firestore.rules` (bkz. `06-authentication-authorization.md`), projeye yayınlandı.
+
+> Giriş ekranının ayrıntılı gereksinimleri: `docs/prompts/login-screen.md`.

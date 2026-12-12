@@ -41,6 +41,10 @@ class AuthService {
     });
   }
 
+  /// Şifre sıfırlama e-postası gönderir.
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: email.trim());
+
   Future<void> signOut() => _auth.signOut();
 
   Stream<AppUser?> watchProfile(String uid) =>
