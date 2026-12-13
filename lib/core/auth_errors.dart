@@ -24,5 +24,8 @@ String authErrorMessage(Object error) {
         return 'E-posta/şifre girişi Firebase\'de etkin değil.';
     }
   }
+  if (error is FirebaseException && error.code == 'permission-denied') {
+    return 'Hesap oluşturulamadı. Lütfen tekrar deneyin.';
+  }
   return 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.';
 }

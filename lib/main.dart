@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
@@ -23,10 +24,9 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Kayıp Eşya Takip',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.system,
         home: const AuthGate(),
       ),
     );
@@ -40,7 +40,10 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    if (auth.initializing) {
+    // Kayıt sırasında kimlik oluşur oluşmaz oturum açılır, profil biraz sonra yazılır;
+    // bu sürede "Profil bulunamadı" göstermemek için yükleniyor gösterilir.
+    if (auth.initializing ||
+        (auth.isSignedIn && auth.profile == null && auth.busy)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return auth.isSignedIn ? const HomeScreen() : const LoginScreen();

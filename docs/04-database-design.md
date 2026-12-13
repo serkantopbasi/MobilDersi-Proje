@@ -6,7 +6,7 @@ Hedef: en az 15 koleksiyon. Aşağıdaki tablo **şu an gerçekten kodlanmış**
 ### `users/{uid}`
 | Alan | Tip | Açıklama |
 |---|---|---|
-| `email` | string | Kayıt e-postası, sonradan değişmez |
+| `email` | string | Kayıt e-postası, **küçük harf**, sonradan değişmez (kural: `email == request.auth.token.email`) |
 | `displayName` | string | Ad soyad |
 | `role` | string | `admin` \| `moderator` \| `user` (varsayılan `user`) |
 | `createdAt` | timestamp | Sunucu zamanı |

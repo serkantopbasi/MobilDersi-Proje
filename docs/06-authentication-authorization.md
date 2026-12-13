@@ -5,6 +5,7 @@
 - Oturum Firebase tarafından saklanır; uygulama yeniden açılınca korunur. `AuthGate` oturuma göre Login veya Home gösterir.
 - Kod: `lib/services/auth_service.dart`, `lib/providers/auth_provider.dart`, `lib/screens/auth/`.
 
+- Kayıt: ad, e-posta, şifre; **e-posta küçük harfe çevrilir**, şifre en az 8 karakter + harf + rakam, profil yazılamazsa kimlik silinir. Ayrıntı: `docs/prompts/register-screen.md`.
 - Şifre sıfırlama: `sendPasswordResetEmail`. Hesap var/yok bilgisi sızdırılmaz. Ayrıntı: `docs/prompts/login-screen.md`.
 
 ## Roller

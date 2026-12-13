@@ -21,24 +21,39 @@ class AuthService {
     );
   }
 
-  /// Hesabı oluşturur ve `users/{uid}` dokümanını `role: user` ile yazar.
+  /// Kimliği ve `users/{uid}` profilini **birlikte** oluşturur.
+  ///
+  /// E-posta küçük harfe çevrilir: Firebase Auth küçük harfe çevirdiği için
+  /// `firestore.rules` (`email == request.auth.token.email`) aksi halde profili reddeder.
+  /// Profil yazılamazsa oluşan kimlik silinir (yarım hesap bırakılmaz).
   Future<void> register({
     required String displayName,
     required String email,
     required String password,
   }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final name = displayName.trim();
     final cred = await _auth.createUserWithEmailAndPassword(
-      email: email.trim(),
+      email: normalizedEmail,
       password: password,
     );
     final user = cred.user!;
-    await user.updateDisplayName(displayName.trim());
-    await _db.collection('users').doc(user.uid).set({
-      'email': email.trim(),
-      'displayName': displayName.trim(),
-      'role': UserRole.user.name,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    try {
+      await _db.collection('users').doc(user.uid).set({
+        'email': normalizedEmail,
+        'displayName': name,
+        'role': UserRole.user.name,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      await user.updateDisplayName(name);
+    } catch (_) {
+      try {
+        await user.delete();
+      } catch (_) {
+        // Silme de başarısızsa asıl hata önceliklidir.
+      }
+      rethrow;
+    }
   }
 
   /// Şifre sıfırlama e-postası gönderir.
