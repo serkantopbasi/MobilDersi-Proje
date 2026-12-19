@@ -129,6 +129,8 @@ Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
 | `score`* | int | 0–110 (bkz. `02` §5.4) |
 | `reasons`* | list<str> | ör. `["category","district","date"]` |
 | `status`* | str | `suggested` \| `confirmed` \| `dismissed` |
+| `lostOwnerId`*, `foundOwnerId`* | ref | ilan sahipleri (kural ve sorgu kolaylığı; `claims-handover` ile eklendi) |
+| `lostTitle`, `foundTitle` | str | denormalize ilan başlıkları |
 | `reviewedBy` | ref | moderatör |
 | `createdAt`*, `updatedAt` | ts | |
 Bütünlük: aynı (`lostItemId`,`foundItemId`) çifti **bir kez** (belge kimliği `"{lostItemId}_{foundItemId}"` yapılarak garanti edilir).
@@ -138,7 +140,9 @@ Bütünlük: aynı (`lostItemId`,`foundItemId`) çifti **bir kez** (belge kimli�
 |---|---|---|
 | `itemId`* | ref → `items` | `type == found` olmalı |
 | `itemOwnerId`* | ref | ilan sahibi (bulan), sorguda kolaylık |
+| `itemTitle`* | str | denormalize ilan başlığı |
 | `claimantId`* | ref | talep eden (= `createdBy`) |
+| `claimantName`* | str | denormalize talep eden adı (1–60) |
 | `evidence`* | str | 10–500, ayırt edici özellik |
 | `status`* | str | `pending` \| `approved` \| `rejected` \| `withdrawn` |
 | `finderNote` | str | bulanın incelemesi |
@@ -153,10 +157,14 @@ Bütünlük: belge kimliği `"{itemId}_{claimantId}"` → bir kullanıcı bir il
 | `claimId`* | ref → `claims` | kimlik = `claimId` (1–1) |
 | `itemId`* | ref | |
 | `finderId`*, `ownerId`* | ref | |
-| `method`* | str | `drop_off` \| `direct` |
+| `participants`* | list<ref> | `[finderId, ownerId]`; `array-contains` sorgusu için |
+| `itemTitle`* | str | denormalize |
+| `method` | str | `drop_off` \| `direct`; plan yapılana kadar boş |
 | `dropOffPointId` | ref → `drop_off_points` | `method == drop_off` ise zorunlu |
+| `dropOffPointName` | str | denormalize (nokta pasifleşse de görünür) |
+| `directApproved`* | bool | `direct` için moderatör onayı; varsayılan `false` |
 | `scheduledAt` | ts | planlanan zaman |
-| `status`* | str | `scheduled` \| `completed` \| `cancelled` |
+| `status`* | str | `planning` \| `scheduled` \| `completed` \| `cancelled` (`planning`: talep onaylandı, plan henüz yok) |
 | `finderConfirmed`*, `ownerConfirmed`* | bool | varsayılan `false` |
 | `completedBy` | ref | moderatör |
 | `completedAt` | ts | |
@@ -255,6 +263,10 @@ Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ila
 | `items` | `status` ↑, `createdAt` ↑ | moderatör kuyruğu (en eski önce) |
 | `claims` | `itemOwnerId` ↑, `status` ↑, `createdAt` ↓ | gelen talepler |
 | `claims` | `claimantId` ↑, `createdAt` ↓ | taleplerim |
+| `claims` | `status` ↑, `createdAt` ↑ | moderatör talep kuyruğu |
+| `matches` | `lostOwnerId` ↑, `createdAt` ↓ | eşleşme önerilerim |
+| `handovers` | `participants` (array-contains), `createdAt` ↓ | teslimlerim |
+| `handovers` | `status` ↑, `createdAt` ↑ | moderatör teslim kuyruğu |
 | `notifications` | `userId` ↑, `createdAt` ↓ | bildirim listesi |
 | `notifications` | `userId` ↑, `isRead` ↑ | okunmamış sayısı |
 | `matches` | `status` ↑, `score` ↓ | moderatör eşleşme kuyruğu |
@@ -271,7 +283,8 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 | `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). Ek alanlar (`phone`, `districtId`, `isBlocked`…) henüz yok; eklenince `firestore.rules` `users` create/update kuralı **genişletilmelidir** (şu an create yalnız 4 alana izin verir) |
 | `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
 | `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı ve **2026-12-19'da `mobilders-app`'e yayınlandı** (emülatörle test edilmedi). `reviewedBy` alanı eklendi |
-| Diğer 12 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
+| `matches`, `claims`, `handovers` | **Yalnızca doküman** (2026-12-19, `docs/modules/claims-handover.md`); kod/kural/dizin yok |
+| Diğer 9 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
 
 ## 8. Açık kararlar
 | No | Soru | Önerim |

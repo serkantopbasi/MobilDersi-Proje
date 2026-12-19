@@ -32,6 +32,7 @@ Ekranlar Firebase'e doğrudan erişmez; yalnızca provider üzerinden. Ayrıntı
 - [x] Rol bazlı gezinti ve ana sayfa – `docs/modules/navigation-dashboard.md` (kod + test; cihazda denenmedi)
 - [x] Referans veriler (kod + 148 test): `docs/modules/reference-data.md`. kurallar yayında, test edilmedi
 - [x] İlanlar (kod + 242 test): `docs/modules/items.md`. Kurallar ve dizinler 2026-12-19'da yayınlandı; cihazda uçtan uca denenmedi
+- [ ] Eşleşme, talep, teslim (`claims-handover`): **yalnızca PDD dokümanı yazıldı** (2026-12-19), kod sırada: `docs/modules/claims-handover.md`, `docs/prompts/claims-handover.md`
 - [ ] Veri modeli kodu (6/18 koleksiyon kodlandı)
 - [ ] Ekranlar (14/28 kodlandı)
 - [ ] Fotoğraf/ses depolama yöntemi: Storage erişimi teyit bekliyor
