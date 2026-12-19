@@ -1,6 +1,6 @@
 # Modül 05 – Eşleşme, Sahiplik Talebi ve Teslim (`claims-handover`)
 
-> Durum: **Yalnızca doküman yazıldı (2026-12-19). Kod, kural, dizin ve test YOK.** Ayrıntılı prompt: [`docs/prompts/claims-handover.md`](../prompts/claims-handover.md).
+> Durum: **Kodlandı, otomatik testler geçti (360/360 toplam; bu modülün ~118 yeni testi) (2026-12-19). Kurallar ve 7 dizin yazıldı, `firebase deploy --dry-run` ile derlendi ama FIREBASE'E YAYINLANMADI; emülatörde ve cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/claims-handover.md`](../prompts/claims-handover.md).
 > Kaynaklar: `02` §3 (US-20…24), §4, §5.1, §5.3, §5.4, §7 · `04` §3.9–3.11, §4, §5 · `05` S-13…S-16, S-22, S-23 · `03` ADR A-6, A-8.
 
 ## 1. Amaç ve kapsam
@@ -47,19 +47,21 @@ matches:   suggested ──moderatör──► confirmed | dismissed
 ## 5. Hata ve kenar durumları
 Aynı ilana ikinci talep → "Bu ilana zaten talepte bulundunuz." (kimlik çakışması) · kendi ilanına talep → engellenir (istemci + kural) · ilan artık `active` değil → "Bu ilan artık talep almıyor." · talep onaylanırken ilan zaten `matched` ise batch başarısız olur, moderatöre "İlan başka bir talebe verilmiş" gösterilir · teslim noktası pasif/silinmiş → seçilemez, eskisi adıyla görünür · çevrimdışı → yazma açık hata verir (`02` §6) · engelli hesap hiçbir yazma yapamaz · `viewer` taleple ilgili hiçbir şey görmez.
 
-## Bilinen sınırlar (şimdiden)
+## Bilinen sınırlar
 - Eşleşme puanı **istemcide**, yalnız onay anında hesaplanır; sonradan açılan/yeniden onaylanan ilanlar için bayat kalabilir. Kural, puanın doğruluğunu **zorlayamaz** (moderatör/admin yazabilir, kullanıcı yazamaz).
 - Bulan kişi, talep edenin kimliğini/iletişimini görmez; iletişim yalnız onaylı süreçte ve **mesajlaşma modülü gelince** mümkün olur. O zamana kadar taraflar yalnız teslim planı üzerinden koordine olur.
 - Aynı ilandaki rakip talepler otomatik reddedilmez; moderatör elle kapatır.
 - Kayıp ilan sahibi ilanı, teslimde otomatik `returned` olmaz (yalnız bulunan ilan); eşleşme `confirmed` ise kayıp ilanın kapatılması sonraki karar (Açık madde A-2).
 - Moderatör **kendi** talebini/ilanını onaylayabilir (items'taki bilinçli sınırla tutarlı; tek hesapla deneme).
-- Kurallar emülatörle test edilemeyecek; **Rules Playground ile elle** denenir.
+- Kurallar **yayınlanmadı** ve emülatörle **test edilmedi**. Özellikle `getAfter` ile çok belgeli batch doğrulamaları (talep onayı, teslim kapanışı/iptali) ilk gerçek denemede çalışmayabilir; **Rules Playground / emülatörle elle denenmeden yayına alınmamalı** (mevcut `items` kuralları da değiştiği için regresyon riski var).
+- Talebi olan kullanıcı, ilan `matched/returned` olunca ilan belgesini **okuyamaz** (kural eklenmedi); ekranlar bu yüzden denormalize `itemTitle` kullanır. Eşleşme önerisinden açılan ilan yayında değilse "İlan bulunamadı" görünür.
+- Eşleşme yazımı tek tek yapılır (batch değil): biri kural reddine takılırsa diğerleri yazılır.
 
 ## 6. İlişkiler
 Girdi: `items` (durum, tür, sahip), `reference-data` (`drop_off_points`, ilçe/kategori), `auth` (rol, `isBlocked`). Çıktı: `messaging-notifications` (talep/karar/teslim bildirimleri, talebe bağlı sohbet), `moderation` (günlük, şikayet), `reports-statistics` (çözülme oranı = `returned` / yayınlanan).
 
-## 7. Test özeti (plan; ayrıntı prompt §9)
-Model gidiş-dönüş, eşleşme puanı sınırları (59/60), talep doğrulayıcısı, provider (tek talep, durum geçişleri, batch çağrıları, yetki hatası), ekranlar (dört durum, rol × durum eylem matrisi, teslim planı onay akışı), kural elle kontrol listesi. **Henüz çalıştırılmadı.**
+## 7. Test özeti
+`claim_core_test` (puan, kimlik, doğrulayıcı, model; 23) · `claims_provider_test` (35) · `claims_screens_test` (talep formu, Taleplerim/Gelen, teslim planı, eşleşme önerileri, "Bu benim" matrisi; 38) · `claim_review_test` (moderasyon sekmeleri, talep/teslim kararları, onay→eşleşme; 22). Mevcut `dashboard`/`drop_off_points` testleri yeni kartlar için güncellendi. **Kurallar otomatik test EDİLMEDİ** (emülatör kurulu değil); prompt §9'daki Rules Playground listesi işaretsizdir. **Cihazda denenmedi.**
 
 ## Açık maddeler
 - **A-1 (kapandı, 2026-12-19):** `matches`/`claims`/`handovers` ek alanları `04` §3.9–3.11 ve §5'e işlendi.

@@ -108,6 +108,7 @@ Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
 | `reportCount`* | int | şikayet sayacı (varsayılan 0) |
 | `rejectionReason` | str | ret gerekçesi (3–300); sahibi düzenleyip yeniden gönderince silinir |
 | `reviewedBy` | ref → `users` | onaylayan/reddeden moderatör |
+| `matchedClaimId` | str | `matched/returned` iken onaylı talebin kimliği (= `handovers` kimliği); kurallar `getAfter` ile bununla doğrular (`claims-handover` ile eklendi) |
 | `expiresAt`* | ts | `app_settings.itemValidityDays` ile |
 | `createdBy`* | ref → `users` | |
 | `createdAt`*, `updatedAt`* | ts | |
@@ -283,7 +284,7 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 | `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). Ek alanlar (`phone`, `districtId`, `isBlocked`…) henüz yok; eklenince `firestore.rules` `users` create/update kuralı **genişletilmelidir** (şu an create yalnız 4 alana izin verir) |
 | `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
 | `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı ve **2026-12-19'da `mobilders-app`'e yayınlandı** (emülatörle test edilmedi). `reviewedBy` alanı eklendi |
-| `matches`, `claims`, `handovers` | **Yalnızca doküman** (2026-12-19, `docs/modules/claims-handover.md`); kod/kural/dizin yok |
+| `matches`, `claims`, `handovers` | **Kodlandı** (`lib/models/claim_models.dart`, 3 repository, `ClaimsProvider`). Kurallar ve 7 dizin yazıldı, `firebase deploy --dry-run` ile derlendi; **yayınlanmadı**, emülatörle test edilmedi. `items` kurallarına `matched`/`returned` geçişleri ve `matchedClaimId` eklendi |
 | Diğer 9 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
 
 ## 8. Açık kararlar

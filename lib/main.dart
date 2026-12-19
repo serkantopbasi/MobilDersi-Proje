@@ -4,14 +4,19 @@ import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'providers/claims_provider.dart';
 import 'providers/items_provider.dart';
 import 'providers/reference_provider.dart';
+import 'repositories/claim_repository.dart';
+import 'repositories/handover_repository.dart';
 import 'repositories/item_repository.dart';
+import 'repositories/match_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'services/auth_service.dart';
+import 'widgets/claims_scope.dart';
 import 'widgets/items_scope.dart';
 import 'widgets/reference_scope.dart';
 
@@ -33,6 +38,9 @@ class MyApp extends StatelessWidget {
             create: (_) => ReferenceProvider(FirestoreReferenceRepository())),
         ChangeNotifierProvider(
             create: (_) => ItemsProvider(FirestoreItemRepository())),
+        ChangeNotifierProvider(
+            create: (_) => ClaimsProvider(FirestoreClaimRepository(),
+                FirestoreMatchRepository(), FirestoreHandoverRepository())),
       ],
       child: MaterialApp(
         title: 'Bulan Var',
@@ -61,6 +69,7 @@ class AuthGate extends StatelessWidget {
     }
     if (!auth.isSignedIn) return const LoginScreen();
     if (auth.profile?.isBlocked == true) return const BlockedScreen();
-    return const ReferenceScope(child: ItemsScope(child: AppShell()));
+    return const ReferenceScope(
+        child: ItemsScope(child: ClaimsScope(child: AppShell())));
   }
 }

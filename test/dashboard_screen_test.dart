@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobil_ders_projesi/core/role_access.dart';
 import 'package:mobil_ders_projesi/models/app_user.dart';
+import 'package:mobil_ders_projesi/screens/claims/claims_screen.dart';
+import 'package:mobil_ders_projesi/screens/claims/match_suggestions_screen.dart';
 import 'package:mobil_ders_projesi/screens/home/dashboard_screen.dart';
 import 'package:mobil_ders_projesi/screens/items/items_screen.dart';
 import 'package:mobil_ders_projesi/screens/shell/app_shell.dart';
@@ -13,8 +15,11 @@ void main() {
   Future<AppTab?> pumpDash(WidgetTester t, UserRole r,
       {String name = 'Ayşe Yılmaz', double scale = 1}) async {
     final a = FakeAuthProvider()..profile = testUser(role: r, name: name);
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await t.pumpWidget(
-        wrap(DashboardScreen(onOpenTab: (_) {}), a, textScale: scale));
+        wrapAll(DashboardScreen(onOpenTab: (_) {}), a, textScale: scale));
     return null;
   }
 
@@ -29,10 +34,27 @@ void main() {
   });
 
   const cards = {
-    UserRole.user: ['Kayıp ilanı ver', 'Bulunan eşya ilanı ver', 'Taleplerim'],
+    UserRole.user: [
+      'Kayıp ilanı ver',
+      'Bulunan eşya ilanı ver',
+      'Taleplerim',
+      'Eşleşme önerilerim'
+    ],
     UserRole.viewer: ['İlanlara göz at'],
-    UserRole.moderator: ['Onay bekleyen ilanlar', 'Talepler', 'Şikayetler'],
-    UserRole.admin: ['Kullanıcılar', 'Tanımlar', 'Raporlar'],
+    UserRole.moderator: [
+      'Onay bekleyen ilanlar',
+      'Talepler',
+      'Şikayetler',
+      'Taleplerim',
+      'Eşleşme önerilerim'
+    ],
+    UserRole.admin: [
+      'Kullanıcılar',
+      'Tanımlar',
+      'Raporlar',
+      'Taleplerim',
+      'Eşleşme önerilerim'
+    ],
   };
 
   for (final r in UserRole.values) {
@@ -40,7 +62,10 @@ void main() {
       await pumpDash(t, r);
       for (final e in cards.entries) {
         for (final title in e.value) {
-          expect(find.text(title), e.key == r ? findsOneWidget : findsNothing,
+          // Ortak kartlar (ör. "Taleplerim") birden çok rolde bulunur.
+          final shown = cards[r]!.contains(title);
+          expect(find.text(title, skipOffstage: false),
+              shown ? findsOneWidget : findsNothing,
               reason: '${e.key.name}/$title ($r bakıyor)');
         }
       }
@@ -57,11 +82,17 @@ void main() {
     expect(find.byType(ItemsScreen), findsOneWidget);
   });
 
-  testWidgets('D-7b sekmesiz kart "yakında" bildirimi gösterir', (t) async {
+  testWidgets('D-7b "Taleplerim" ve "Eşleşme önerilerim" kartları ekranlarını açar',
+      (t) async {
     await pumpDash(t, UserRole.user);
     await t.tap(find.text('Taleplerim'));
-    await t.pump();
-    expect(find.text('Bu bölüm yakında eklenecek.'), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(find.byType(ClaimsScreen), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Eşleşme önerilerim'));
+    await t.pumpAndSettle();
+    expect(find.byType(MatchSuggestionsScreen), findsOneWidget);
   });
 
   testWidgets('D-8 yazı %200: taşma hatası yok', (t) async {

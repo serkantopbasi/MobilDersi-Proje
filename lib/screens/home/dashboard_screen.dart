@@ -6,6 +6,8 @@ import '../../core/role_access.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/empty_state.dart';
+import '../claims/claims_screen.dart';
+import '../claims/match_suggestions_screen.dart';
 import '../items/my_items_screen.dart';
 import '../reference/drop_off_points_screen.dart';
 
@@ -29,6 +31,12 @@ class DashboardScreen extends StatelessWidget {
   static const _myItemsTitle = 'İlanlarım';
   static const _myItems =
       _DashboardCard(Icons.list_alt_outlined, _myItemsTitle);
+  static const _claimsTitle = 'Taleplerim';
+  static const _claims =
+      _DashboardCard(Icons.assignment_outlined, _claimsTitle);
+  static const _matchesTitle = 'Eşleşme önerilerim';
+  static const _matches =
+      _DashboardCard(Icons.link, _matchesTitle);
   static const _dropOffTitle = 'Teslim noktaları';
   static const _dropOff =
       _DashboardCard(Icons.place_outlined, _dropOffTitle);
@@ -39,7 +47,8 @@ class DashboardScreen extends StatelessWidget {
       _DashboardCard(
           Icons.inventory_2_outlined, 'Bulunan eşya ilanı ver', AppTab.create),
       _myItems,
-      _DashboardCard(Icons.assignment_outlined, 'Taleplerim'),
+      _claims,
+      _matches,
       _dropOff,
     ],
     UserRole.viewer: [
@@ -53,6 +62,8 @@ class DashboardScreen extends StatelessWidget {
           Icons.verified_user_outlined, 'Talepler', AppTab.moderation),
       _DashboardCard(Icons.flag_outlined, 'Şikayetler', AppTab.moderation),
       _myItems,
+      _claims,
+      _matches,
       _dropOff,
     ],
     UserRole.admin: [
@@ -60,6 +71,8 @@ class DashboardScreen extends StatelessWidget {
       _DashboardCard(Icons.tune, 'Tanımlar', AppTab.admin),
       _DashboardCard(Icons.bar_chart, 'Raporlar', AppTab.admin),
       _myItems,
+      _claims,
+      _matches,
       _dropOff,
     ],
   };
@@ -109,6 +122,12 @@ class DashboardScreen extends StatelessWidget {
                       } else if (card.title == _myItemsTitle) {
                         Navigator.of(context).push(MaterialPageRoute<void>(
                             builder: (_) => const MyItemsScreen()));
+                      } else if (card.title == _claimsTitle) {
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => const ClaimsScreen()));
+                      } else if (card.title == _matchesTitle) {
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => const MatchSuggestionsScreen()));
                       } else if (card.title == _dropOffTitle) {
                         Navigator.of(context).push(MaterialPageRoute<void>(
                             builder: (_) => const DropOffPointsScreen()));

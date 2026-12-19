@@ -5,7 +5,7 @@ enum ItemType {
   lost,
   found;
 
-  static ItemType fromString(String? v) =>
+  static ItemType fromString(Object? v) =>
       ItemType.values.firstWhere((t) => t.name == v, orElse: () => ItemType.lost);
 
   String get label => this == ItemType.lost ? 'Kayıp' : 'Bulunan';
@@ -29,7 +29,7 @@ enum ItemStatus {
   final String label;
 
   /// Bilinmeyen değer güvenli tarafta kalır: `removed` (gizli).
-  static ItemStatus fromString(String? v) => ItemStatus.values
+  static ItemStatus fromString(Object? v) => ItemStatus.values
       .firstWhere((s) => s.value == v, orElse: () => ItemStatus.removed);
 }
 
@@ -86,6 +86,7 @@ class Item {
     this.rejectionReason,
     required this.expiresAt,
     this.reviewedBy,
+    this.matchedClaimId,
     required this.createdBy,
     this.createdAt,
     this.updatedAt,
@@ -109,6 +110,9 @@ class Item {
   final String? rejectionReason;
   final DateTime expiresAt;
   final String? reviewedBy;
+
+  /// Teslime giden onaylı talebin kimliği (yalnız `matched`/`returned` iken dolu).
+  final String? matchedClaimId;
   final String createdBy;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -121,8 +125,8 @@ class Item {
 
     return Item(
       id: id,
-      type: ItemType.fromString(m['type'] as String?),
-      status: ItemStatus.fromString(m['status'] as String?),
+      type: ItemType.fromString(m['type']),
+      status: ItemStatus.fromString(m['status']),
       title: _s(m['title']),
       description: _s(m['description']),
       categoryId: _s(m['categoryId']),
@@ -140,6 +144,7 @@ class Item {
       rejectionReason: opt('rejectionReason'),
       expiresAt: _date(m['expiresAt']),
       reviewedBy: opt('reviewedBy'),
+      matchedClaimId: opt('matchedClaimId'),
       createdBy: _s(m['createdBy']),
       createdAt: m['createdAt'] is Timestamp ? _date(m['createdAt']) : null,
       updatedAt: m['updatedAt'] is Timestamp ? _date(m['updatedAt']) : null,

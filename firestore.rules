@@ -169,6 +169,30 @@ service cloud.firestore {
             && isStr(request.resource.data.rejectionReason, 3, 300))
         );
     }
+    // Talep onayında ilan active -> matched (aynı batch'te talep approved olmalı).
+    function staffMatchesItem(id) {
+      return isModerator() && resource.data.status == 'active' && resource.data.type == 'found'
+        && request.resource.data.status == 'matched'
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'matchedClaimId', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && isStr(request.resource.data.matchedClaimId, 3, 200)
+        && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.matchedClaimId)).data.status == 'approved'
+        && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.matchedClaimId)).data.itemId == id;
+    }
+    // Teslim kapanışı: matched -> returned (teslim completed) veya matched -> active (teslim cancelled).
+    function staffClosesDelivery() {
+      return isModerator() && resource.data.status == 'matched'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.status == 'returned'
+            && getAfter(/databases/$(database)/documents/handovers/$(resource.data.matchedClaimId)).data.status == 'completed')
+          ||
+          (request.resource.data.status == 'active'
+            && getAfter(/databases/$(database)/documents/handovers/$(resource.data.matchedClaimId)).data.status == 'cancelled')
+        );
+    }
     match /items/{id} {
       allow read: if signedIn() && (
         resource.data.status == 'active'
@@ -184,10 +208,208 @@ service cloud.firestore {
         && !('rejectionReason' in request.resource.data.keys())
         && !('reviewedBy' in request.resource.data.keys());
       allow update: if signedIn() && notBlocked()
-        && (ownerEditsItem() || ownerClosesItem() || staffReviewsItem());
+        && (ownerEditsItem() || ownerClosesItem() || staffReviewsItem()
+          || staffMatchesItem(id) || staffClosesDelivery());
       allow delete: if signedIn() && notBlocked()
         && resource.data.createdBy == request.auth.uid
         && resource.data.status in ['pending', 'rejected'];
+    }
+
+
+    // ---- Eşleşme, talep ve teslim (docs/prompts/claims-handover.md §4.1) ----
+    // `viewer` bu koleksiyonların hiçbirini okuyamaz/yazamaz.
+    function itemDoc(id) { return get(/databases/$(database)/documents/items/$(id)).data; }
+    function claimAfter(id) { return getAfter(/databases/$(database)/documents/claims/$(id)).data; }
+    function canClaim() {
+      return signedIn() && notBlocked()
+        && roleOf(request.auth.uid) in ['user', 'moderator', 'admin'];
+    }
+
+    function claimKeys() {
+      return ['itemId', 'itemTitle', 'itemOwnerId', 'claimantId', 'claimantName', 'evidence',
+              'status', 'createdAt', 'updatedAt'];
+    }
+    function validClaimCreate(d, id) {
+      return d.keys().hasOnly(claimKeys()) && d.keys().hasAll(claimKeys())
+        && d.itemId is string && id == d.itemId + '_' + request.auth.uid
+        && d.claimantId == request.auth.uid
+        && d.status == 'pending'
+        && isStr(d.evidence, 10, 500) && isStr(d.claimantName, 1, 60) && isStr(d.itemTitle, 1, 80)
+        && d.createdAt == request.time && d.updatedAt == request.time
+        && exists(/databases/$(database)/documents/items/$(d.itemId))
+        && itemDoc(d.itemId).type == 'found'
+        && itemDoc(d.itemId).status == 'active'
+        && itemDoc(d.itemId).createdBy == d.itemOwnerId
+        && d.itemOwnerId != request.auth.uid;
+    }
+    function claimantWithdraws() {
+      return resource.data.claimantId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'withdrawn'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+    function finderNotesClaim() {
+      return resource.data.itemOwnerId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['finderNote', 'updatedAt'])
+        && isStr(request.resource.data.finderNote, 1, 300)
+        && request.resource.data.updatedAt == request.time;
+    }
+    function staffDecidesClaim(id) {
+      return isModerator() && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'decisionNote', 'decidedBy', 'updatedAt'])
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.status == 'approved'
+            && (!('decisionNote' in request.resource.data.keys())
+                || isStr(request.resource.data.decisionNote, 3, 300))
+            && getAfter(/databases/$(database)/documents/items/$(resource.data.itemId)).data.status == 'matched'
+            && getAfter(/databases/$(database)/documents/handovers/$(id)).data.status == 'planning')
+          ||
+          (request.resource.data.status == 'rejected'
+            && isStr(request.resource.data.decisionNote, 3, 300))
+        );
+    }
+    // Teslim iptalinde onaylı talep reddedilir (aynı batch'te teslim cancelled olmalı).
+    function staffCancelsApprovedClaim(id) {
+      return isModerator() && resource.data.status == 'approved'
+        && request.resource.data.status == 'rejected'
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'decisionNote', 'decidedBy', 'updatedAt'])
+        && isStr(request.resource.data.decisionNote, 3, 300)
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/handovers/$(id)).data.status == 'cancelled';
+    }
+    match /claims/{id} {
+      allow read: if signedIn() && (
+        resource.data.claimantId == request.auth.uid
+        || resource.data.itemOwnerId == request.auth.uid
+        || isModerator());
+      allow create: if canClaim() && validClaimCreate(request.resource.data, id);
+      allow update: if signedIn() && notBlocked()
+        && (claimantWithdraws() || finderNotesClaim() || staffDecidesClaim(id)
+            || staffCancelsApprovedClaim(id));
+      allow delete: if false;
+    }
+
+    function matchKeys() {
+      return ['lostItemId', 'foundItemId', 'lostOwnerId', 'foundOwnerId', 'lostTitle', 'foundTitle',
+              'score', 'reasons', 'status', 'createdAt', 'updatedAt'];
+    }
+    function validMatchCreate(d, id) {
+      return d.keys().hasOnly(matchKeys()) && d.keys().hasAll(matchKeys())
+        && d.lostItemId is string && d.foundItemId is string
+        && id == d.lostItemId + '_' + d.foundItemId
+        && itemDoc(d.lostItemId).type == 'lost' && itemDoc(d.foundItemId).type == 'found'
+        && d.lostOwnerId == itemDoc(d.lostItemId).createdBy
+        && d.foundOwnerId == itemDoc(d.foundItemId).createdBy
+        && isStr(d.lostTitle, 1, 80) && isStr(d.foundTitle, 1, 80)
+        && d.score is int && d.score >= 0 && d.score <= 110
+        && d.reasons is list && d.reasons.size() <= 6
+        && d.status == 'suggested'
+        && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+    match /matches/{id} {
+      allow read: if signedIn() && (resource.data.lostOwnerId == request.auth.uid || isModerator());
+      allow create: if canWriteStaff() && validMatchCreate(request.resource.data, id);
+      allow update: if canWriteStaff() && resource.data.status == 'suggested'
+        && request.resource.data.status in ['confirmed', 'dismissed']
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reviewedBy', 'updatedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    function handoverKeys() {
+      return ['claimId', 'itemId', 'itemTitle', 'finderId', 'ownerId', 'participants', 'status',
+              'directApproved', 'finderConfirmed', 'ownerConfirmed', 'createdAt', 'updatedAt'];
+    }
+    function validHandoverCreate(d, id) {
+      return d.keys().hasOnly(handoverKeys()) && d.keys().hasAll(handoverKeys())
+        && d.claimId == id
+        && claimAfter(id).status == 'approved'
+        && claimAfter(id).itemId == d.itemId
+        && claimAfter(id).itemOwnerId == d.finderId
+        && claimAfter(id).claimantId == d.ownerId
+        && isStr(d.itemTitle, 1, 80)
+        && d.participants == [d.finderId, d.ownerId]
+        && d.status == 'planning'
+        && d.directApproved == false && d.finderConfirmed == false && d.ownerConfirmed == false
+        && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+    function participantPlans() {
+      return request.auth.uid in resource.data.participants
+        && resource.data.status in ['planning', 'scheduled']
+        && request.resource.data.status == 'scheduled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'method', 'dropOffPointId', 'dropOffPointName', 'scheduledAt', 'status',
+            'directApproved', 'finderConfirmed', 'ownerConfirmed', 'updatedAt'])
+        && request.resource.data.directApproved == false
+        && request.resource.data.finderConfirmed == false
+        && request.resource.data.ownerConfirmed == false
+        && request.resource.data.scheduledAt is timestamp
+        && request.resource.data.scheduledAt > request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.method == 'drop_off'
+            && activeRef('drop_off_points', request.resource.data.dropOffPointId)
+            && isStr(request.resource.data.dropOffPointName, 1, 80))
+          ||
+          (request.resource.data.method == 'direct'
+            && !('dropOffPointId' in request.resource.data.keys())
+            && !('dropOffPointName' in request.resource.data.keys()))
+        );
+    }
+    function participantConfirms() {
+      return resource.data.status == 'scheduled'
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource.data.finderId == request.auth.uid
+            && resource.data.finderConfirmed == false && request.resource.data.finderConfirmed == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['finderConfirmed', 'updatedAt']))
+          ||
+          (resource.data.ownerId == request.auth.uid
+            && resource.data.ownerConfirmed == false && request.resource.data.ownerConfirmed == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerConfirmed', 'updatedAt']))
+        );
+    }
+    function staffApprovesDirect() {
+      return isModerator() && resource.data.status == 'scheduled' && resource.data.method == 'direct'
+        && resource.data.directApproved == false && request.resource.data.directApproved == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['directApproved', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+    function staffCompletesHandover() {
+      return isModerator() && resource.data.status == 'scheduled'
+        && resource.data.finderConfirmed == true && resource.data.ownerConfirmed == true
+        && (resource.data.method != 'direct' || resource.data.directApproved == true)
+        && request.resource.data.status == 'completed'
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'completedBy', 'completedAt', 'updatedAt'])
+        && request.resource.data.completedBy == request.auth.uid
+        && request.resource.data.completedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/items/$(resource.data.itemId)).data.status == 'returned';
+    }
+    function staffCancelsHandover() {
+      return isModerator() && resource.data.status in ['planning', 'scheduled']
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/items/$(resource.data.itemId)).data.status == 'active';
+    }
+    match /handovers/{id} {
+      allow read: if signedIn() && (request.auth.uid in resource.data.participants || isModerator());
+      allow create: if canWriteStaff() && validHandoverCreate(request.resource.data, id);
+      allow update: if signedIn() && notBlocked()
+        && (participantPlans() || participantConfirms() || staffApprovesDirect()
+            || staffCompletesHandover() || staffCancelsHandover());
+      allow delete: if false;
     }
 
     // Varsayılan: açıkça izin verilmeyen her şey kapalı.

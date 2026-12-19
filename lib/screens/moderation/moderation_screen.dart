@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
+import '../../providers/claims_provider.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -10,8 +11,9 @@ import '../../widgets/error_banner.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/role_guard.dart';
 import '../items/item_detail_screen.dart';
+import 'claim_review_tabs.dart';
 
-/// Moderasyon (S-21): onay bekleyen ilanlar, en eski önce.
+/// Moderasyon: İlanlar (S-21, en eski önce) · Talepler · Eşleşmeler · Teslimler (S-22/S-23).
 class ModerationScreen extends StatelessWidget {
   const ModerationScreen({super.key});
 
@@ -24,7 +26,38 @@ class ModerationScreen extends StatelessWidget {
         body: const EmptyState(
             icon: Icons.lock_outline, title: 'Bu sayfaya erişim izniniz yok.'),
       ),
-      child: const _Queue(),
+      child: const _Hub(),
+    );
+  }
+}
+
+class _Hub extends StatelessWidget {
+  const _Hub();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = context.watch<ItemsProvider>();
+    final claims = context.watch<ClaimsProvider>();
+    String label(String t, int n) => n > 0 ? '$t ($n)' : t;
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Moderasyon (${items.pendingItems.length})'),
+          bottom: TabBar(isScrollable: true, tabs: [
+            const Tab(text: 'İlanlar'),
+            Tab(text: label('Talepler', claims.pendingClaims.length)),
+            Tab(text: label('Eşleşmeler', claims.suggestedMatches.length)),
+            Tab(text: label('Teslimler', claims.openHandovers.length)),
+          ]),
+        ),
+        body: const TabBarView(children: [
+          _Queue(),
+          ClaimReviewTab(),
+          MatchReviewTab(),
+          HandoverReviewTab(),
+        ]),
+      ),
     );
   }
 }
@@ -67,9 +100,6 @@ class _Queue extends StatelessWidget {
         ],
       );
     }
-    return Scaffold(
-      appBar: AppBar(title: Text('Moderasyon (${items.pendingItems.length})')),
-      body: body,
-    );
+    return body;
   }
 }

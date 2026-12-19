@@ -50,10 +50,10 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 | S-10 ✔ | İlan ver / düzenle (Kayıp–Bulundu seçimi, form, **≤ 3 fotoğraf** seçici (fotoğraf modülünde; şimdilik yok), ayırt edici özellik uyarısı) | U M A | items, categories, districts, neighborhoods | items |
 | S-11 ✔ | İlanlarım (durum rozetleri, düzenle/kapat/sil) | U M A | items | items |
 | S-12 | Favorilerim | U M A | favorites, items | items |
-| S-13 | Eşleşme önerileri (kayıp ilanım için) | U M A | matches, items | claims-handover |
-| S-14 | Talep oluştur (kanıt formu) | U M A | claims | claims-handover |
-| S-15 | Taleplerim ve gelen talepler (iki sekme) | U M A | claims | claims-handover |
-| S-16 | Teslim planı (yöntem + teslim noktası seç, iki taraf onayı) | U M A | handovers, drop_off_points | claims-handover |
+| S-13 ✔ | Eşleşme önerileri (kayıp ilanım için) | U M A | matches, items | claims-handover |
+| S-14 ✔ | Talep oluştur (kanıt formu) | U M A | claims | claims-handover |
+| S-15 ✔ | Taleplerim ve gelen talepler (iki sekme) | U M A | claims | claims-handover |
+| S-16 ✔ | Teslim planı (yöntem + teslim noktası seç, iki taraf onayı) | U M A | handovers, drop_off_points | claims-handover |
 | S-17 | Mesaj listesi | U M A | conversations | messaging-notifications |
 | S-18 | Sohbet (metin + sesli mesaj, gönderildi/okundu, gün ayırıcı, yeniden dene) | U M A | messages | messaging-notifications |
 | S-19 | Teslim noktaları (liste, ilçe filtresi, detay; moderatör/admin ekler-düzenler) ✔ | U V M A | drop_off_points | reference-data |
@@ -63,8 +63,8 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 |---|---|---|---|
 | S-20 | Moderasyon paneli (kuyruk sayıları) | items, claims, reports, matches | moderation |
 | S-21 ✔ | Onay bekleyen ilanlar (incele → onayla / gerekçeyle reddet) — items modülünde yapıldı | items | items |
-| S-22 | Talep ve eşleşme incelemesi | claims, matches | moderation |
-| S-23 | Teslim doğrulama / kapatma | handovers | moderation |
+| S-22 ✔ | Talep ve eşleşme incelemesi (Moderasyon sekmesinde "Talepler" ve "Eşleşmeler" alt sekmeleri) | claims, matches | claims-handover |
+| S-23 ✔ | Teslim doğrulama / kapatma (Moderasyon sekmesinde "Teslimler") | handovers | claims-handover |
 | S-24 | Şikayet kuyruğu | reports, items | moderation |
 
 ### Yönetici (`admin`)

@@ -6,6 +6,10 @@ import '../../core/item_validators.dart';
 import '../../models/app_user.dart';
 import '../../models/item.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/claims_provider.dart';
+import '../../widgets/claim_widgets.dart';
+import '../claims/claim_form_screen.dart';
+import '../claims/claims_screen.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -41,7 +45,45 @@ class ItemDetailScreen extends StatelessWidget {
     final expired =
         item.status == ItemStatus.active && item.isExpired(DateTime.now());
 
+    final claims = context.watch<ClaimsProvider>();
+    final myClaim = claims.myClaimFor(item.id);
+    final incomingForItem = [
+      for (final c in claims.incomingClaims)
+        if (c.itemId == item.id) c,
+    ];
+    final canClaim = profile != null &&
+        profile.role != UserRole.viewer &&
+        !isOwner &&
+        item.type == ItemType.found &&
+        item.status == ItemStatus.active &&
+        !expired &&
+        myClaim == null;
+
     final actions = <Widget>[
+      if (canClaim)
+        FilledButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ClaimFormScreen(item: item))),
+          icon: const Icon(Icons.pan_tool_outlined),
+          label: const Text('Bu benim'),
+        ),
+      if (myClaim != null && !isOwner)
+        Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          const Text('Talebiniz:'),
+          ClaimStatusChip(myClaim.status),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const ClaimsScreen())),
+            child: const Text('Taleplerim'),
+          ),
+        ]),
+      if (isOwner && incomingForItem.isNotEmpty)
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const ClaimsScreen(initialTab: 1))),
+          icon: const Icon(Icons.move_to_inbox_outlined),
+          label: Text('Gelen talepler (${incomingForItem.length})'),
+        ),
       if (isOwner &&
           (item.status == ItemStatus.pending ||
               item.status == ItemStatus.rejected)) ...[
@@ -178,9 +220,12 @@ class ItemDetailScreen extends StatelessWidget {
 
   Future<void> _approve(BuildContext context, Item item, String uid) async {
     final items = context.read<ItemsProvider>();
+    final claims = context.read<ClaimsProvider>();
     final messenger = ScaffoldMessenger.of(context);
     final ok = await items.approve(item.id, uid);
     if (ok) {
+      // En iyi çaba: eşleşme yazımı başarısız olsa da onay geri alınmaz.
+      await claims.suggestFor(item, items.activeItems);
       messenger.showSnackBar(const SnackBar(content: Text('İlan onaylandı.')));
       if (context.mounted) Navigator.of(context).pop();
     }

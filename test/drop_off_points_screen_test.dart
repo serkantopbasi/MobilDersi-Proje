@@ -129,6 +129,9 @@ void main() {
 
   testWidgets('D-9 ana sayfadaki "Teslim noktaları" kartı her rolde ekranı açar',
       (t) async {
+    t.view.physicalSize = const Size(800, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     for (final r in UserRole.values) {
       final ref = ReferenceProvider(FakeReferenceRepository(
           districts: [kale], points: [pt('1', 'Kale Birimi', 'kale')]))

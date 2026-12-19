@@ -7,7 +7,7 @@ enum UserRole {
   user,
   viewer;
 
-  static UserRole fromString(String? value) => UserRole.values.firstWhere(
+  static UserRole fromString(Object? value) => UserRole.values.firstWhere(
         (r) => r.name == value,
         orElse: () => UserRole.viewer,
       );
@@ -44,7 +44,7 @@ class AppUser {
         uid: uid,
         email: data['email'] as String? ?? '',
         displayName: data['displayName'] as String? ?? '',
-        role: UserRole.fromString(data['role'] as String?),
+        role: UserRole.fromString(data['role']),
         createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
         isBlocked: data['isBlocked'] == true,
       );

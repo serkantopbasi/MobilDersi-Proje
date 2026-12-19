@@ -102,7 +102,7 @@ enum DropOffType {
   transport,
   other;
 
-  static DropOffType fromString(String? v) => DropOffType.values
+  static DropOffType fromString(Object? v) => DropOffType.values
       .firstWhere((t) => t.name == v, orElse: () => DropOffType.other);
 
   String get label => switch (this) {
@@ -138,7 +138,7 @@ class DropOffPoint {
       DropOffPoint(
         id: id,
         name: _str(m['name']),
-        type: DropOffType.fromString(m['type'] as String?),
+        type: DropOffType.fromString(m['type']),
         districtId: _str(m['districtId']),
         address: _str(m['address']),
         workingHours: m['workingHours'] is String &&
