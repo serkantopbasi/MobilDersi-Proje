@@ -4,9 +4,16 @@ import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'providers/items_provider.dart';
+import 'providers/reference_provider.dart';
+import 'repositories/item_repository.dart';
+import 'repositories/reference_repository.dart';
 import 'screens/auth/login_screen.dart';
-import 'screens/home/home_screen.dart';
+import 'screens/auth/blocked_screen.dart';
+import 'screens/shell/app_shell.dart';
 import 'services/auth_service.dart';
+import 'widgets/items_scope.dart';
+import 'widgets/reference_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,10 +26,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthProvider(AuthService()),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
+        ChangeNotifierProvider(
+            create: (_) => ReferenceProvider(FirestoreReferenceRepository())),
+        ChangeNotifierProvider(
+            create: (_) => ItemsProvider(FirestoreItemRepository())),
+      ],
       child: MaterialApp(
-        title: 'Kayıp Eşya Takip',
+        title: 'Bulan Var',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
@@ -33,7 +46,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-/// Oturum durumuna göre ekranı seçer: yükleniyor / giriş / ana sayfa.
+/// Oturum durumuna göre ekranı seçer: yükleniyor / giriş / engelli / kabuk.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -46,6 +59,8 @@ class AuthGate extends StatelessWidget {
         (auth.isSignedIn && auth.profile == null && auth.busy)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return auth.isSignedIn ? const HomeScreen() : const LoginScreen();
+    if (!auth.isSignedIn) return const LoginScreen();
+    if (auth.profile?.isBlocked == true) return const BlockedScreen();
+    return const ReferenceScope(child: ItemsScope(child: AppShell()));
   }
 }

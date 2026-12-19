@@ -1,17 +1,282 @@
 # 04 – Veri Tabanı Tasarımı (Cloud Firestore)
 
-Hedef: en az 15 koleksiyon. Aşağıdaki tablo **şu an gerçekten kodlanmış** olanları gösterir; planlanan koleksiyonlar konu netleştikçe buraya eklenecek.
+> Durum: **Taslak v2 (2026-12-17)** – kararlar işlendi (fotoğraf, sesli mesaj, Malatya). Kaynak gereksinim: `02-functional-requirements.md`. Yetki: `02` §4 ve `06`.
+> **Hedef: en az 15 koleksiyon.** Bu tasarım **18** koleksiyon içerir (fotoğraf onaylandı, `item_photos` dahil).
+> Gerçekte kodlanmış olan: yalnızca `users` (aşağıda "Uygulama durumu").
 
-## Uygulanan
-### `users/{uid}`
+## 1. Genel ilkeler
+- **Kimlikler:** `users` belge kimliği = Firebase `uid`. `role_permissions` kimliği = rol adı. `app_settings` tek belge `global`. Diğerleri otomatik kimlik.
+- **Alan adları** `camelCase`, koleksiyon adları `snake_case` ve İngilizce; kullanıcıya görünen metinler Türkçe.
+- **Zaman damgaları:** `createdAt`, `updatedAt` her zaman `FieldValue.serverTimestamp()` (istemci saati kullanılmaz).
+- **Yumuşak silme:** İlan, talep, şikayet gibi iş kayıtları **silinmez**, `status` ile kapatılır (denetim izi). Gerçek silme yalnızca yönetici ve yalnızca tanım verilerinde.
+- **Kayıt sahibi:** Her iş kaydında `createdBy` (uid) bulunur; kurallar `createdBy == request.auth.uid` zorunlu kılar.
+- **Türetilmiş (denormalize) alanlar:** Liste performansı için `items`'ta `categoryName`, `districtName` tutulur; kaynak tanım değişirse yöneticice toplu güncellenir (nadir). Kimlik alanları (`categoryId`, `districtId`) **asıl** alandır.
+- **Enum değerleri** İngilizce küçük harf string (`'active'`), arayüzde Türkçe karşılığı gösterilir.
+- **Sayfalama:** Listeler `orderBy(createdAt desc).limit(20)` + `startAfterDocument`.
+
+## 2. Varlık-ilişki özeti
+```
+users ──< items >── categories
+  │         │ └──── districts ──< neighborhoods
+  │         ├──< item_photos
+  │         ├──< matches >── items (karşı tür)
+  │         ├──< claims ──── users (talep eden)
+  │         │      └──< handovers >── drop_off_points
+  │         └──< reports
+  ├──< favorites >── items
+  ├──< conversations ──< messages        (conversation ⇄ claim)
+  ├──< notifications
+  └──< audit_logs
+role_permissions · app_settings           (bağımsız yapılandırma)
+```
+**İlişki özeti:** bir `user` çok `item` açar (1–N) · bir `item` çok `claim` alır (1–N) · bir `claim` en çok bir `handover` üretir (1–1) · `match`, iki `item`'ı bağlar (N–N, ayrı kayıtla) · `conversation`, bir `claim`'e bağlıdır (1–1) ve iki katılımcısı vardır.
+
+## 3. Koleksiyonlar
+`*` = zorunlu. Tip kısaltmaları: `str` string, `int` sayı, `bool`, `ts` timestamp, `ref` başka belgenin kimliği (string), `list<>` dizi.
+
+### 3.1 `users` *(kodlandı)*
 | Alan | Tip | Açıklama |
 |---|---|---|
-| `email` | string | Kayıt e-postası, **küçük harf**, sonradan değişmez (kural: `email == request.auth.token.email`) |
-| `displayName` | string | Ad soyad |
-| `role` | string | `admin` \| `moderator` \| `user` (varsayılan `user`) |
-| `createdAt` | timestamp | Sunucu zamanı |
+| `email`* | str | küçük harf, sonradan değişmez (kural: `== request.auth.token.email`) |
+| `displayName`* | str | 2–60 karakter |
+| `role`* | str | `admin` \| `moderator` \| `user` \| `viewer` |
+| `createdAt`* | ts | sunucu zamanı |
+| `phone` | str | isteğe bağlı, yalnız `phoneVisible` ise onaylı süreçte paylaşılır |
+| `phoneVisible` | bool | varsayılan `false` |
+| `districtId` | ref → `districts` | ev ilçesi (öneri/filtre varsayılanı) |
+| `isBlocked` | bool | varsayılan `false`; yalnız yönetici değiştirir |
+| `updatedAt` | ts | |
 
-Model: `lib/models/app_user.dart`. Kurallar: `docs/06-authentication-authorization.md`.
+### 3.2 `role_permissions` *(merkezi rol-yetki yapılandırması)*
+Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `label`* | str | Türkçe rol adı |
+| `description` | str | |
+| `permissions`* | map<str, list<str>> | kaynak → izinli işlemler, ör. `{ "items": ["create","read","update"] }` |
+| `screens`* | list<str> | rolün görebileceği ekran/menü kimlikleri (bkz. `05`) |
+| `updatedBy`, `updatedAt` | ref, ts | |
 
-## Planlanan (henüz yok)
-kategoriler, ilçeler/mahalleler, ilanlar, ilan fotoğrafları, eşleşmeler, sahiplik talepleri, mesajlar, bildirimler, teslim kayıtları, raporlar, işlem günlüğü, ayarlar vb. İlişkiler ve alanlar ilgili modül prompt'unda tanımlanacak.
+> Hocanın "rol ve yetki yönetimi merkezi bir yapı üzerinden" şartı: **arayüzdeki menü/ekran görünürlüğü** bu belgeden okunur. **Gerçek yetki** yine `firestore.rules`'tadır (kurallar bu belgeyi okumaz; ikisi `06`'daki tabloyla senkron tutulur).
+
+### 3.3 `categories`
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `name`* | str | ör. Cüzdan, Telefon, Anahtar, Çanta, Evrak, Elektronik, Giyim, Evcil hayvan, Diğer |
+| `icon`* | str | Material ikon adı |
+| `order`* | int | sıralama |
+| `isActive`* | bool | pasifse yeni ilanda seçilemez |
+
+### 3.4 `districts`
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `name`* | str | ilçe adı |
+| `isActive`* | bool | |
+
+### 3.5 `neighborhoods`
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `name`* | str | |
+| `districtId`* | ref → `districts` | **bütünlük:** var olan ilçe olmalı |
+| `isActive`* | bool | |
+
+### 3.6 `drop_off_points` *(emanet/teslim noktaları)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `name`* | str | ör. "Belediye Kayıp Eşya Birimi" |
+| `type`* | str | `municipality` \| `police` \| `transport` \| `other` |
+| `districtId`* | ref | |
+| `address`* | str | |
+| `workingHours` | str | serbest metin |
+| `phone` | str | kurum telefonu |
+| `isActive`* | bool | |
+
+### 3.7 `items` *(ilanlar – ana koleksiyon)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `type`* | str | `lost` \| `found` |
+| `status`* | str | `pending`, `active`, `matched`, `returned`, `closed`, `rejected`, `removed`, `expired`, `under_review` (bkz. `02` §5.1) |
+| `title`* | str | 3–80 |
+| `description`* | str | 10–1000 |
+| `categoryId`* / `categoryName`* | ref / str | |
+| `districtId`* / `districtName`* | ref / str | |
+| `neighborhoodId` | ref | isteğe bağlı |
+| `eventDate`* | ts | kaybolma/bulunma tarihi (gelecek olamaz) |
+| `currentLocationNote` | str | yalnız `found`: eşya şu an nerede (ör. "bende", "X noktasına bırakıldı") |
+| `keywords`* | list<str> | başlık+açıklamadan türetilen küçük harf kelimeler (arama/eşleşme) |
+| `photoCount`* | int | 0–3 |
+| `reportCount`* | int | şikayet sayacı (varsayılan 0) |
+| `rejectionReason` | str | ret gerekçesi (3–300); sahibi düzenleyip yeniden gönderince silinir |
+| `reviewedBy` | ref → `users` | onaylayan/reddeden moderatör |
+| `expiresAt`* | ts | `app_settings.itemValidityDays` ile |
+| `createdBy`* | ref → `users` | |
+| `createdAt`*, `updatedAt`* | ts | |
+
+### 3.8 `item_photos` *(K-1 onaylandı)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `itemId`* | ref → `items` | |
+| `storagePath` | str | Firebase Storage yolu (Storage açılırsa) |
+| `inlineData` | str | **Yedek yöntem:** Storage yoksa sıkıştırılmış JPEG base64 (≤ ~300 KB). `storagePath` veya `inlineData`'dan **tam biri** dolu olmalı |
+| `order`* | int | 0–2 |
+| `createdBy`*, `createdAt`* | ref, ts | |
+
+### 3.9 `matches` *(eşleşme önerileri)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `lostItemId`* | ref → `items` | `type == lost` olmalı |
+| `foundItemId`* | ref → `items` | `type == found` olmalı |
+| `score`* | int | 0–110 (bkz. `02` §5.4) |
+| `reasons`* | list<str> | ör. `["category","district","date"]` |
+| `status`* | str | `suggested` \| `confirmed` \| `dismissed` |
+| `reviewedBy` | ref | moderatör |
+| `createdAt`*, `updatedAt` | ts | |
+Bütünlük: aynı (`lostItemId`,`foundItemId`) çifti **bir kez** (belge kimliği `"{lostItemId}_{foundItemId}"` yapılarak garanti edilir).
+
+### 3.10 `claims` *(sahiplik talepleri)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `itemId`* | ref → `items` | `type == found` olmalı |
+| `itemOwnerId`* | ref | ilan sahibi (bulan), sorguda kolaylık |
+| `claimantId`* | ref | talep eden (= `createdBy`) |
+| `evidence`* | str | 10–500, ayırt edici özellik |
+| `status`* | str | `pending` \| `approved` \| `rejected` \| `withdrawn` |
+| `finderNote` | str | bulanın incelemesi |
+| `decisionNote` | str | moderatör gerekçesi |
+| `decidedBy` | ref | moderatör |
+| `createdAt`*, `updatedAt`* | ts | |
+Bütünlük: belge kimliği `"{itemId}_{claimantId}"` → bir kullanıcı bir ilana **tek talep** açar.
+
+### 3.11 `handovers` *(teslim kayıtları)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `claimId`* | ref → `claims` | kimlik = `claimId` (1–1) |
+| `itemId`* | ref | |
+| `finderId`*, `ownerId`* | ref | |
+| `method`* | str | `drop_off` \| `direct` |
+| `dropOffPointId` | ref → `drop_off_points` | `method == drop_off` ise zorunlu |
+| `scheduledAt` | ts | planlanan zaman |
+| `status`* | str | `scheduled` \| `completed` \| `cancelled` |
+| `finderConfirmed`*, `ownerConfirmed`* | bool | varsayılan `false` |
+| `completedBy` | ref | moderatör |
+| `completedAt` | ts | |
+| `createdAt`*, `updatedAt`* | ts | |
+
+### 3.12 `conversations`
+Belge kimliği = `claimId` (talep başına bir konuşma).
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `claimId`*, `itemId`* | ref | |
+| `participantIds`* | list<ref> (2) | yalnız bu iki kullanıcı okuyabilir |
+| `lastMessage`, `lastMessageAt` | str, ts | liste önizlemesi (sesli mesajda "🎤 Sesli mesaj") |
+| `unreadCount` | map<uid,int> | kullanıcı başına okunmamış sayısı (karşı taraf artırır, sahibi sıfırlar) |
+| `isArchived`* | bool | teslim tamamlanınca `true` (salt okunur) |
+| `createdAt`* | ts | |
+
+### 3.13 `messages` *(alt koleksiyon: `conversations/{id}/messages`)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `senderId`* | ref | `== request.auth.uid` |
+| `type`* | str | `text` \| `voice` |
+| `text` | str | `type == text` ise zorunlu, 1–1000 |
+| `voicePath` / `inlineAudio` | str | `type == voice`: Storage yolu **veya** yedek base64 (≤ ~400 KB); tam biri dolu |
+| `durationSec` | int | ses ise 1–60 |
+| `readBy` | list<ref> | okuyan kullanıcılar (gönderen dahil değil); yalnız karşı taraf kendi uid'ini ekleyebilir (`arrayUnion`) |
+| `createdAt`* | ts | |
+İçerik değiştirilemez/silinemez; **tek izinli güncelleme** `readBy`'a kendi uid'ini eklemektir (okundu bilgisi).
+
+### 3.14 `notifications`
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userId`* | ref | alıcı |
+| `type`* | str | `item_approved`, `item_rejected`, `match_suggested`, `claim_received`, `claim_decided`, `handover_scheduled`, `handover_completed`, `message`, `report_result`, `account` |
+| `title`*, `body`* | str | |
+| `refCollection`, `refId` | str, ref | ilgili kayda gitmek için |
+| `isRead`* | bool | varsayılan `false` |
+| `createdAt`* | ts | |
+
+### 3.15 `favorites`
+Belge kimliği `"{userId}_{itemId}"`.
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `userId`*, `itemId`* | ref | |
+| `createdAt`* | ts | |
+
+### 3.16 `reports` *(şikayetler)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `itemId`* | ref | |
+| `reason`* | str | `spam` \| `fake` \| `inappropriate` \| `personal_data` \| `other` |
+| `details` | str | ≤ 300 |
+| `status`* | str | `open` \| `upheld` \| `dismissed` |
+| `reviewedBy`, `reviewNote` | ref, str | |
+| `createdBy`*, `createdAt`* | ref, ts | |
+Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ilanı **bir kez** şikayet eder (sayaç şişirilemez).
+
+### 3.17 `audit_logs` *(işlem günlüğü – değiştirilemez)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `actorId`*, `actorRole`* | ref, str | |
+| `action`* | str | `item.approve`, `item.reject`, `item.remove`, `claim.approve`, `handover.complete`, `user.role_change`, `user.block`, `settings.update` … |
+| `targetCollection`*, `targetId`* | str, ref | |
+| `before`, `after` | map | değişen alanların özeti (parola/e-posta içermez) |
+| `createdAt`* | ts | |
+
+### 3.18 `app_settings` *(tek belge: `global`)*
+| Alan | Tip | Varsayılan |
+|---|---|---|
+| `itemValidityDays` | int | 60 |
+| `maxPendingItemsPerUser` | int | 5 |
+| `matchMinScore` | int | 60 |
+| `reportThreshold` | int | 3 |
+| `maintenanceMode` | bool | false |
+
+## 4. Veri bütünlüğü ve tutarlılık
+| Kural | Nasıl sağlanır |
+|---|---|
+| Sahte sahip (başkası adına kayıt) | Kurallar: `createdBy == request.auth.uid` |
+| Rol yükseltme | Kurallar: `users.role` yalnızca `admin` |
+| Yinelenen talep / şikayet / favori / eşleşme | **Belge kimliği bileşik anahtar** (yukarıdaki kimlikler); kurallar `create`'te kimliğin biçimini doğrular |
+| Geçerli referans (ilçe, kategori, ilan) | Kurallar `exists()` ile ilişkili belgeyi doğrular (maliyet: okuma sayısı; yalnız yazmada) |
+| Geçersiz durum geçişi | Kurallar eski→yeni `status` çiftini izinli tabloyla karşılaştırır (`02` §5.1) |
+| Sayaçlar (`reportCount`) tutarlı | Şikayet oluşturma + sayaç artırma **tek `WriteBatch`/transaction**'da |
+| Talep onayı → ilan durumu | Talep kararı + ilan `matched` + bildirim **tek batch** |
+| Yarım kayıt | Çok belgeli işlemler batch/transaction; hata olursa hiçbiri yazılmaz |
+| Silme | İş kayıtları silinmez (`status`); ilan sahibi yalnız `pending/rejected` ilanı silebilir |
+| Değişmez kayıtlar | `audit_logs`, `messages`: kurallarda `update/delete` yok |
+
+## 5. Dizinler (composite index)
+| Koleksiyon | Alanlar | Kullanım |
+|---|---|---|
+| `items` | `status` ↑, `type` ↑, `createdAt` ↓ | yayındaki ilan listesi (sekme) |
+| `items` | `status` ↑, `districtId` ↑, `createdAt` ↓ | ilçe filtresi |
+| `items` | `status` ↑, `categoryId` ↑, `createdAt` ↓ | kategori filtresi |
+| `items` | `createdBy` ↑, `createdAt` ↓ | ilanlarım |
+| `items` | `status` ↑, `createdAt` ↑ | moderatör kuyruğu (en eski önce) |
+| `claims` | `itemOwnerId` ↑, `status` ↑, `createdAt` ↓ | gelen talepler |
+| `claims` | `claimantId` ↑, `createdAt` ↓ | taleplerim |
+| `notifications` | `userId` ↑, `createdAt` ↓ | bildirim listesi |
+| `notifications` | `userId` ↑, `isRead` ↑ | okunmamış sayısı |
+| `matches` | `status` ↑, `score` ↓ | moderatör eşleşme kuyruğu |
+| `reports` | `status` ↑, `createdAt` ↓ | şikayet kuyruğu |
+| `audit_logs` | `createdAt` ↓ ; `actorId` ↑ + `createdAt` ↓ | günlük ekranı |
+Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + istemci tarafı süzme.
+
+## 6. Başlangıç (tohum) verisi
+`role_permissions` (4 rol) · `categories` (≈9) · `districts` (**Malatya'nın 13 ilçesi**, K-6) · `drop_off_points` (birkaç örnek) · `app_settings/global`. Tohum veri yönetici ekranından veya bir kerelik betikle yüklenir; ayrıntı `docs/modules/reference-data.md`.
+
+## 7. Uygulama durumu
+| Koleksiyon | Durum |
+|---|---|
+| `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). Ek alanlar (`phone`, `districtId`, `isBlocked`…) henüz yok; eklenince `firestore.rules` `users` create/update kuralı **genişletilmelidir** (şu an create yalnız 4 alana izin verir) |
+| `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
+| `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı, **yayınlanmadı**. `reviewedBy` alanı eklendi |
+| Diğer 12 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
+
+## 8. Açık kararlar
+| No | Soru | Önerim |
+|---|---|---|
+| D-1 | `item_photos` ayrı koleksiyon | **Karar: ayrı koleksiyon** (K-1 onaylandı) |
+| D-4 | Storage mı, Firestore base64 mı? | Kullanıcının Storage erişimi teyidine bağlı |
+| D-2 | `users.phone` tutulsun mu (KVKK)? | İsteğe bağlı + varsayılan gizli |
+| D-3 | `messages` alt koleksiyon mu, üst düzey mi? | Alt koleksiyon (konuşma bazlı kural kolaylığı) |

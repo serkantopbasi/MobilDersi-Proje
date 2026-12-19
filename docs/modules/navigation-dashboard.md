@@ -1,0 +1,48 @@
+# Modül 02 – Rol Bazlı Gezinti ve Ana Sayfa (`navigation-dashboard`)
+
+> Durum: **Kodlandı, otomatik testler geçti (93/93), cihazda denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/navigation-dashboard.md`](../prompts/navigation-dashboard.md).
+> Kaynaklar: `02` §2, §4 · `05` §2–3 · `06` · `03` ADR A-8, A-9.
+
+## 1. Amaç ve kapsam
+Giriş yapan kullanıcıya **rolüne uygun** alt gezinme çubuğunu ve ana sayfayı gösterir; engellenmiş hesabı kısıtlar; henüz yazılmamış ekranlar için tutarlı "yakında" yer tutucusu sağlar.
+- **Kapsam içi:** S-04 (engellenmiş hesap), S-05 (ana sayfa/panel), uygulama kabuğu (`AppShell`), rol→sekme eşlemesi (`RoleAccess`), `RoleGuard`, ortak `EmptyState`/`ComingSoon`, `AppUser.isBlocked`.
+- **Kapsam dışı:** ilan, talep, mesaj, moderasyon, yönetim ekranlarının kendisi (kendi modüllerinde); Firestore'dan `role_permissions` okuma (reference-data modülü).
+
+## 2. Veri
+| Kaynak | Kullanım |
+|---|---|
+| `users/{uid}` | `role`, `displayName`, `isBlocked` (alan yoksa `false`) |
+| `role_permissions` | **Bu modülde okunmaz**; yerine kodda `RoleAccess` sabiti (ADR A-9) |
+
+Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` yalnız okunur; yazma yetkisi yönetici modülünde).
+
+## 3. Davranış kuralları
+1. Oturum yok → `LoginScreen`. Oturum var, profil yükleniyor → yükleme göstergesi (mevcut `AuthGate`).
+2. Profil `isBlocked == true` → **yalnızca** S-04; gezinme yok; tek eylem "Çıkış yap".
+3. Aksi halde `AppShell`, kullanıcının rolüne göre sekmeleri kurar (`05` §2).
+4. Rol bilinmiyorsa en kısıtlı rol (`viewer`) gibi davranılır (mevcut `UserRole` davranışı).
+5. Sekme durumu korunur (`IndexedStack`); sekme değiştirmek ekranı sıfırlamaz.
+6. Rol değişirse (yönetici değiştirdi) canlı profil akışı sayesinde gezinme **yeniden kurulur**; seçili sekme artık yoksa ilk sekmeye dönülür.
+7. UI gizlemesi güvenlik değildir; her sekmenin gerçek erişimi kendi modülünün kurallarıyla korunur.
+
+## 4. Rol → sekme tablosu
+| Rol | Sekmeler (sıra) |
+|---|---|
+| `user` | Ana Sayfa · İlanlar · İlan Ver · Bildirimler · Profil |
+| `viewer` | Ana Sayfa · İlanlar · Profil |
+| `moderator` | Ana Sayfa · İlanlar · Moderasyon · Bildirimler · Profil |
+| `admin` | Ana Sayfa · İlanlar · Yönetim · Bildirimler · Profil |
+
+## 5. Hata ve kenar durumları
+Profil belgesi yok (silinmiş) → "Profil bulunamadı" + çıkış. `isBlocked` yanlış tipte → `false` kabul. Çok dar ekran → etiketler tek satır, `NavigationBar` taşmaz. Yazı %200 → çubuk yüksekliği esner.
+
+## Bilinen sınırlar
+- `isBlocked` şu an yalnızca **arayüzde** uygulanır: engelli kullanıcının yazma işlemlerini `firestore.rules` henüz kapatmıyor (diğer koleksiyonlar da henüz yok). Admin modülünde kurallara `isBlocked` kontrolü eklenecek (`02` §4 değişmez 5).
+- Menü rol eşlemesi kodda sabit; Firestore `role_permissions` kaynağı reference-data modülünde gelecek.
+- `AuthGate` (engelli → `BlockedScreen`) otomatik testle kapsanmıyor; cihazda elle doğrulanmalı.
+
+## 6. İlişkiler
+Girdi: `auth` (profil akışı). Çıktı: diğer tüm modüller sekme olarak buraya takılır (`items`, `notifications`, `moderation`, `admin`, `profile-settings`). Her yeni modül `RoleAccess` tablosuna kendi sekmesini ve yer tutucuyu değiştiren gerçek ekranı ekler.
+
+## 7. Test özeti
+Rol başına sekme listesi (4 rol) · bilinmeyen rol · engelli profil · rol canlı değişimi · sekme durumu korunur · ana sayfa kartları rolle değişir · yer tutucu. Ayrıntı ve numaralar prompt dokümanında.

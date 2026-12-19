@@ -1,7 +1,7 @@
 # 01 – Proje Genel Bakış
 
 ## Proje
-**Şehir Kayıp Eşya Takip Uygulaması** – Bir şehirde kaybolan ve bulunan eşyaların ilan olarak paylaşıldığı,
+**Bulan Var** (Malatya Kayıp Eşya Takip Uygulaması) – Malatya'da kaybolan ve bulunan eşyaların ilan olarak paylaşıldığı,
 eşleştirildiği ve moderatör onayıyla sahibine teslim edildiği, Flutter + Firebase ile geliştirilen mobil uygulama.
 
 ## Teknoloji
@@ -16,17 +16,22 @@ eşleştirildiği ve moderatör onayıyla sahibine teslim edildiği, Flutter + F
 | `admin` | Kullanıcı/rol yönetimi, kategori ve ilçe tanımları, istatistikler |
 | `moderator` | İlan onay/kaldırma, eşleşme ve teslim doğrulama |
 | `user` | İlan açar (kaybettim / buldum), kendi ilanını yönetir, sahiplik talebi, mesajlaşma |
-| `viewer` | Girişsiz/salt okunur: ilanları görüntüler |
+| `viewer` | Giriş yapmış **salt okunur** hesap: yayındaki ilanları görüntüler (misafir/girişsiz görüntüleme sonraya bırakıldı) |
 
 "Kaybettim" ve "Buldum" ayrı rol değil, ilanın **türüdür**.
 Kullanıcı kayıt olurken yalnızca `user` rolü alır; `moderator`/`admin` ataması yalnızca yönetici tarafından yapılır.
 
 ## Mimari katmanlar
-`lib/models` → `lib/services` (Firebase erişimi) → `lib/providers` (durum) → `lib/screens` (UI).
-Ekranlar Firebase'e doğrudan erişmez; yalnızca provider üzerinden.
+`lib/models` → `lib/repositories` / `lib/services` (Firebase erişimi) → `lib/providers` (durum) → `lib/screens` (UI).
+Ekranlar Firebase'e doğrudan erişmez; yalnızca provider üzerinden. Ayrıntı: `03-technical-architecture.md`.
 
 ## Durum
 - [x] Firebase bağlantısı (Android/iOS), Firestore oluşturuldu
-- [ ] Kimlik doğrulama (bkz. `docs/prompts/authentication.md`)
-- [ ] Veri modeli (15+ koleksiyon) – `04-database-design.md`
-- [ ] Ekranlar (15+) – `05-ui-ux-guidelines.md`
+- [x] Kimlik doğrulama: giriş, kayıt, şifre sıfırlama (kod + 59 test; gerçek cihazda elle test bekliyor) – `docs/prompts/`
+- [x] Gereksinimler, veri tasarımı (18 koleksiyon), ekran envanteri (30), mimari: **taslak v2** (`02`–`05`)
+- [x] Rol bazlı gezinti ve ana sayfa – `docs/modules/navigation-dashboard.md` (kod + test; cihazda denenmedi)
+- [x] Referans veriler (kod + 148 test): `docs/modules/reference-data.md`. kurallar yayında, test edilmedi
+- [x] İlanlar (kod + 242 test): `docs/modules/items.md`. **Kurallar ve dizinler yayınlanmadı**
+- [ ] Veri modeli kodu (6/18 koleksiyon kodlandı)
+- [ ] Ekranlar (14/28 kodlandı)
+- [ ] Fotoğraf/ses depolama yöntemi: Storage erişimi teyit bekliyor

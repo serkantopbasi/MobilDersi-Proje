@@ -73,8 +73,12 @@ class FakeAuthProvider extends ChangeNotifier implements AuthProvider {
     return true;
   }
 
+  int signOutCalls = 0;
+
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
 
   @override
   void clearError() {

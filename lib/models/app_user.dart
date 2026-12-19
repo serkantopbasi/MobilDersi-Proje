@@ -16,7 +16,7 @@ enum UserRole {
         UserRole.admin => 'Yönetici',
         UserRole.moderator => 'Moderatör',
         UserRole.user => 'Kullanıcı',
-        UserRole.viewer => 'Misafir',
+        UserRole.viewer => 'Görüntüleyici',
       };
 }
 
@@ -28,6 +28,7 @@ class AppUser {
     required this.displayName,
     required this.role,
     this.createdAt,
+    this.isBlocked = false,
   });
 
   final String uid;
@@ -36,11 +37,15 @@ class AppUser {
   final UserRole role;
   final DateTime? createdAt;
 
+  /// Yönetici tarafından engellenmişse true; alan yoksa false (yalnızca okunur).
+  final bool isBlocked;
+
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) => AppUser(
         uid: uid,
         email: data['email'] as String? ?? '',
         displayName: data['displayName'] as String? ?? '',
         role: UserRole.fromString(data['role'] as String?),
         createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+        isBlocked: data['isBlocked'] == true,
       );
 }

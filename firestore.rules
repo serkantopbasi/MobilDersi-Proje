@@ -12,6 +12,14 @@ service cloud.firestore {
       return signedIn() && roleOf(request.auth.uid) in ['admin', 'moderator'];
     }
 
+    // Engellenmiş hesap hiçbir yazma işlemi yapamaz (alan yoksa engelsiz sayılır).
+    function notBlocked() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isBlocked', false) != true;
+    }
+    function isStr(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function canWriteAdmin() { return isAdmin() && notBlocked(); }
+    function canWriteStaff() { return isModerator() && notBlocked(); }
+
     // Kullanıcı profilleri
     match /users/{uid} {
       // Kendi profilini veya (moderatör/yönetici ise) herkesinkini okuyabilir.
@@ -32,6 +40,154 @@ service cloud.firestore {
       );
 
       allow delete: if isAdmin();
+    }
+
+    // ---- Referans veriler (docs/prompts/reference-data.md §4.1) ----
+    // Okuma: giriş yapmış herkes. Silme: kimse (pasifleştirilir, docs/03 A-6).
+
+    function validCategory(d) {
+      return d.keys().hasOnly(['name', 'icon', 'order', 'isActive'])
+        && d.keys().hasAll(['name', 'icon', 'order', 'isActive'])
+        && isStr(d.name, 2, 40) && isStr(d.icon, 1, 40)
+        && d.order is int && d.order >= 0 && d.order <= 999
+        && d.isActive is bool;
+    }
+    match /categories/{id} {
+      allow read: if signedIn();
+      allow create, update: if canWriteAdmin() && validCategory(request.resource.data);
+      allow delete: if false;
+    }
+
+    function validDistrict(d) {
+      return d.keys().hasOnly(['name', 'isActive'])
+        && d.keys().hasAll(['name', 'isActive'])
+        && isStr(d.name, 2, 40) && d.isActive is bool;
+    }
+    match /districts/{id} {
+      allow read: if signedIn();
+      allow create, update: if canWriteAdmin() && validDistrict(request.resource.data);
+      allow delete: if false;
+    }
+
+    function districtExists(id) {
+      return id is string && exists(/databases/$(database)/documents/districts/$(id));
+    }
+    function validNeighborhood(d) {
+      return d.keys().hasOnly(['name', 'districtId', 'isActive'])
+        && d.keys().hasAll(['name', 'districtId', 'isActive'])
+        && isStr(d.name, 2, 60) && districtExists(d.districtId)
+        && d.isActive is bool;
+    }
+    match /neighborhoods/{id} {
+      allow read: if signedIn();
+      allow create, update: if canWriteAdmin() && validNeighborhood(request.resource.data);
+      allow delete: if false;
+    }
+
+    function validDropOffPoint(d) {
+      return d.keys().hasOnly(['name', 'type', 'districtId', 'address', 'workingHours', 'phone', 'isActive'])
+        && d.keys().hasAll(['name', 'type', 'districtId', 'address', 'isActive'])
+        && isStr(d.name, 3, 80)
+        && d.type in ['municipality', 'police', 'transport', 'other']
+        && districtExists(d.districtId)
+        && isStr(d.address, 5, 200)
+        && (!('workingHours' in d.keys()) || isStr(d.workingHours, 0, 100))
+        && (!('phone' in d.keys()) || isStr(d.phone, 0, 20))
+        && d.isActive is bool;
+    }
+    match /drop_off_points/{id} {
+      allow read: if signedIn();
+      allow create, update: if canWriteStaff() && validDropOffPoint(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---- İlanlar (docs/prompts/items.md §4.1) ----
+    function activeRef(col, id) {
+      return id is string && exists(/databases/$(database)/documents/$(col)/$(id))
+        && get(/databases/$(database)/documents/$(col)/$(id)).data.get('isActive', false) == true;
+    }
+    function validItemKeys(d) {
+      return d.keys().hasOnly(['type', 'status', 'title', 'description', 'categoryId', 'categoryName',
+          'districtId', 'districtName', 'neighborhoodId', 'eventDate', 'currentLocationNote', 'keywords',
+          'photoCount', 'reportCount', 'rejectionReason', 'expiresAt', 'reviewedBy', 'createdBy',
+          'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['type', 'status', 'title', 'description', 'categoryId', 'categoryName',
+          'districtId', 'districtName', 'eventDate', 'keywords', 'photoCount', 'reportCount',
+          'expiresAt', 'createdBy', 'createdAt', 'updatedAt']);
+    }
+    function validItemContent(d) {
+      return d.type in ['lost', 'found']
+        && isStr(d.title, 3, 80) && isStr(d.description, 10, 1000)
+        && activeRef('categories', d.categoryId) && isStr(d.categoryName, 1, 40)
+        && activeRef('districts', d.districtId) && isStr(d.districtName, 1, 40)
+        && (!('neighborhoodId' in d.keys())
+            || exists(/databases/$(database)/documents/neighborhoods/$(d.neighborhoodId)))
+        && (!('currentLocationNote' in d.keys()) || isStr(d.currentLocationNote, 0, 200))
+        && d.eventDate is timestamp && d.eventDate <= request.time
+        && d.eventDate >= request.time - duration.value(365, 'd')
+        && d.keywords is list && d.keywords.size() <= 30
+        && d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 3
+        && d.expiresAt is timestamp;
+    }
+    function canCreateItem() {
+      return signedIn() && notBlocked()
+        && roleOf(request.auth.uid) in ['user', 'moderator', 'admin'];
+    }
+    function ownerEditsItem() {
+      return resource.data.createdBy == request.auth.uid
+        && resource.data.status in ['pending', 'rejected']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title', 'description', 'categoryId', 'categoryName', 'districtId', 'districtName',
+            'neighborhoodId', 'eventDate', 'currentLocationNote', 'keywords', 'expiresAt',
+            'status', 'updatedAt', 'rejectionReason'])
+        && request.resource.data.updatedAt == request.time
+        && validItemKeys(request.resource.data) && validItemContent(request.resource.data);
+    }
+    function ownerClosesItem() {
+      return resource.data.createdBy == request.auth.uid
+        && resource.data.status == 'active'
+        && request.resource.data.status == 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+    function staffReviewsItem() {
+      return isModerator() && resource.data.status == 'pending'
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.reviewedBy == request.auth.uid
+        && (
+          (request.resource.data.status == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'expiresAt', 'reviewedBy', 'updatedAt'])
+            && request.resource.data.expiresAt is timestamp
+            && request.resource.data.expiresAt > request.time
+            && request.resource.data.expiresAt <= request.time + duration.value(365, 'd'))
+          ||
+          (request.resource.data.status == 'rejected'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'rejectionReason', 'reviewedBy', 'updatedAt'])
+            && isStr(request.resource.data.rejectionReason, 3, 300))
+        );
+    }
+    match /items/{id} {
+      allow read: if signedIn() && (
+        resource.data.status == 'active'
+        || resource.data.createdBy == request.auth.uid
+        || isModerator());
+      allow create: if canCreateItem()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.reportCount == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && validItemKeys(request.resource.data) && validItemContent(request.resource.data)
+        && !('rejectionReason' in request.resource.data.keys())
+        && !('reviewedBy' in request.resource.data.keys());
+      allow update: if signedIn() && notBlocked()
+        && (ownerEditsItem() || ownerClosesItem() || staffReviewsItem());
+      allow delete: if signedIn() && notBlocked()
+        && resource.data.createdBy == request.auth.uid
+        && resource.data.status in ['pending', 'rejected'];
     }
 
     // Varsayılan: açıkça izin verilmeyen her şey kapalı.
