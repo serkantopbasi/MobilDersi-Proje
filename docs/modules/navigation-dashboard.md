@@ -25,6 +25,9 @@ Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` 
 6. Rol değişirse (yönetici değiştirdi) canlı profil akışı sayesinde gezinme **yeniden kurulur**; seçili sekme artık yoksa ilk sekmeye dönülür.
 7. UI gizlemesi güvenlik değildir; her sekmenin gerçek erişimi kendi modülünün kurallarıyla korunur.
 
+## 3.1 Görünüm: yüzen alt çubuk
+Alt çubuk ekran dibine yapışık değil, **yüzen** bir karttır: kenarlardan 16 px içeride, köşe yarıçapı 28, yumuşak gölge, seçili sekmede hap biçimli gösterge, etiketler her zaman görünür. Renkler tema şemasından gelir (açık/koyu uyumlu). Ayrıntı: prompt §5.2.1.
+
 ## 4. Rol → sekme tablosu
 | Rol | Sekmeler (sıra) |
 |---|---|
@@ -34,7 +37,7 @@ Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` 
 | `admin` | Ana Sayfa · İlanlar · Yönetim · Bildirimler · Profil |
 
 ## 5. Hata ve kenar durumları
-Profil belgesi yok (silinmiş) → "Profil bulunamadı" + çıkış. `isBlocked` yanlış tipte → `false` kabul. Çok dar ekran → etiketler tek satır, `NavigationBar` taşmaz. Yazı %200 → çubuk yüksekliği esner.
+Profil belgesi yok (silinmiş) → "Profil bulunamadı" + çıkış. `isBlocked` yanlış tipte → `false` kabul. Çok dar ekran → etiketler tek satır, yüzen çubuk (`_FloatingNavBar`) taşmaz. Yazı %200 → çubuk yüksekliği esner.
 
 ## Bilinen sınırlar
 - `isBlocked` şu an yalnızca **arayüzde** uygulanır: engelli kullanıcının yazma işlemlerini `firestore.rules` henüz kapatmıyor (diğer koleksiyonlar da henüz yok). Admin modülünde kurallara `isBlocked` kontrolü eklenecek (`02` §4 değişmez 5).

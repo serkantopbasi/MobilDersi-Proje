@@ -66,18 +66,73 @@ class _AppShellState extends State<AppShell> {
             KeyedSubtree(key: ValueKey(t.id), child: build(t.id, openTab)),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _FloatingNavBar(
         selectedIndex: index,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (i) => setState(() => _selected = tabs[i].id),
-        destinations: [
-          for (final t in tabs)
-            NavigationDestination(
-              icon: Icon(t.icon),
-              selectedIcon: Icon(t.selectedIcon),
-              label: t.label,
+        onSelected: (i) => setState(() => _selected = tabs[i].id),
+        tabs: tabs,
+      ),
+    );
+  }
+}
+
+/// Zeminden yukarı kalkmış, yuvarlak köşeli ve gölgeli alt gezinme çubuğu.
+class _FloatingNavBar extends StatelessWidget {
+  const _FloatingNavBar({
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.tabs,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<AppDestination> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: scheme.shadow.withValues(alpha: 0.18),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: NavigationBarTheme(
+              data: NavigationBarThemeData(
+                height: 68,
+                elevation: 0,
+                backgroundColor: scheme.surfaceContainerHigh,
+                surfaceTintColor: Colors.transparent,
+                indicatorColor: scheme.primaryContainer,
+                indicatorShape: const StadiumBorder(),
+              ),
+              child: NavigationBar(
+                selectedIndex: selectedIndex,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                onDestinationSelected: onSelected,
+                destinations: [
+                  for (final t in tabs)
+                    NavigationDestination(
+                      icon: Icon(t.icon),
+                      selectedIcon: Icon(t.selectedIcon),
+                      label: t.label,
+                    ),
+                ],
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

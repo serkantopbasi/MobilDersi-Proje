@@ -13,7 +13,7 @@
 - Rol kısıtlı ekranlar menüde **hiç görünmez**; yetkisiz doğrudan erişimde "Bu sayfaya erişim izniniz yok" ekranı (asıl koruma backend'dedir).
 
 ## 2. Gezinti yapısı
-Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur.
+Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur. Çubuk **yüzen** biçimdedir: kenarlardan 16 px içeride, köşe yarıçapı 28, gölgeli, seçili sekmede hap biçimli gösterge, etiketler her zaman görünür; renkler yalnızca temadan alınır (ayrıntı: `prompts/navigation-dashboard.md` §5.2.1).
 
 | Rol | Alt sekmeler |
 |---|---|

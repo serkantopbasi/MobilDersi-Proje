@@ -37,11 +37,20 @@ Etiketler: Ana Sayfa · İlanlar · İlan Ver · Bildirimler · Profil · Modera
 Sıra: yükleniyor → oturum yok `LoginScreen` → **`profile.isBlocked` ise `BlockedScreen`** → değilse `AppShell`.
 
 ### 5.2 `AppShell` (`lib/screens/shell/app_shell.dart`)
-- `Scaffold` + `NavigationBar` (Material 3) + gövde `IndexedStack` (her sekme bir sayfa).
+- `Scaffold` + gövde `IndexedStack` (her sekme bir sayfa). Alt çubuk **yüzen** bir `_FloatingNavBar` (özel, aynı dosyada, dışa açık değil) içinde Material 3 `NavigationBar`'dır (bkz. §5.2.1).
 - Sekmeleri `RoleAccessSource.tabsFor(profile.role)` ile kurar; seçili **sekme kimliği** (`AppTab`) state'te tutulur; rol değişince seçili sekme yeni listede **varsa korunur**, yoksa ilk sekmeye (0) dönülür.
 - `NavigationBar.destinations`'ta `Semantics`/etiket; bildirim sekmesinde ileride rozet için yer (şimdilik rozet yok).
 - Sayfa eşlemesi (`AppTab` → widget): `home` → `DashboardScreen`; `items`, `create`, `notifications`, `moderation`, `admin` → `ComingSoonScreen(title:, description:)`; `profile` → **geçici** `ProfileStubScreen` (ad, e-posta, rol çipi, "Çıkış yap" – mevcut `HomeScreen` içeriği buraya taşınır). Eski `HomeScreen` kaldırılır.
 - Çıkış yap: onay penceresi **yok** (geri alınır işlem), `auth.signOut`.
+
+#### 5.2.1 Yüzen alt gezinme çubuğu (`_FloatingNavBar`)
+Girdi: `selectedIndex`, `onSelected`, `tabs` (`List<AppDestination>`). Yeni paket **yok**; yalnızca tema renkleri kullanılır (sabit renk yasak).
+- Yerleşim: `SafeArea(top: false, minimum: bottom 8)` içinde `Padding(left 16, top 4, right 16, bottom 8)`; çubuk ekranın dibine yapışmaz, kenarlardan içeridedir.
+- Biçim: köşe yarıçapı **28** (`ClipRRect` + gölge için `DecoratedBox` aynı yarıçapla). Gölge: `scheme.shadow` %18 opaklık, `blurRadius 24`, `offset (0, 8)`.
+- `NavigationBarTheme`: `height 68`, `elevation 0`, `backgroundColor: surfaceContainerHigh`, `surfaceTintColor: transparent`, `indicatorColor: primaryContainer`, `indicatorShape: StadiumBorder`.
+- `NavigationBar`: `labelBehavior: alwaysShow`; her `AppDestination` için `NavigationDestination(icon, selectedIcon, label)`.
+- Davranış değişmez: sekme sayısı/sırası §4'e göre rolden gelir; sekme değişimi `onSelected` ile `AppShell` state'ine bildirilir; testler `find.byType(NavigationBar)` ile çalışmaya devam eder.
+- Kabul: açık ve koyu temada okunur; 360 px genişlikte 5 sekme taşmaz; metin ölçeği 2.0'da çubuk yüksekliği taşma hatası vermez.
 
 ### 5.3 `DashboardScreen` (S-05)
 - `AppBar` başlığı "Bulan Var". Gövde `ListView` (kaydırılabilir, yatay `AppSpacing.screenPadding`, içerik genişliği `contentMaxWidth` ile ortalanmış).
@@ -109,4 +118,5 @@ Her yeni modül, kendi sekmesinin yer tutucusunu gerçek ekranla değiştirir ve
 | 2026-12-17 | Prompt v1 yazıldı (kullanıcı kararları K-1…K-7 sonrası). |
 | 2026-12-17 | Kod yazıldı: `role_access.dart`, `AppShell`, `DashboardScreen`, `BlockedScreen`, `ProfileStubScreen`, `EmptyState`, `ComingSoonScreen`, `RoleGuard`; `AppUser.isBlocked`; eski `HomeScreen` silindi; `main.dart` `AuthGate` güncellendi. |
 | 2026-12-17 | Sapmalar: (1) seçili sekme indeks yerine **kimlikle** tutuldu (rol değişince aynı sekme korunur, daha doğru davranış); (2) `AppShell`'e yalnız test amaçlı `pageBuilder` parametresi eklendi; (3) `AuthGate` birim testi yok (Firebase'e bağlı `main.dart`). |
+| 2026-12-19 | Alt çubuk **yüzen** biçime alındı (`_FloatingNavBar`, §5.2.1): yuvarlak köşe 28, gölge, hap biçimli seçim göstergesi, kenar boşlukları. Davranış ve sekme tablosu değişmedi. Önce kod sonra doküman yazıldı (sıra ihlali); doküman bu kayıtla düzeltildi. `flutter analyze` temiz, tüm testler (242) geçti. Cihazda **gözle denenmedi**. |
 | 2026-12-17 | Test: **93 test geçti** (önceki 59 + 34 yeni), `flutter analyze` temiz. **Cihazda denenmedi.** |
