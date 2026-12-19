@@ -1,6 +1,6 @@
 # Modül 04 – İlanlar (`items`)
 
-> Durum: **Kodlandı, otomatik testler geçti (242/242). Kurallar ve dizinler yazıldı, kural sözdizimi doğrulandı ama Firebase'e YAYINLANMADI; cihazda denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/items.md`](../prompts/items.md).
+> Durum: **Kodlandı, otomatik testler geçti (242/242). Kurallar ve dizinler 2026-12-19'da `mobilders-app`'e yayınlandı (emülatörle test edilmedi); cihazda denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/items.md`](../prompts/items.md).
 > Kaynaklar: `02` §3 (US-10…15), §5.1–5.2 · `04` §3.7 · `05` S-06, S-07, S-10, S-11, S-21.
 
 ## Amaç ve kapsam
@@ -25,7 +25,7 @@ S-06 İlanlar (Kayıp/Bulunan sekmeleri, arama, filtre) · S-07 İlan detayı (r
 Başlık 3–80, açıklama 10–1000 · tarih gelecekte olamaz, en çok 1 yıl öncesi · kategori ve ilçe aktif olmalı · **hassas veri** (T.C. kimlik, kart, IBAN, telefon) reddedilir · en çok **5 onay bekleyen** ilan · geçerlilik **60 gün**, süresi geçen yayın listede **gizlenir** (kalıcı `expired` yazımı sonraki modül) · anahtar kelimeler başlık+açıklamadan türetilir.
 
 ## Bilinen sınırlar
-- **Kurallar ve dizinler yayınlanmadan** liste/ilan ekranları hata verir (`permission-denied` veya `failed-precondition`). Kurallar emülatörle **test edilmedi**; bu modülün kuralları en karmaşık olanlardır, Rules Playground ile elle denenmelidir (prompt §9 kontrol listesi).
+- Kurallar ve dizinler yayınlandı; yayınlanmasaydı liste/ilan ekranları hata verirdi (`permission-denied` veya `failed-precondition`). Kurallar emülatörle **test edilmedi**; bu modülün kuralları en karmaşık olanlardır, Rules Playground ile elle denenmelidir (prompt §9 kontrol listesi).
 - 5 bekleyen sınırı ve hassas veri denetimi **yalnız istemcide**; kural zorlayamaz.
 - Moderatör **kendi** ilanını onaylayabilir (bilerek; tek hesapla deneme için). Sonraki sürümde karar.
 - Onay/ret **işlem günlüğüne yazılmıyor** (`audit_logs` henüz yok).

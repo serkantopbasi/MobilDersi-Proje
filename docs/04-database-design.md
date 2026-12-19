@@ -270,7 +270,7 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 |---|---|
 | `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). Ek alanlar (`phone`, `districtId`, `isBlocked`…) henüz yok; eklenince `firestore.rules` `users` create/update kuralı **genişletilmelidir** (şu an create yalnız 4 alana izin verir) |
 | `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
-| `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı, **yayınlanmadı**. `reviewedBy` alanı eklendi |
+| `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı ve **2026-12-19'da `mobilders-app`'e yayınlandı** (emülatörle test edilmedi). `reviewedBy` alanı eklendi |
 | Diğer 12 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
 
 ## 8. Açık kararlar
