@@ -13,6 +13,7 @@ Sen kıdemli bir Flutter geliştiricisisin. **Bulan Var** uygulaması açıldı�
 ## 3. Görünüm
 - Zemin **beyaz** ve **sol üstte çeyrek daire süsü**: ikisi de ortak `BrandScaffold` bileşeninden gelir (`visual-design.md` §5.7), giriş ekranıyla birebir aynıdır; açık/koyu sistem temasından bağımsız.
 - Ortada dikey sıra (kullanıcı tarifi: logo ortada, isim logonun üstünde, çubuk altta): uygulama adı **"Bulan Var"** (`headlineMedium`, w700, birincil renk) → 16 boşluk → **logo** (`assets/logo/logo.png`, yükseklik 140) → 40 boşluk → **yatay dolum çubuğu** (genişlik 220, yükseklik 8, köşe yuvarlak, `primary` dolgu, `primaryContainer` iz).
+- **Giriş animasyonu:** ad yukarıdan solarak, logo %85'ten büyüyerek solarak gelir (`FadeSlideIn`, `motion-navigation.md` §5).
 - Çubuk **0 → 1** doğrusal dolar (`TweenAnimationBuilder`, süre **2 sn**, `Curves.easeInOut`). Dolum bitince `onFinished` çağrılır.
 - İçerik `contentMaxWidth` ile sınırlı ve ortalı; yatay ekranda taşmaz (`SingleChildScrollView` + `Center`).
 
@@ -41,3 +42,4 @@ Uygulama açılınca önce splash görünür, ~2 sn sonra giriş/ana sayfa açı
 | 2026-12-20 | Test: `test/splash_screen_test.dart` (SP-1…SP-6, 8 test). Tüm testler geçti, analiz yeni sorun üretmedi. Native başlatma ekranı değişmedi, yani Flutter yüklenmeden önceki an cihazın varsayılan ekranıdır. **Cihazda gözle denenmedi.** |
 | 2026-12-20 | Splash, `BrandScaffold`'a taşındı (beyaz zemin + sol üst çeyrek daire; giriş ekranıyla ortak). Davranış ve süre değişmedi. |
 | 2026-12-20 | Süs tek renge indirildi ve tüm uygulama sayfalarına yayıldı (`visual-design.md` §5.7); splash görünümü aynı bileşenden gelir. |
+| 2026-12-20 | Ad ve logoya giriş animasyonu eklendi (`FadeSlideIn`); toplam süre ve akış aynı. |

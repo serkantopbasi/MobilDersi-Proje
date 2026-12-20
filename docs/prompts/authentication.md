@@ -16,7 +16,7 @@ Kayıtta rol **her zaman** `user` yazılır; istemci başka rol gönderemez (kur
 ## İş kuralları ve validasyon
 - E-posta geçerli formatta olmalı. Şifre en az 6 karakter. Şifre tekrarı eşleşmeli. Ad boş olamaz.
 - Firebase hata kodları (`user-not-found`, `wrong-password`, `invalid-credential`, `email-already-in-use`, `weak-password`, `network-request-failed`) Türkçe mesaja çevrilir.
-- Oturum açılmamışsa yalnızca Login/Register görünür (`AuthGate`).
+- Oturum açılmamışsa kullanıcı **misafir** olarak uygulamaya girer (izleyici deneyimi); Login/Register isteğe bağlı açılır (`AuthGate`, `guest-access.md`). *(2026-12-20'ye dek: yalnızca Login/Register görünürdü.)*
 
 ## Mimari kurallar
 `AuthService` (Firebase) → `AuthProvider` (durum) → ekranlar. Ekranlar `FirebaseAuth` çağırmaz.

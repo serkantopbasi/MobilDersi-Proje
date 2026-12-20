@@ -5,6 +5,7 @@
 
 ## 1. Tasarım ilkeleri
 - **Material 3**, logo ile uyumlu **teal (birincil) + turuncu (vurgu)** renk dili, **uygulama her zaman açık (beyaz zeminli) temada çalışır** — sistem koyu temasını izlemez (`MaterialApp.themeMode = ThemeMode.light`); `AppTheme.dark()` tanımlı kalır, ileride ayar olarak açılabilir. Değerler `lib/core/app_theme.dart` içindedir (`AppSpacing`, `AppTheme`); sabit renk yalnız orada bulunur. Ayrıntılı görsel şartname: `prompts/visual-design.md`. **Tüm sayfalar** beyaz zeminli ve sol üstte tek renkli (açık turkuaz) çeyrek daire süslüdür (`BrandBackground`, `prompts/visual-design.md` §5.7).
+- **Hareket ilkeleri:** ölçülü ve hızlı (180–600 ms), `easeOutCubic`; ekranlar öğeleri sırayla solarak/kayarak getirir (`FadeSlideIn`, en çok 8 öğe), sekme değişiminde gövde solar, alt çubuk ikonu sıçrar. **Hareket azaltma tercihi tüm animasyonları kapatır.** Ayrıntı: `prompts/motion-navigation.md`.
 - **Görünüm ilkeleri:** hafif turkuaz tonlu sayfa zemini; **gölgesiz, ince çizgili, 18 köşeli kartlar**; renkli yuvarlatılmış **ikon kutuları**; dolu (filled) girdi alanları; hap biçimli sekme/arama; ana sayfada gradyanlı karşılama kartı + iki sütunlu eylem ızgarası; boş durumlarda yuvarlak ikonlu `EmptyState`.
 - Dil yalnızca Türkçe; hata mesajları kısa, suçlamayan, çözüm gösteren ("Şifre hatalı." yerine "E-posta veya şifre hatalı.").
 - Dokunma hedefi ≥ 48 dp; birincil buton yüksekliği 52; içerik genişliği tablet/yatayda 420 dp ile sınırlı.
@@ -14,12 +15,13 @@
 - Rol kısıtlı ekranlar menüde **hiç görünmez**; yetkisiz doğrudan erişimde "Bu sayfaya erişim izniniz yok" ekranı (asıl koruma backend'dedir).
 
 ## 2. Gezinti yapısı
-Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur. Çubuk **yüzen** biçimdedir: kenarlardan 16 px içeride, köşe yarıçapı 28, gölgeli, seçili sekmede hap biçimli gösterge, etiketler her zaman görünür; renkler yalnızca temadan alınır (ayrıntı: `prompts/navigation-dashboard.md` §5.2.1).
+Oturum yoksa **misafir** alt çubuksuz tek sayfa (Ana Sayfa) görür; İlanlar arama alanından ayrı sayfa olarak açılır (`viewer` kartlarıyla) (login'e zorlanmaz; `prompts/guest-access.md`). Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur. Çubuk **yüzen, cam efektli** (bulanık arka plan) biçimdedir: kenarlardan 16 px içeride, köşe yarıçapı 28, ince çizgili, yumuşak gölgeli, seçili sekmede hap göstergeli ve sıçrayan ikonlu; **"İlan Ver" sekmesi turuncu hap olarak vurgulanır**; sekme değişimi dokunsal geri bildirim verir; etiketler her zaman görünür (ayrıntı: `prompts/motion-navigation.md` §6); renkler yalnızca temadan alınır (ayrıntı: `prompts/navigation-dashboard.md` §5.2.1).
 
 | Rol | Alt sekmeler |
 |---|---|
 | `user` | Ana Sayfa · İlanlar · **＋ İlan Ver** · Bildirimler · Profil |
 | `viewer` | Ana Sayfa · İlanlar · Profil *(ilan ver / talep / mesaj yok)* |
+| *misafir* (oturumsuz) | `viewer` kartları, **alt çubuk ve Profil yok**; Ana Sayfa'da (AppBar kapsülü) "Giriş yap / Kayıt ol" daveti, ilan detayında talep için giriş daveti |
 | `moderator` | Ana Sayfa · İlanlar · **Moderasyon** · Bildirimler · Profil |
 | `admin` | Ana Sayfa · İlanlar · **Yönetim** · Bildirimler · Profil |
 
@@ -40,8 +42,8 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 ### Ortak
 | # | Ekran | Rol | Veri | Modül | Durum |
 |---|---|---|---|---|---|
-| S-05 | Ana sayfa / panel (role göre kartlar: özet sayılar, son ilanlar, bekleyen işler) | U V M A | items, claims, notifications | navigation-dashboard | geçici ✔ |
-| S-06 | İlan listesi (Kayıp/Bulunan sekmeleri, arama, filtre) ✔ | U V M A | items, categories, districts | items | ✔ |
+| S-05 | Ana sayfa / panel (hero + arama, canlı istatistik şeridi, role göre hızlı işlemler, son ilanlar, nasıl çalışır; ayrıntı `prompts/home-redesign.md`) | U V M A | items, claims, notifications | navigation-dashboard | geçici ✔ |
+| S-06 | İlan listesi (hap Kayıp/Bulunan sekmeleri, arama, filtre çipleri; canlı tür renkleri — `prompts/items-redesign.md`) ✔ | U V M A | items, categories, districts | items | ✔ |
 | S-07 | İlan detayı (durum, bilgiler; sahip/moderatör eylemleri ✔; talep/şikayet/favori sonra) | U V M A | items, claims, matches | items | ✔ |
 | S-08 | Bildirimler | U V M A | notifications | messaging-notifications | — |
 | S-09 | Profil ve ayarlar (ad, ilçe, telefon izni, çıkış) | U V M A | users | profile-settings | — |
@@ -89,7 +91,7 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 4. **Rol atama:** S-25 → kullanıcı seç → rol değiştir (onay penceresi) → `audit_logs` kaydı.
 
 ## 5. Bileşen kütüphanesi (ortak widget'lar)
-Mevcut: `ErrorBanner`, `PasswordStrengthMeter`, `EmptyState`, `ItemCard`, `StatusChip`, `RoleGuard`, **`ActionTile`, `ActionCard`, `ActionGrid`, `IconBadge`, `SectionHeader`** (görsel tasarım sistemi, `prompts/visual-design.md` §4). Planlı: `PhotoPicker`, `VoiceRecorderButton` (basılı tut, sola kaydır iptal), `VoiceMessageBubble` (oynat/durdur, ilerleme), `MessageBubble`, `ErrorState` (yeniden dene), `LoadingList` (iskelet), `ConfirmDialog`, `ItemCard`, `FilterSheet`, `RoleGuard` (alt ağacı role göre gizler), `SectionHeader`.
+Mevcut: `ErrorBanner`, `PasswordStrengthMeter`, `EmptyState`, `ItemCard`, `StatusChip`, `RoleGuard`, **`ActionTile`, `ActionCard`, `ActionGrid`, `IconBadge`, `SectionHeader`, `FadeSlideIn`, `FloatingNavBar`, `BrandBackground`** (görsel tasarım sistemi, `prompts/visual-design.md` §4). Planlı: `PhotoPicker`, `VoiceRecorderButton` (basılı tut, sola kaydır iptal), `VoiceMessageBubble` (oynat/durdur, ilerleme), `MessageBubble`, `ErrorState` (yeniden dene), `LoadingList` (iskelet), `ConfirmDialog`, `ItemCard`, `FilterSheet`, `RoleGuard` (alt ağacı role göre gizler), `SectionHeader`.
 
 ## 6. Durum rozetleri
 | Durum | Etiket | Renk rolü |

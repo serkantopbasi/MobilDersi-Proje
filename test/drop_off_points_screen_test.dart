@@ -94,9 +94,8 @@ void main() {
 
   testWidgets('D-5 ilçe filtresi', (t) async {
     await pumpList(t, UserRole.user);
-    await t.tap(find.byType(DropdownButtonFormField<String?>));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Kale').last);
+    // Açılır menü yerine ilçe çipleri (dropoff-redesign.md §2.3).
+    await t.tap(find.widgetWithText(ChoiceChip, 'Kale'));
     await t.pumpAndSettle();
     expect(find.text('Kale Birimi'), findsOneWidget);
     expect(find.text('Yeşil Birimi'), findsNothing);
@@ -136,8 +135,8 @@ void main() {
       final ref = ReferenceProvider(FakeReferenceRepository(
           districts: [kale], points: [pt('1', 'Kale Birimi', 'kale')]))
         ..start();
-      await t.pumpWidget(wrapRef(
-          DashboardScreen(onOpenTab: (_) {}), as(r), ref));
+      await t.pumpWidget(wrapAll(
+          DashboardScreen(onOpenTab: (_) {}), as(r), ref: ref));
       await t.pumpAndSettle();
       await t.scrollUntilVisible(find.text('Teslim noktaları'), 100,
           scrollable: find.byType(Scrollable).first);

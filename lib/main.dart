@@ -12,7 +12,6 @@ import 'repositories/handover_repository.dart';
 import 'repositories/item_repository.dart';
 import 'repositories/match_repository.dart';
 import 'repositories/reference_repository.dart';
-import 'screens/auth/login_screen.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/splash/splash_screen.dart';
@@ -99,9 +98,31 @@ class _StartupGateState extends State<StartupGate> {
   }
 }
 
-/// Oturum durumuna göre ekranı seçer: yükleniyor / giriş / engelli / kabuk.
-class AuthGate extends StatelessWidget {
+/// Oturum durumuna göre ekranı seçer: yükleniyor / engelli / kabuk.
+/// Oturum yoksa **misafir** olarak kabuk açılır (giriş zorunlu değildir);
+/// giriş ekranı yalnız kullanıcı isteyince açılır. Şartname: `docs/prompts/guest-access.md`.
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _wasSignedIn = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signedIn = context.watch<AuthProvider>().isSignedIn;
+    if (signedIn && !_wasSignedIn) {
+      // Misafirken açılan giriş/kayıt rotalarını kapat; kabuk görünür kalsın.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      });
+    }
+    _wasSignedIn = signedIn;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,8 +133,9 @@ class AuthGate extends StatelessWidget {
         (auth.isSignedIn && auth.profile == null && auth.busy)) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (!auth.isSignedIn) return const LoginScreen();
     if (auth.profile?.isBlocked == true) return const BlockedScreen();
+    // Misafir ve oturumlu kullanıcı aynı ağaç yapısını paylaşır: kapsamların
+    // durumu giriş/çıkışta korunur, yalnız akışlar yeniden kurulur.
     return const ReferenceScope(
       child: ItemsScope(child: ClaimsScope(child: AppShell())),
     );

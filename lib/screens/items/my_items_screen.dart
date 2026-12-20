@@ -7,6 +7,7 @@ import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import 'item_detail_screen.dart';
 
@@ -53,14 +54,18 @@ class MyItemsScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-          for (final i in items.myItems)
-            ItemCard(
-              item: i,
-              showStatus: true,
-              categoryIconKey: ref.categoryIconKey(i.categoryId),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ItemDetailScreen(itemId: i.id),
+          for (final (n, i) in items.myItems.indexed)
+            FadeSlideIn.staggered(
+              n,
+              key: ValueKey(i.id),
+              child: ItemCard(
+                item: i,
+                showStatus: true,
+                categoryIconKey: ref.categoryIconKey(i.categoryId),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ItemDetailScreen(itemId: i.id),
+                  ),
                 ),
               ),
             ),

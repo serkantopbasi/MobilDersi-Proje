@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/guest_prompt.dart';
 import '../../widgets/section_header.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
@@ -15,6 +16,7 @@ class ProfileStubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final profile = auth.profile;
+    if (profile == null && auth.isGuest) return const _GuestProfile();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
@@ -135,6 +137,48 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Misafir profil paneli: giriş/kayıt daveti, çıkış düğmesi yok.
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profil')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.fieldGap),
+            children: [
+              const SizedBox(height: 8),
+              Center(
+                child: ExcludeSemantics(
+                  child: CircleAvatar(
+                    radius: 40,
+                    backgroundColor: scheme.primaryContainer,
+                    child: Icon(Icons.person_outline,
+                        size: 40, color: scheme.onPrimaryContainer),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('Misafir olarak geziniyorsun',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.sectionGap),
+              const GuestPrompt(),
+            ],
+          ),
+        ),
       ),
     );
   }

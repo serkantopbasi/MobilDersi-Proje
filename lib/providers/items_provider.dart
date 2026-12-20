@@ -29,6 +29,7 @@ class ItemsProvider extends ChangeNotifier {
   String? _uid;
   bool _isStaff = false;
   bool _started = false;
+  bool _guest = false;
   final _received = <String>{};
 
   // Filtre durumu (İlanlar ekranı)
@@ -38,7 +39,8 @@ class ItemsProvider extends ChangeNotifier {
 
   // ----------------------------------------------------------------- yaşam döngüsü
 
-  bool get loading => _started && _received.length < (_isStaff ? 3 : 2);
+  bool get loading =>
+      _started && _received.length < (_isStaff ? 3 : (_guest ? 1 : 2));
 
   /// Aynı parametrelerle tekrar çağrılırsa bir şey yapmaz; değişirse yeniden başlar.
   void start(String uid, {required bool isStaff}) {
@@ -59,6 +61,15 @@ class ItemsProvider extends ChangeNotifier {
           );
       });
     }
+  }
+
+  /// Misafir (oturumsuz): yalnız yayındaki ilanlar akar (docs/prompts/guest-access.md).
+  void startGuest() {
+    if (_started && _guest) return;
+    if (_started) stop();
+    _started = true;
+    _guest = true;
+    _listen('active', _repo.watchActive(), (l) => _active = l);
   }
 
   void _listen(
@@ -88,6 +99,7 @@ class ItemsProvider extends ChangeNotifier {
     }
     _subs.clear();
     _started = false;
+    _guest = false;
     _uid = null;
     _isStaff = false;
     _received.clear();
@@ -99,6 +111,12 @@ class ItemsProvider extends ChangeNotifier {
 
   /// Hata sonrası "Yeniden dene".
   void restart() {
+    if (_guest) {
+      stop();
+      startGuest();
+      notifyListeners();
+      return;
+    }
     final uid = _uid;
     final staff = _isStaff;
     if (uid == null) return;
@@ -118,6 +136,21 @@ class ItemsProvider extends ChangeNotifier {
   /// Yayındaki ve süresi dolmamış ilanlar.
   List<Item> get activeItems =>
       _active.where((i) => !i.isExpired(_now())).toList();
+
+  /// Yayındaki ilan sayısı (ana sayfa istatistiği).
+  int get activeCount => activeItems.length;
+
+  /// Yayındaki ilanlardan [type] türünde olanların sayısı.
+  int countOf(ItemType type) => activeItems.where((i) => i.type == type).length;
+
+  /// En yeni [n] yayındaki ilan (`createdAt` azalan; tarihi olmayan sona).
+  List<Item> recent([int n = 3]) {
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    final list = [...activeItems]
+      ..sort((a, b) =>
+          (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
+    return list.take(n).toList();
+  }
 
   /// Onay bekleyenler, en eski önce (yalnız moderatör/yönetici için dolu).
   List<Item> get pendingItems => _pending;

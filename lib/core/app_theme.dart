@@ -5,6 +5,25 @@ import '../widgets/brand_scaffold.dart';
 
 /// Tasarım belirteçleri. Ölçüler `docs/prompts/login-screen.md` §4.1 ve
 /// `docs/prompts/visual-design.md` §3.2'den gelir.
+/// Hareket belirteçleri (docs/prompts/motion-navigation.md §3).
+class AppMotion {
+  const AppMotion._();
+
+  static const Duration fast = Duration(milliseconds: 180);
+  static const Duration normal = Duration(milliseconds: 360);
+  static const Duration slow = Duration(milliseconds: 600);
+  static const Duration stagger = Duration(milliseconds: 55);
+
+  /// Art arda animasyonlanacak en çok öğe sayısı; sonrakiler animasyonsuz.
+  static const int maxStaggered = 8;
+
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve bounce = Curves.easeOutBack;
+
+  /// i. öğenin giriş gecikmesi.
+  static Duration delayFor(int i) => stagger * i;
+}
+
 class AppSpacing {
   const AppSpacing._();
 
@@ -87,26 +106,40 @@ class AppTheme {
       textTheme: text,
       // Zemin ve süs her rotada BrandPageTransitionsBuilder'dan gelir.
       scaffoldBackgroundColor: Colors.transparent,
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android:
-            BrandPageTransitionsBuilder(ZoomPageTransitionsBuilder()),
-        TargetPlatform.iOS:
-            BrandPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
-        TargetPlatform.macOS:
-            BrandPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
-        TargetPlatform.linux:
-            BrandPageTransitionsBuilder(ZoomPageTransitionsBuilder()),
-        TargetPlatform.windows:
-            BrandPageTransitionsBuilder(ZoomPageTransitionsBuilder()),
-        TargetPlatform.fuchsia:
-            BrandPageTransitionsBuilder(ZoomPageTransitionsBuilder()),
-      }),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: BrandPageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.iOS: BrandPageTransitionsBuilder(
+            CupertinoPageTransitionsBuilder(),
+          ),
+          TargetPlatform.macOS: BrandPageTransitionsBuilder(
+            CupertinoPageTransitionsBuilder(),
+          ),
+          TargetPlatform.linux: BrandPageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.windows: BrandPageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+          TargetPlatform.fuchsia: BrandPageTransitionsBuilder(
+            ZoomPageTransitionsBuilder(),
+          ),
+        },
+      ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
+        toolbarHeight: 68,
+        titleTextStyle: text.headlineSmall?.copyWith(
+          color: scheme.onSurface,
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
+        ),
       ),
       cardTheme: CardThemeData(
         color: cardColor,

@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/role_access.dart';
+import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/coming_soon_screen.dart';
+import '../../widgets/fade_slide_in.dart';
+import '../../widgets/floating_nav_bar.dart';
 import '../admin/admin_hub_screen.dart';
 import '../home/dashboard_screen.dart';
 import '../items/item_form_screen.dart';
@@ -31,6 +35,15 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   AppTab _selected = AppTab.home;
 
+  /// Sekme başına seçilme sayacı: sekmeye her geçişte artar, giriş
+  /// animasyonlarını yeniden oynatır (`TabReplay`).
+  final Map<AppTab, int> _replay = {};
+
+  void _select(AppTab tab) => setState(() {
+    if (tab != _selected) _replay[tab] = (_replay[tab] ?? 0) + 1;
+    _selected = tab;
+  });
+
   Widget _defaultPage(AppTab tab, void Function(AppTab) openTab) =>
       switch (tab) {
         AppTab.home => DashboardScreen(onOpenTab: openTab),
@@ -47,93 +60,104 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.watch<AuthProvider>().profile?.role;
+    final auth = context.watch<AuthProvider>();
+    // Misafir `viewer` sekme kümesini görür (docs/prompts/guest-access.md §4.4).
+    final role = auth.profile?.role ?? (auth.isGuest ? UserRole.viewer : null);
     if (role == null) return const SizedBox.shrink();
+    final build = widget.pageBuilder ?? _defaultPage;
+    // Misafir: alt çubuk ve Profil yok; yalnız Ana Sayfa. İlanlar ayrı sayfa
+    // olarak açılır (docs/prompts/guest-access.md §4.5).
+    if (auth.profile == null && auth.isGuest) {
+      void openGuest(AppTab tab) {
+        if (tab != AppTab.items) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => build(AppTab.items, (_) {})),
+        );
+      }
+
+      return Scaffold(body: build(AppTab.home, openGuest));
+    }
     final tabs = widget.access.tabsFor(role);
     // Seçili sekme yeni rolde yoksa ilk sekmeye dön.
     var index = tabs.indexWhere((t) => t.id == _selected);
     if (index < 0) index = 0;
 
     void openTab(AppTab tab) {
-      if (tabs.any((t) => t.id == tab)) setState(() => _selected = tab);
+      if (tabs.any((t) => t.id == tab)) _select(tab);
     }
 
-    final build = widget.pageBuilder ?? _defaultPage;
     return Scaffold(
-      body: IndexedStack(
+      body: _FadeIndexedStack(
         index: index,
         children: [
           for (final t in tabs)
-            KeyedSubtree(key: ValueKey(t.id), child: build(t.id, openTab)),
+            KeyedSubtree(
+              key: ValueKey(t.id),
+              child: TabReplay(
+                generation: _replay[t.id] ?? 0,
+                child: build(t.id, openTab),
+              ),
+            ),
         ],
       ),
-      bottomNavigationBar: _FloatingNavBar(
+      bottomNavigationBar: FloatingNavBar(
         selectedIndex: index,
-        onSelected: (i) => setState(() => _selected = tabs[i].id),
+        onSelected: (i) => _select(tabs[i].id),
         tabs: tabs,
       ),
     );
   }
 }
 
-/// Zeminden yukarı kalkmış, yuvarlak köşeli ve gölgeli alt gezinme çubuğu.
-class _FloatingNavBar extends StatelessWidget {
-  const _FloatingNavBar({
-    required this.selectedIndex,
-    required this.onSelected,
-    required this.tabs,
-  });
+/// `IndexedStack` (durum korunur) + sekme değişince kısa solma/kayma.
+class _FadeIndexedStack extends StatefulWidget {
+  const _FadeIndexedStack({required this.index, required this.children});
 
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-  final List<AppDestination> tabs;
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
+}
+
+class _FadeIndexedStackState extends State<_FadeIndexedStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_FadeIndexedStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      if (MediaQuery.of(context).disableAnimations) {
+        _c.value = 1;
+      } else {
+        _c.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.shadow.withValues(alpha: 0.18),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: NavigationBarTheme(
-              data: NavigationBarThemeData(
-                height: 68,
-                elevation: 0,
-                backgroundColor: scheme.surfaceContainerHigh,
-                surfaceTintColor: Colors.transparent,
-                indicatorColor: scheme.primaryContainer,
-                indicatorShape: const StadiumBorder(),
-              ),
-              child: NavigationBar(
-                selectedIndex: selectedIndex,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                onDestinationSelected: onSelected,
-                destinations: [
-                  for (final t in tabs)
-                    NavigationDestination(
-                      icon: Icon(t.icon),
-                      selectedIcon: Icon(t.selectedIcon),
-                      label: t.label,
-                    ),
-                ],
-              ),
-            ),
-          ),
+    final curved = CurvedAnimation(parent: _c, curve: AppMotion.enter);
+    return FadeTransition(
+      opacity: curved,
+      child: AnimatedBuilder(
+        animation: curved,
+        builder: (_, child) => Transform.translate(
+          offset: Offset(0, (1 - curved.value) * -8),
+          child: child,
         ),
+        child: IndexedStack(index: widget.index, children: widget.children),
       ),
     );
   }

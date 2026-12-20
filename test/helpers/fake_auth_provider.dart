@@ -37,6 +37,8 @@ class FakeAuthProvider extends ChangeNotifier implements AuthProvider {
   @override
   bool get isSignedIn => firebaseUser != null;
   @override
+  bool isGuest = false;
+  @override
   bool get isLocked => locked;
   @override
   Duration get lockRemaining => remaining;

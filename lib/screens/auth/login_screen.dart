@@ -145,8 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
       buttonChild = const Text('Giriş yap');
     }
 
-    return BrandScaffold(
-      body: SafeArea(
+    final content = SafeArea(
         child: Center(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -265,6 +264,24 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
+    );
+    // Misafir kabuğundan açıldıysa geri dönüş düğmesi (docs/prompts/guest-access.md §4.4).
+    return BrandScaffold(
+      body: Stack(
+        children: [
+          content,
+          if (Navigator.of(context).canPop())
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: IconButton(
+                  tooltip: 'Geri',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

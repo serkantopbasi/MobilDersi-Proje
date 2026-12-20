@@ -6,11 +6,17 @@ import '../../core/role_access.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/action_tile.dart';
+import '../../models/item.dart';
+import '../../providers/items_provider.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/fade_slide_in.dart';
+import '../../widgets/guest_invite.dart';
 import '../../widgets/section_header.dart';
 import '../claims/claims_screen.dart';
 import '../claims/match_suggestions_screen.dart';
+import '../items/item_detail_screen.dart';
 import '../items/my_items_screen.dart';
+import 'home_sections.dart';
 import '../reference/drop_off_points_screen.dart';
 
 class _DashboardCard {
@@ -30,7 +36,7 @@ class _DashboardCard {
 }
 
 /// Ana sayfa / panel (S-05): karşılama ve role göre eylem kartları.
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.onOpenTab});
 
   /// Kart bir sekmeye bağlıysa kabuğa o sekmeyi açtırır.
@@ -125,9 +131,16 @@ class DashboardScreen extends StatelessWidget {
   };
 
   @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  @override
   Widget build(BuildContext context) {
-    final profile = context.watch<AuthProvider>().profile;
-    if (profile == null) {
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    final guest = profile == null && auth.isGuest;
+    if (profile == null && !guest) {
       return Scaffold(
         appBar: AppBar(title: const Text('Bulan Var')),
         body: const EmptyState(
@@ -136,28 +149,30 @@ class DashboardScreen extends StatelessWidget {
         ),
       );
     }
-    final firstName = profile.displayName.trim().split(RegExp(r'\s+')).first;
-    final staff =
-        profile.role == UserRole.moderator || profile.role == UserRole.admin;
+    final role = profile?.role ?? UserRole.viewer;
+    final firstName = guest
+        ? ''
+        : profile!.displayName.trim().split(RegExp(r'\s+')).first;
+    final staff = role == UserRole.moderator || role == UserRole.admin;
 
     void open(_DashboardCard card) {
       if (card.tab != null) {
-        onOpenTab(card.tab!);
-      } else if (card.title == _myItemsTitle) {
+        widget.onOpenTab(card.tab!);
+      } else if (card.title == DashboardScreen._myItemsTitle) {
         Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const MyItemsScreen()));
-      } else if (card.title == _claimsTitle) {
+      } else if (card.title == DashboardScreen._claimsTitle) {
         Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const ClaimsScreen()));
-      } else if (card.title == _matchesTitle) {
+      } else if (card.title == DashboardScreen._matchesTitle) {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => const MatchSuggestionsScreen(),
           ),
         );
-      } else if (card.title == _dropOffTitle) {
+      } else if (card.title == DashboardScreen._dropOffTitle) {
         Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const DropOffPointsScreen()),
         );
@@ -168,8 +183,33 @@ class DashboardScreen extends StatelessWidget {
       }
     }
 
+    final items = context.watch<ItemsProvider>();
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Bulan Var')),
+      appBar: AppBar(
+        actions: [if (guest) const GuestJoinAction()],
+        titleSpacing: AppSpacing.fieldGap,
+        title: Row(
+          children: [
+            ExcludeSemantics(
+              child: Image.asset('assets/logo/logo.png', height: 38),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                'Bulan Var',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -183,111 +223,65 @@ class DashboardScreen extends StatelessWidget {
               AppSpacing.sectionGap,
             ),
             children: [
-              _Hero(firstName: firstName, roleLabel: profile.role.label),
+              FadeSlideIn.staggered(
+                0,
+                child: HomeHero(
+                  firstName: firstName,
+                  roleLabel: guest ? 'Misafir' : role.label,
+                  guest: guest,
+                  onSearch: () => widget.onOpenTab(AppTab.items),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.fieldGap),
+              FadeSlideIn.staggered(
+                1,
+                child: HomeStats(
+                  total: items.activeCount,
+                  lost: items.countOf(ItemType.lost),
+                  found: items.countOf(ItemType.found),
+                  loading: items.loading,
+                ),
+              ),
               const SizedBox(height: AppSpacing.sectionGap),
-              SectionHeader(staff ? 'Hızlı erişim' : 'Neler yapmak istersin?'),
+              FadeSlideIn.staggered(
+                3,
+                child: SectionHeader(
+                  staff ? 'Hızlı erişim' : 'Neler yapmak istersin?',
+                ),
+              ),
               ActionGrid(
                 children: [
-                  for (final card in _cards[profile.role]!)
-                    ActionCard(
-                      icon: card.icon,
-                      title: card.title,
-                      tone: card.tone,
-                      onTap: () => open(card),
+                  for (final (i, card) in DashboardScreen._cards[role]!.indexed)
+                    FadeSlideIn.staggered(
+                      i + 4,
+                      child: ActionCard(
+                        icon: card.icon,
+                        title: card.title,
+                        tone: card.tone,
+                        onTap: () => open(card),
+                      ),
                     ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              FadeSlideIn.staggered(
+                AppMotion.maxStaggered - 1,
+                child: RecentItemsSection(
+                  onSeeAll: () => widget.onOpenTab(AppTab.items),
+                  onOpenItem: (i) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ItemDetailScreen(itemId: i.id),
+                    ),
+                  ),
+                ),
+              ),
+              if (!staff) ...[
+                const SizedBox(height: AppSpacing.sectionGap),
+                const HowItWorks(),
+              ],
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Karşılama kartı: marka renginde gradyan, ilk ad ve rol hapı.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.firstName, required this.roleLabel});
-
-  final String firstName;
-  final String roleLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final onHero = scheme.onPrimary;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusHero),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            scheme.primary,
-            Color.alphaBlend(
-              scheme.shadow.withValues(alpha: 0.35),
-              scheme.primary,
-            ),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -12,
-            bottom: -16,
-            child: ExcludeSemantics(
-              child: Icon(
-                Icons.travel_explore,
-                size: 120,
-                color: onHero.withValues(alpha: 0.14),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Merhaba, $firstName',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: onHero,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Kaybolanlar bulunsun, bulunanlar sahibine ulaşsın.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: onHero.withValues(alpha: 0.85),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: onHero.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    roleLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: onHero,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

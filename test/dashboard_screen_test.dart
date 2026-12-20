@@ -73,6 +73,9 @@ void main() {
   }
 
   testWidgets('D-7 "İlanlara göz at" İlanlar sekmesine geçirir', (t) async {
+    t.view.physicalSize = const Size(800, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final a = FakeAuthProvider()..profile = testUser(role: UserRole.viewer);
     await t.pumpWidget(wrapAll(const AppShell(), a));
     await t.pumpAndSettle();

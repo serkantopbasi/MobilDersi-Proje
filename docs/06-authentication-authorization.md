@@ -2,7 +2,7 @@
 
 ## Kimlik doğrulama
 - Firebase Authentication, yalnızca e-posta + şifre. Google/sosyal giriş **kapsam dışı**.
-- Oturum Firebase tarafından saklanır; uygulama yeniden açılınca korunur. `AuthGate` oturuma göre Login veya Home gösterir.
+- Oturum Firebase tarafından saklanır; uygulama yeniden açılınca korunur. `AuthGate` oturum varsa kabuğu (rolüne göre), **oturum yoksa misafir kabuğunu** (izleyici deneyimi) gösterir; Login yalnızca kullanıcı isteyince açılır (`prompts/guest-access.md`).
 - Kod: `lib/services/auth_service.dart`, `lib/providers/auth_provider.dart`, `lib/screens/auth/`.
 
 - Kayıt: ad, e-posta, şifre; **e-posta küçük harfe çevrilir**, şifre en az 8 karakter + harf + rakam, profil yazılamazsa kimlik silinir. Ayrıntı: `docs/prompts/register-screen.md`.
@@ -14,7 +14,8 @@
 | `admin` | Yalnızca mevcut bir yönetici atar |
 | `moderator` | Yalnızca yönetici atar |
 | `user` | Kayıtta otomatik |
-| `viewer` | Girişsiz/salt okunur (ve bilinmeyen rol değerleri için güvenli varsayılan) |
+| `viewer` | Salt okunur (ve bilinmeyen rol değerleri için güvenli varsayılan) |
+| *misafir* (rol değil) | Oturumsuz ziyaretçi: `viewer` ekranlarını görür, yalnız herkese açık verileri (referans veriler + `active` ilanlar) okur, hiçbir şey yazamaz |
 
 İstemci tarafında `UserRole.fromString` bilinmeyen değeri `viewer` yapar (en düşük yetki).
 
@@ -32,14 +33,14 @@ Kaynak: `firestore.rules`. Arayüzde buton gizlemek tek başına yetki sayılmaz
 ### Referans veriler (`categories`, `districts`, `neighborhoods`, `drop_off_points`) — *yayında (2026-12-17)*
 | İşlem | Kim | Koşul |
 |---|---|---|
-| read | giriş yapmış herkes | — |
+| read | **herkes (misafir dahil)** — 2026-12-20'de açıldı ve **yayınlandı** | — |
 | create/update | `categories`, `districts`, `neighborhoods`: yalnız **admin**; `drop_off_points`: **moderatör veya admin** | engellenmemiş (`isBlocked != true`) + alan/tip/uzunluk doğrulaması; ilçe referansı `exists()` ile |
 | delete | **kimse** | pasifleştirme kullanılır |
 
 ### İlanlar (`items`) — *kural dosyada, YAYINDA DEĞİL*
 | İşlem | Kim | Koşul |
 |---|---|---|
-| read | giriş yapmış | `active` **veya** kendi ilanı **veya** moderatör/admin |
+| read | **herkes** yalnız `active` ilan; girişli sahibi kendi ilanını, moderatör/admin hepsini | `status == active` **veya** (girişli ve kendi ilanı/moderatör/admin) — 2026-12-20'de güncellendi ve **yayınlandı** |
 | create | user, moderator, admin (viewer **hayır**), engelsiz | `createdBy == uid`, `status == pending`, `reportCount == 0`, sunucu zamanı, alan/tip/uzunluk, aktif kategori ve ilçe, tarih aralığı |
 | update (sahibi düzenler) | sahibi | `pending/rejected → pending`; yalnız içerik alanları; `type`, `createdBy`, `createdAt`, `reportCount` değişmez |
 | update (sahibi kapatır) | sahibi | `active → closed`, yalnız `status, updatedAt` |
@@ -53,3 +54,5 @@ Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if
 - `isBlocked` kontrolü yalnız referans veri yazmalarında uygulanıyor; `users` kurallarında ve ileride gelecek koleksiyonlarda eklenecek.
 - Rol atama ekranı (yönetici) henüz yok. Şimdilik ilk yönetici Firebase konsolundan elle atanır.
 - E-posta doğrulama henüz yok. (Şifre sıfırlama eklendi, cihazda denenmedi.)
+
+> **Misafir erişimi (2026-12-20):** referans veri ve `active` ilan okuması girişsiz açıldı (`prompts/guest-access.md` §3). `users`, `claims`, `matches`, `handovers` ve varsayılan "hepsi kapalı" kuralı değişmedi. Kural dosyası `mobilders-app` projesine **yayınlandı** (`firebase deploy --only firestore:rules`; derleme hatasız). Emülatör/Rules Playground testi yapılmadı; canlı doğrulama için misafir listesinin cihazda denenmesi gerekir.

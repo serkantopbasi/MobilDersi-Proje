@@ -42,103 +42,153 @@ class ItemCard extends StatelessWidget {
         item.isExpired(now ?? DateTime.now());
     final lost = item.type == ItemType.lost;
     final tone = lost ? ActionTone.accent : ActionTone.primary;
-    final (tagBg, tagFg) = toneColors(scheme, tone);
+    final base = lost ? scheme.tertiary : scheme.primary;
+    // Dolu etiket: tür rengi %22 koyulaştırılır (beyaz metinle kontrast ≥ 4,5:1).
+    final tagBg = Color.alphaBlend(Colors.black.withValues(alpha: 0.22), base);
+    const tagFg = Colors.white;
+    final created = item.createdAt;
+    final isNew =
+        created != null &&
+        (now ?? DateTime.now()).difference(created) <=
+            const Duration(hours: 48) &&
+        !(now ?? DateTime.now()).isBefore(created);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.listGap),
       child: Card(
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+          child: IntrinsicHeight(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                IconBadge(
-                  categoryIcon(categoryIconKey ?? 'other'),
-                  tone: tone,
-                  size: 48,
-                ),
-                const SizedBox(width: 14),
+                ExcludeSemantics(child: Container(width: 5, color: base)),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        IconBadge(
+                          categoryIcon(categoryIconKey ?? 'other'),
+                          tone: tone,
+                          size: 48,
                         ),
-                        decoration: BoxDecoration(
-                          color: tagBg,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusChip,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              lost
-                                  ? Icons.search_off
-                                  : Icons.inventory_2_outlined,
-                              size: 12,
-                              color: tagFg,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              item.type.label,
-                              style: TextStyle(
-                                color: tagFg,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tagBg,
+                                      borderRadius: BorderRadius.circular(
+                                        AppSpacing.radiusChip,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          lost
+                                              ? Icons.search_off
+                                              : Icons.inventory_2_outlined,
+                                          size: 12,
+                                          color: tagFg,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          item.type.label,
+                                          style: TextStyle(
+                                            color: tagFg,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (isNew) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: scheme.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(
+                                          AppSpacing.radiusChip,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Yeni',
+                                        style: TextStyle(
+                                          color: scheme.onSecondaryContainer,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.place_outlined,
+                                    size: 14,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Expanded(
+                                    child: Text(
+                                      '${item.districtName} · ${formatDate(item.eventDate)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item.description,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              if (showStatus) ...[
+                                const SizedBox(height: 8),
+                                StatusChip(item.status, expired: expired),
+                              ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.place_outlined,
-                            size: 14,
-                            color: scheme.onSurfaceVariant,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12, left: 4),
+                          child: Icon(
+                            Icons.chevron_right,
+                            color: scheme.outline,
                           ),
-                          const SizedBox(width: 2),
-                          Expanded(
-                            child: Text(
-                              '${item.districtName} · ${formatDate(item.eventDate)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      if (showStatus) ...[
-                        const SizedBox(height: 8),
-                        StatusChip(item.status, expired: expired),
+                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 12, left: 4),
-                  child: Icon(Icons.chevron_right, color: scheme.outline),
                 ),
               ],
             ),

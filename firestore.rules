@@ -43,7 +43,7 @@ service cloud.firestore {
     }
 
     // ---- Referans veriler (docs/prompts/reference-data.md §4.1) ----
-    // Okuma: giriş yapmış herkes. Silme: kimse (pasifleştirilir, docs/03 A-6).
+    // Okuma: herkes (misafir dahil, docs/prompts/guest-access.md §3). Silme: kimse (pasifleştirilir, docs/03 A-6).
 
     function validCategory(d) {
       return d.keys().hasOnly(['name', 'icon', 'order', 'isActive'])
@@ -53,7 +53,7 @@ service cloud.firestore {
         && d.isActive is bool;
     }
     match /categories/{id} {
-      allow read: if signedIn();
+      allow read: if true; // herkese açık (misafir dahil)
       allow create, update: if canWriteAdmin() && validCategory(request.resource.data);
       allow delete: if false;
     }
@@ -64,7 +64,7 @@ service cloud.firestore {
         && isStr(d.name, 2, 40) && d.isActive is bool;
     }
     match /districts/{id} {
-      allow read: if signedIn();
+      allow read: if true; // herkese açık (misafir dahil)
       allow create, update: if canWriteAdmin() && validDistrict(request.resource.data);
       allow delete: if false;
     }
@@ -79,7 +79,7 @@ service cloud.firestore {
         && d.isActive is bool;
     }
     match /neighborhoods/{id} {
-      allow read: if signedIn();
+      allow read: if true; // herkese açık (misafir dahil)
       allow create, update: if canWriteAdmin() && validNeighborhood(request.resource.data);
       allow delete: if false;
     }
@@ -96,7 +96,7 @@ service cloud.firestore {
         && d.isActive is bool;
     }
     match /drop_off_points/{id} {
-      allow read: if signedIn();
+      allow read: if true; // herkese açık (misafir dahil)
       allow create, update: if canWriteStaff() && validDropOffPoint(request.resource.data);
       allow delete: if false;
     }
@@ -194,10 +194,10 @@ service cloud.firestore {
         );
     }
     match /items/{id} {
-      allow read: if signedIn() && (
-        resource.data.status == 'active'
-        || resource.data.createdBy == request.auth.uid
-        || isModerator());
+      // Girişsiz (misafir) yalnız `active` ilanı okur; diğer durumlar sahibine ve ekibe.
+      allow read: if resource.data.status == 'active'
+        || (signedIn() && (resource.data.createdBy == request.auth.uid
+            || isModerator()));
       allow create: if canCreateItem()
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.status == 'pending'

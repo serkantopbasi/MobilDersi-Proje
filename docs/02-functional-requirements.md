@@ -29,7 +29,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-02 | Kullanıcı olarak giriş/çıkış yaparım, oturumum korunur | M ✔ |
 | US-03 | Şifremi unutursam sıfırlama e-postası alırım | M ✔ |
 | US-04 | Profilimi (ad, ilçe, telefon göster/gizle) görür ve düzenlerim | M |
-| US-05 | Misafir olarak girişsiz ilanlara göz atarım | S |
+| US-05 | Misafir olarak girişsiz ilanlara göz atarım *(uygulandı 2026-12-20, `prompts/guest-access.md`; kurallar yayınlandı)* | S |
 
 ### İlan
 | No | Hikâye | Ö |

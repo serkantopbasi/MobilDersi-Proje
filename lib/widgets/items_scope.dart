@@ -28,8 +28,13 @@ class _ItemsScopeState extends State<ItemsScope> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final profile = context.watch<AuthProvider>().profile;
-    if (profile == null) return;
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    if (profile == null) {
+      // Misafir: yalnız yayındaki ilanlar. Giriş yapılıyorsa profil gelene dek bekle.
+      if (auth.isGuest) _items.startGuest();
+      return;
+    }
     final staff =
         profile.role == UserRole.moderator || profile.role == UserRole.admin;
     // Build sırasında bildirim göndermemek için start içinde notify yok; akışlar

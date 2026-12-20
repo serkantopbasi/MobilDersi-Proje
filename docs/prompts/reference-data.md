@@ -54,6 +54,8 @@ Belge kimlikleri sabit ve ASCII (idempotent). `seedDefaults` **yalnızca olmayan
 - Doğrulayıcılar `lib/core/reference_validators.dart`: `validateRefName(v,{min,max,label})`, `validateAddress`, `validateWorkingHours`, `validatePhone` (boş geçerli; rakam, boşluk, `+ ( ) -` ve 7–20 karakter). Hepsi `normalizeName` ile kırpar.
 
 ## 6. Ekranlar
+> **Görünüm güncellemesi (2026-12-20):** S-19'un görünümü [`dropoff-redesign.md`](dropoff-redesign.md) ile yenilendi (tanıtım şeridi, ilçe çipleri, türe göre kartlar, yeni detay sayfası). Aşağıdaki davranış/yetki kuralları geçerlidir; ilçe filtresi artık çiplerle yapılır.
+
 ### 6.1 S-19 `DropOffPointsScreen` (tüm roller; `lib/screens/reference/drop_off_points_screen.dart`)
 Başlık "Teslim noktaları". Üstte ilçe filtresi (`DropdownButton`: "Tüm ilçeler" + aktif ilçeler). Liste kartı: ad, tür çipi, ilçe adı, adres (2 satır). Dokunma → alt sayfa: tam adres, çalışma saati, telefon (yoksa satır gizli). **Yönetebilen (moderatör/admin)** ek olarak: "＋ Ekle" FAB, kartta "Düzenle" ve pasif noktaları "Pasif" çipiyle görür; diğerleri yalnız aktifleri görür. Dört durum: yükleniyor (`CircularProgressIndicator`) · boş ("Henüz teslim noktası eklenmedi." + yönetebilene "Nokta ekle") · hata (`ErrorBanner` + "Yeniden dene" = `start()` tekrar) · dolu.
 ### 6.2 `DropOffPointFormScreen` (ekle/düzenle)
@@ -73,7 +75,7 @@ Ana sayfa (`DashboardScreen`) **her role** "Teslim noktaları" kartı ekler (→
 | Alan şişirme / yanlış tip | Kural: `hasOnly/hasAll`, tip ve uzunluk |
 | Var olmayan ilçeye bağlama | Kural: `exists()` |
 | Silinen tanım ilanları yetim bırakır | Silme kapalı; pasifleştirme |
-| Girişsiz okuma | Kural: `signedIn()` (misafir görüntüleme ertelendi) |
+| Girişsiz okuma | **Açıldı (2026-12-20):** kural `allow read: if true` (misafir erişimi, `guest-access.md` §3); **yayınlandı** |
 Kurallar **emülatörle test edilmedi**; elle kontrol listesi §9'da.
 
 ## 8. Erişilebilirlik ve kenar durumlar
@@ -102,3 +104,4 @@ Kurallar `firebase_validate_security_rules` ile geçerli; tüm otomatik testler 
 | 2026-12-17 | **Testin bulduğu hata (F-5):** `DropOffPointFormScreen`'de `_dirty` `setState` olmadan değiştiği için `PopScope.canPop` eski kalıyor, "Değişiklikler silinecek" uyarısı **hiç çıkmıyordu**. Kirlenme artık `setState` ile bildiriliyor. |
 | 2026-12-17 | **Kurallar `mobilders-app` projesine yayınlandı** ve canlı kurallar geri okunup dosyayla karşılaştırıldı (aynı). İlk deneme geçersiz hedefle (`firestore:rules`) yapıldı: araç "başarılı" dedi ama **hiçbir şey yayınlanmadı**; ayrıca araç yanlış projeye (`online-game-app-b1d3f`) bakıyordu, o projeye yazılmadı (kuralları değişmedi). Etkin proje `mobilders-app` yapıldı, hedef `firestore` kullanıldı. Çıkarım: deploy sonrası canlı kuralı geri okumak şart. |
 | 2026-12-17 | Test: **148 test geçti** (önceki 93 + 55 yeni), `flutter analyze` temiz. **Cihazda ve gerçek Firestore'da denenmedi.** |
+| 2026-12-20 | S-19 görünümü `dropoff-redesign.md` ile yenilendi; ilçe filtresi açılır menüden çiplere geçti (D-5 uyarlandı). Yetki/veri değişmedi. |

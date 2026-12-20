@@ -7,6 +7,7 @@ import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import 'item_detail_screen.dart';
 
@@ -118,7 +119,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(28),
       borderSide: BorderSide(
-        color: focused ? s.primary : s.outlineVariant,
+        color: focused ? s.primary : Colors.transparent,
         width: focused ? 2 : 1,
       ),
     );
@@ -167,10 +168,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.fieldGap),
       itemCount: list.length,
-      itemBuilder: (_, i) => ItemCard(
-        item: list[i],
-        categoryIconKey: ref.categoryIconKey(list[i].categoryId),
-        onTap: () => _open(list[i]),
+      itemBuilder: (_, i) => FadeSlideIn.staggered(
+        i,
+        key: ValueKey(list[i].id),
+        child: ItemCard(
+          item: list[i],
+          categoryIconKey: ref.categoryIconKey(list[i].categoryId),
+          onTap: () => _open(list[i]),
+        ),
       ),
     );
   }
@@ -185,22 +190,23 @@ class _ItemsScreenState extends State<ItemsScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('İlanlar'),
+          title: Text(
+            'İlanlar',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(52),
+            preferredSize: const Size.fromHeight(68),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.fieldGap,
                 0,
                 AppSpacing.fieldGap,
-                4,
+                8,
               ),
-              child: TabBar(
-                tabs: [
-                  Tab(text: 'Kayıp ($lost)'),
-                  Tab(text: 'Bulunan ($found)'),
-                ],
-              ),
+              child: _PillTabs(lost: lost, found: found),
             ),
           ),
         ),
@@ -220,6 +226,10 @@ class _ItemsScreenState extends State<ItemsScreen> {
                       controller: _search,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerLowest,
                         labelText: 'Ara',
                         border: _pill(context),
                         enabledBorder: _pill(context),
@@ -243,19 +253,152 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   Badge(
                     isLabelVisible: filterCount > 0,
                     label: Text('$filterCount'),
-                    child: IconButton.filledTonal(
-                      tooltip: 'Filtre',
-                      icon: const Icon(Icons.tune),
-                      onPressed: _openFilters,
-                    ),
+                    child:
+                        (filterCount > 0
+                        ? IconButton.filled
+                        : IconButton.filledTonal)(
+                          tooltip: 'Filtre',
+                          icon: const Icon(Icons.tune),
+                          onPressed: _openFilters,
+                        ),
                   ),
                 ],
               ),
             ),
+            if (filterCount > 0) _FilterChips(onEdit: _openFilters),
             Expanded(
               child: TabBarView(
                 children: [_list(ItemType.lost), _list(ItemType.found)],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hap biçimli sekme çubuğu: seçili sekmede dolu gösterge; Kayıp turuncu,
+/// Bulunan teal, kaydırırken renk akıcı geçer. Şartname: `items-redesign.md`.
+class _PillTabs extends StatelessWidget {
+  const _PillTabs({required this.lost, required this.found});
+
+  final int lost;
+  final int found;
+
+  static Widget _tab(IconData icon, String text) => Tab(
+    height: 48,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 18),
+        const SizedBox(width: 6),
+        Flexible(
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(text)),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final c = DefaultTabController.of(context);
+    Color dark(Color x) =>
+        Color.alphaBlend(Colors.black.withValues(alpha: 0.22), x);
+    return AnimatedBuilder(
+      animation: c.animation!,
+      builder: (context, _) {
+        final color = Color.lerp(
+          dark(s.tertiary),
+          dark(s.primary),
+          c.animation!.value.clamp(0.0, 1.0),
+        )!;
+        return Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: s.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: TabBar(
+            dividerColor: Colors.transparent,
+            indicatorSize: TabBarIndicatorSize.tab,
+            splashBorderRadius: BorderRadius.circular(24),
+            labelColor: Colors.white,
+            unselectedLabelColor: s.onSurfaceVariant,
+            labelStyle: const TextStyle(fontWeight: FontWeight.w800),
+            indicator: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.35),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            tabs: [
+              _tab(Icons.search_off, 'Kayıp ($lost)'),
+              _tab(Icons.inventory_2_outlined, 'Bulunan ($found)'),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Etkin filtreleri silinebilir çip olarak gösterir.
+class _FilterChips extends StatelessWidget {
+  const _FilterChips({required this.onEdit});
+
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = context.watch<ItemsProvider>();
+    final ref = context.watch<ReferenceProvider>();
+    String districtName(String id) {
+      for (final d in ref.districts) {
+        if (d.id == id) return d.name;
+      }
+      return '—';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.fieldGap,
+        8,
+        AppSpacing.fieldGap,
+        0,
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (items.categoryId != null)
+              InputChip(
+                avatar: const Icon(Icons.category_outlined, size: 16),
+                label: Text('Kategori: ${ref.categoryName(items.categoryId!)}'),
+                onPressed: onEdit,
+                onDeleted: () => items.setFilters(district: items.districtId),
+                deleteButtonTooltipMessage: 'Kategori filtresini kaldır',
+              ),
+            if (items.districtId != null)
+              InputChip(
+                avatar: const Icon(Icons.place_outlined, size: 16),
+                label: Text('İlçe: ${districtName(items.districtId!)}'),
+                onPressed: onEdit,
+                onDeleted: () => items.setFilters(category: items.categoryId),
+                deleteButtonTooltipMessage: 'İlçe filtresini kaldır',
+              ),
+            TextButton(
+              onPressed: items.clearFilters,
+              child: const Text('Temizle'),
             ),
           ],
         ),

@@ -17,7 +17,7 @@ Giriş yapan kullanıcıya **rolüne uygun** alt gezinme çubuğunu ve ana sayfa
 Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` yalnız okunur; yazma yetkisi yönetici modülünde).
 
 ## 3. Davranış kuralları
-1. Oturum yok → `LoginScreen`. Oturum var, profil yükleniyor → yükleme göstergesi (mevcut `AuthGate`).
+1. Oturum yok → **misafir kabuğu** (`viewer` sekmeleri; `LoginScreen` yalnız kullanıcı isteyince açılır, [`prompts/guest-access.md`](../prompts/guest-access.md)). Oturum var, profil yükleniyor → yükleme göstergesi (mevcut `AuthGate`).
 2. Profil `isBlocked == true` → **yalnızca** S-04; gezinme yok; tek eylem "Çıkış yap".
 3. Aksi halde `AppShell`, kullanıcının rolüne göre sekmeleri kurar (`05` §2).
 4. Rol bilinmiyorsa en kısıtlı rol (`viewer`) gibi davranılır (mevcut `UserRole` davranışı).
@@ -28,7 +28,11 @@ Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` 
 ## 3.1 Görünüm: yüzen alt çubuk
 Alt çubuk ekran dibine yapışık değil, **yüzen** bir karttır: kenarlardan 16 px içeride, köşe yarıçapı 28, yumuşak gölge, seçili sekmede hap biçimli gösterge, etiketler her zaman görünür. Renkler tema şemasından gelir (açık/koyu uyumlu). Ayrıntı: prompt §5.2.1.
 
+Güncelleme (2026-12-20): çubuk cam efektli, ikonu sıçrayan, "İlan Ver" sekmesi turuncu hap olarak vurgulu ve dokunsal geri bildirimli hale geldi; sekme değişiminde gövde kısa süre solar ([`prompts/motion-navigation.md`](../prompts/motion-navigation.md)).
+
 ## 3.2 Görünüm: ana sayfa ve profil
+> Güncel ana sayfa yapısı: [`prompts/home-redesign.md`](../prompts/home-redesign.md) — hero + arama hapı, Yayında/Kayıp/Bulunan istatistikleri (gerçek veri), hızlı işlemler, **son 3 ilan**, "Nasıl çalışır?" (staff hariç), misafirde davet bandı.
+
 Ana sayfa, marka renginde **gradyanlı karşılama kartı** ("Merhaba, {ilk ad}", slogan, rol hapı) ve altında rol bazlı **iki sütunlu eylem ızgarası** gösterir; kartlar renkli ikon kutusu taşır (kayıp = turuncu vurgu, diğerleri teal/nötr). Geçici profil ekranı harf avatarı, ad/e-posta ve "Hesap" kartı gösterir. Davranış ve rol→kart eşlemesi değişmedi. Ayrıntı: [`prompts/visual-design.md`](../prompts/visual-design.md) §5.1, §5.3.
 
 ## 4. Rol → sekme tablosu
@@ -36,6 +40,7 @@ Ana sayfa, marka renginde **gradyanlı karşılama kartı** ("Merhaba, {ilk ad}"
 |---|---|
 | `user` | Ana Sayfa · İlanlar · İlan Ver · Bildirimler · Profil |
 | `viewer` | Ana Sayfa · İlanlar · Profil |
+| *misafir* (oturumsuz) | `viewer` ile aynı sekmeler; ana sayfada "Giriş yap / Kayıt ol" daveti, Profil sekmesinde misafir paneli |
 | `moderator` | Ana Sayfa · İlanlar · Moderasyon · Bildirimler · Profil |
 | `admin` | Ana Sayfa · İlanlar · Yönetim · Bildirimler · Profil |
 

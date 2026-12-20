@@ -31,7 +31,7 @@ Kontrast: metin/zemin en az 4.5:1 (M3 şeması bunu sağlar; özel renk eklenmez
 Sistem yazı tipi; ağırlık ve harf aralığıyla hiyerarşi kurulur: `headlineSmall` w700, `titleLarge` w700, `titleMedium` w600, `labelLarge` w600. Gövde metni `bodyMedium` 14/20. Metin ölçeği 2.0'da taşma olmamalıdır.
 
 ### 3.4 Bileşen temaları (hepsi `AppTheme._build` içinde)
-- `AppBar`: sol hizalı başlık (`centerTitle: false`), zemin = sayfa zemini, `scrolledUnderElevation: 0`, başlık w700.
+- `AppBar`: sol hizalı başlık (`centerTitle: false`), zemin = sayfa zemini, `scrolledUnderElevation: 0`. **Başlık büyütüldü (2026-12-20):** 28 sp, w800, harf aralığı −0,3; `toolbarHeight` 68. Tüm sayfalar bu temadan alır (marka başlığı ve İlanlar dahil); 2× yazı ölçeğinde `ellipsis` ile taşmaz.
 - `Card`: yukarıdaki kart kuralı, köşe 18, `margin` 0 (aralık ekran tarafından verilir), `clipBehavior: antiAlias`.
 - `InputDecoration`: **dolu** (`filled`), zemin `surfaceContainerLowest`, kenarlık `outlineVariant`, odakta `primary` 2 px, hata `error`; köşe 14.
 - `FilledButton`: yükseklik 52, köşe 14, w600. `OutlinedButton`/`TextButton`: en az 48 yükseklik (genişlik **sonsuz değil**, `Row` içinde kullanılabilsin). `IconButton.filledTonal` varsayılan kalır.
@@ -49,6 +49,10 @@ Sistem yazı tipi; ağırlık ve harf aralığıyla hiyerarşi kurulur: `headlin
 - **`StatusChip`**: köşe 10, dolgu aynı, yazı 12 w600, ikon 14. Renk eşlemesi `05` §6 ile aynı.
 
 ## 5. Ekran şartnameleri
+> **Güncelleme (2026-12-20):** ana sayfa bu bölümdeki yapıdan genişletildi (arama hapı, istatistik şeridi, son ilanlar, nasıl çalışır, davet bandı): güncel şartname `home-redesign.md`.
+
+> **Güncelleme (2026-12-20):** İlanlar sayfası ve ortak `ItemCard` görünümü `items-redesign.md` ile yenilendi.
+
 ### 5.1 Ana sayfa (S-05) – `DashboardScreen`
 - `AppBar`: başlık "Bulan Var" (marka), sağda hiçbir şey yok.
 - **Karşılama kartı** (`hero`): köşe 28, `primary` renginden, üzerine `shadow` %35 karıştırılarak koyulaşan **doğrusal gradyan** (sol-üst → sağ-alt); yazı `onPrimary` (kontrast için koyulaşma yönü seçildi). İçerik: "Merhaba, {ilk ad}" (`headlineSmall` w700), slogan satırı ("Kaybolanlar bulunsun, bulunanlar sahibine ulaşsın."), altında rol hapı (yarı saydam `onPrimary` zemin, `Text(rol.label)`), sağ altta soluk büyük `travel_explore` ikonu (süs; `ExcludeSemantics`).
@@ -112,3 +116,7 @@ Mevcut testler geçmelidir (davranış değişmedi; tek istisna: `H-1` testi, ka
 | 2026-12-20 | **Ayar (ekran görüntüsü geri bildirimi):** çeyrek daire büyütüldü (0.45→0.6, 180→260 px) ve bulanık gölge eklendi. Kullanıcı "sağ üst" dedi, görüntüde süs sol üstteydi; konum **değiştirilmedi**. Yalnız `BrandCorner` değişti. |
 | 2026-12-20 | **Düzeltme (ekran görüntüsü: telefon koyu temadayken sayfalar siyah):** `themeMode` `system` → `light`. Gerekçe: kullanıcı "sayfa beyaz olsun" dedi; sistem koyu temasını izlemek bu kararla çelişiyordu. Koyu tema artık sunulmuyor (kod yedekte). |
 | 2026-12-20 | **Yumuşatma (kullanıcı: "renk çok kesik, profesyonel yap"):** düz dolgu + sert gölge yerine `primary` tonunda radyal gradyan (merkezden kenara %26→%0). Önceki "gölgeli blurlu" isteği, kenarın eriyerek bulanık görünmesiyle karşılandı; ayrı `BoxShadow` kaldırıldı. |
+| 2026-12-20 | Ana sayfa `home-redesign.md` ile yeniden tasarlandı (§5.1 genişledi). |
+| 2026-12-20 | İlanlar sayfası + `ItemCard` `items-redesign.md` ile yeniden tasarlandı (canlı tür renkleri, hap sekme, filtre çipleri). |
+| 2026-12-20 | AppBar başlığı 28 sp / w800, `toolbarHeight` 68 (tüm sayfalar). "Aramıza katıl" alt sayfası logolu yeniden tasarlandı (`home-redesign.md` §2.1). |
+| 2026-12-20 | Teslim noktaları sayfası `dropoff-redesign.md` ile yeniden tasarlandı. |

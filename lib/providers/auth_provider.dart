@@ -44,6 +44,10 @@ class AuthProvider extends ChangeNotifier {
 
   bool get isSignedIn => firebaseUser != null;
 
+  /// Oturumsuz ziyaretçi: `viewer` deneyimiyle uygulamaya girer
+  /// (docs/prompts/guest-access.md).
+  bool get isGuest => !isSignedIn && !initializing;
+
   bool get isLocked => _lockedUntil != null && _now().isBefore(_lockedUntil!);
 
   /// Kilidin bitmesine kalan süre (kilitli değilse sıfır).

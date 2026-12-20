@@ -247,6 +247,9 @@ void main() {
     }
 
     testWidgets('N-2 kart İlanlarım ekranını açar', (t) async {
+    t.view.physicalSize = const Size(800, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
       await t.pumpWidget(wrapAll(DashboardScreen(onOpenTab: (_) {}), as(UserRole.user)));
       await t.pumpAndSettle();
       await t.tap(find.text('İlanlarım'));

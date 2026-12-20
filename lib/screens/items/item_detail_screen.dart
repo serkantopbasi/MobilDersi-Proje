@@ -14,6 +14,7 @@ import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/guest_prompt.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/status_chip.dart';
 import 'item_form_screen.dart';
@@ -38,7 +39,9 @@ class ItemDetailScreen extends StatelessWidget {
         ),
       );
     }
-    final profile = context.watch<AuthProvider>().profile;
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    final guest = profile == null && auth.isGuest;
     final ref = context.watch<ReferenceProvider>();
     final theme = Theme.of(context);
     final isOwner = profile != null && item.isOwnedBy(profile.uid);
@@ -63,6 +66,12 @@ class ItemDetailScreen extends StatelessWidget {
         myClaim == null;
 
     final actions = <Widget>[
+      if (guest &&
+          item.type == ItemType.found &&
+          item.status == ItemStatus.active)
+        const GuestPrompt(
+          message: 'Bu eşya seninle ilgiliyse talep etmek için giriş yap.',
+        ),
       if (canClaim)
         FilledButton.icon(
           onPressed: () => Navigator.of(context).push(

@@ -39,7 +39,7 @@ Sen kıdemli bir Flutter/Firebase geliştiricisisin. **Bulan Var** uygulamasın�
 - **`ItemsProvider(repo, {now})`**: `start(uid, isStaff)` / `stop()`. Listeler: `activeItems` (süresi geçenler **gizlenir**), `myItems`, `pendingItems` (yalnız `isStaff` ise; en eski önce). `loading`, `error`, `busy`.
   Filtre durumu: `filterType`, `categoryId?`, `districtId?`, `query`. `filtered(type)`: tür + kategori + ilçe + **metin** (başlık, açıklama, kategori/ilçe adı; `nameKey` ile Türkçe duyarsız; her sözcük bulunmalı).
   İşlemler (hepsi `Future<bool>`, `busy` guard, hata → Türkçe `error`): `create(draft, uid)` (kontroller: kategori ve ilçe seçili, **bekleyen ilan sayısı < 5** → "En fazla 5 onay bekleyen ilanınız olabilir.", hassas veri, başlık/açıklama uzunluğu, tarih aralığı), `update(id, draft)`, `close(id)`, `delete(id)`, `approve(id, reviewerUid)`, `reject(id, reviewerUid, reason)`. `expiresAt = now + 60 gün` (`AppConstants.itemValidityDays`; `app_settings` gelince buradan okunur). `byId(id)`.
-- **`ItemsScope`** (`lib/widgets/items_scope.dart`): `AuthProvider` profiline göre `start`; kullanıcı/yetki değişirse yeniden başlatır; kalkınca `stop`. `AuthGate` → `ReferenceScope(child: ItemsScope(child: AppShell()))`.
+- **`ItemsScope`** (`lib/widgets/items_scope.dart`): `AuthProvider` profiline göre `start`; kullanıcı/yetki değişirse yeniden başlatır; kalkınca `stop`; **oturum yoksa `startGuest()`** (yalnız `active` akışı, `guest-access.md` §4.3). `AuthGate` → `ReferenceScope(child: ItemsScope(child: AppShell()))`.
 - Doğrulayıcılar `core/item_validators.dart`: `validateItemTitle` (3–80), `validateItemDescription` (10–1000 + hassas veri), `validateLocationNote` (≤200), `validateEventDate(DateTime?, now)`, `validateRejectionReason` (3–300).
 
 ## 6. Ekranlar
@@ -87,3 +87,4 @@ Durum rozeti yalnız renk değil metin taşır; kartlar `Semantics` etiketli; %2
 | 2026-12-17 | Test hatası (kod değil): "ile" 3 harfli olduğu için anahtar kelime sayılıyor; testin beklentisi düzeltildi. |
 | 2026-12-17 | Test: **242 test geçti** (önceki 148 + 94 yeni), `flutter analyze` temiz. **Cihazda ve gerçek Firestore'da denenmedi; kurallar yayında değil.** |
 | 2026-12-19 | **Kurallar ve 2 dizin `mobilders-app` projesine yayınlandı** (`firebase deploy --only firestore`; hedef proje `android/app/google-services.json` ile eşleştirildi). Kurallar derlendi, dizinler başarıyla gönderildi. Dizinlerin oluşması birkaç dakika sürebilir. Emülatör/Rules Playground ile **hâlâ test edilmedi**; §9 cihaz kontrol listesi işaretsiz. |
+| 2026-12-20 | Görünüm `items-redesign.md` ile yenilendi (davranış/veri/filtre mantığı değişmedi; `items_screens_test` aynen geçti). |

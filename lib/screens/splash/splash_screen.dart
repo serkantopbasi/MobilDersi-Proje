@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 import '../../widgets/brand_scaffold.dart';
+import '../../widgets/fade_slide_in.dart';
 
 /// Açılış ekranı (S-00). Şartname: `docs/prompts/splash-screen.md`.
 /// Beyaz zemin; ad, logo ve yatay dolum çubuğu. Dolum bitince [onFinished].
@@ -49,17 +50,25 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Bulan Var',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
+                  FadeSlideIn(
+                    offset: -16,
+                    child: Text(
+                      'Bulan Var',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
-                  Semantics(
-                    label: 'Bulan Var logosu',
-                    child: Image.asset('assets/logo/logo.png', height: 140),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 150),
+                    offset: 0,
+                    scaleFrom: 0.85,
+                    child: Semantics(
+                      label: 'Bulan Var logosu',
+                      child: Image.asset('assets/logo/logo.png', height: 140),
+                    ),
                   ),
                   const SizedBox(height: 40),
                   SizedBox(

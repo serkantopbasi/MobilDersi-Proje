@@ -16,7 +16,7 @@ eşleştirildiği ve moderatör onayıyla sahibine teslim edildiği, Flutter + F
 | `admin` | Kullanıcı/rol yönetimi, kategori ve ilçe tanımları, istatistikler |
 | `moderator` | İlan onay/kaldırma, eşleşme ve teslim doğrulama |
 | `user` | İlan açar (kaybettim / buldum), kendi ilanını yönetir, sahiplik talebi, mesajlaşma |
-| `viewer` | Giriş yapmış **salt okunur** hesap: yayındaki ilanları görüntüler (misafir/girişsiz görüntüleme sonraya bırakıldı) |
+| `viewer` | Giriş yapmış **salt okunur** hesap: yayındaki ilanları görüntüler (misafir/girişsiz görüntüleme 2026-12-20'de eklendi: oturumsuz ziyaretçi `viewer` deneyimiyle girer) |
 
 "Kaybettim" ve "Buldum" ayrı rol değil, ilanın **türüdür**.
 Kullanıcı kayıt olurken yalnızca `user` rolü alır; `moderator`/`admin` ataması yalnızca yönetici tarafından yapılır.

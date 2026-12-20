@@ -34,7 +34,7 @@ Etiketler: Ana Sayfa · İlanlar · İlan Ver · Bildirimler · Profil · Modera
 
 ## 5. Ekran ve bileşen şartnamesi
 ### 5.1 `AuthGate` (mevcut, `main.dart`) – değişiklik
-Sıra: yükleniyor → oturum yok `LoginScreen` → **`profile.isBlocked` ise `BlockedScreen`** → değilse `AppShell`.
+Sıra: yükleniyor → **`profile.isBlocked` ise `BlockedScreen`** → değilse `AppShell`. **(2026-12-20 değişikliği)** Oturum yoksa artık `LoginScreen` değil, **misafir** olarak aynı `AppShell` açılır (`viewer` sekmeleri); ayrıntı `guest-access.md` §4.
 
 ### 5.2 `AppShell` (`lib/screens/shell/app_shell.dart`)
 - `Scaffold` + gövde `IndexedStack` (her sekme bir sayfa). Alt çubuk **yüzen** bir `_FloatingNavBar` (özel, aynı dosyada, dışa açık değil) içinde Material 3 `NavigationBar`'dır (bkz. §5.2.1).
@@ -43,7 +43,9 @@ Sıra: yükleniyor → oturum yok `LoginScreen` → **`profile.isBlocked` ise `B
 - Sayfa eşlemesi (`AppTab` → widget): `home` → `DashboardScreen`; `items`, `create`, `notifications`, `moderation`, `admin` → `ComingSoonScreen(title:, description:)`; `profile` → **geçici** `ProfileStubScreen` (ad, e-posta, rol çipi, "Çıkış yap" – mevcut `HomeScreen` içeriği buraya taşınır). Eski `HomeScreen` kaldırılır.
 - Çıkış yap: onay penceresi **yok** (geri alınır işlem), `auth.signOut`.
 
-#### 5.2.1 Yüzen alt gezinme çubuğu (`_FloatingNavBar`)
+> **Güncelleme (2026-12-20):** çubuk `lib/widgets/floating_nav_bar.dart` içindeki `FloatingNavBar`'a taşındı ve geliştirildi (cam efekti, ikon sıçraması, vurgulu "İlan Ver", dokunsal geri bildirim, yükseklik 72). Güncel şartname: `motion-navigation.md` §6. Aşağıdaki davranış kuralları geçerlidir.
+
+#### 5.2.1 Yüzen alt gezinme çubuğu (`FloatingNavBar`)
 Girdi: `selectedIndex`, `onSelected`, `tabs` (`List<AppDestination>`). Yeni paket **yok**; yalnızca tema renkleri kullanılır (sabit renk yasak).
 - Yerleşim: `SafeArea(top: false, minimum: bottom 8)` içinde `Padding(left 16, top 4, right 16, bottom 8)`; çubuk ekranın dibine yapışmaz, kenarlardan içeridedir.
 - Biçim: köşe yarıçapı **28** (`ClipRRect` + gölge için `DecoratedBox` aynı yarıçapla). Gölge: `scheme.shadow` %18 opaklık, `blurRadius 24`, `offset (0, 8)`.
@@ -51,6 +53,8 @@ Girdi: `selectedIndex`, `onSelected`, `tabs` (`List<AppDestination>`). Yeni pake
 - `NavigationBar`: `labelBehavior: alwaysShow`; her `AppDestination` için `NavigationDestination(icon, selectedIcon, label)`.
 - Davranış değişmez: sekme sayısı/sırası §4'e göre rolden gelir; sekme değişimi `onSelected` ile `AppShell` state'ine bildirilir; testler `find.byType(NavigationBar)` ile çalışmaya devam eder.
 - Kabul: açık ve koyu temada okunur; 360 px genişlikte 5 sekme taşmaz; metin ölçeği 2.0'da çubuk yüksekliği taşma hatası vermez.
+
+> **Güncelleme (2026-12-20):** ana sayfa içeriği `home-redesign.md` ile genişledi (rol→kart tablosu ve davranış aynı).
 
 ### 5.3 `DashboardScreen` (S-05)
 - `AppBar` başlığı "Bulan Var". Gövde `ListView` (kaydırılabilir, yatay `AppSpacing.screenPadding`, içerik genişliği `contentMaxWidth` ile ortalanmış).
@@ -121,3 +125,6 @@ Her yeni modül, kendi sekmesinin yer tutucusunu gerçek ekranla değiştirir ve
 | 2026-12-19 | Alt çubuk **yüzen** biçime alındı (`_FloatingNavBar`, §5.2.1): yuvarlak köşe 28, gölge, hap biçimli seçim göstergesi, kenar boşlukları. Davranış ve sekme tablosu değişmedi. Önce kod sonra doküman yazıldı (sıra ihlali); doküman bu kayıtla düzeltildi. `flutter analyze` temiz, tüm testler (242) geçti. Cihazda **gözle denenmedi**. |
 | 2026-12-20 | **Görsel yenileme** (`prompts/visual-design.md`): ana sayfa karşılama kartı gradyanlı hero oldu, eylem kartları `ListTile` yerine iki sütunlu `ActionCard` ızgarası oldu; başlıklar, rol→kart tablosu ve davranış **değişmedi** (D-1…D-9 aynen geçti). Profil geçici ekranı avatar + hesap kartı kazandı. Cihazda **gözle denenmedi**. |
 | 2026-12-17 | Test: **93 test geçti** (önceki 59 + 34 yeni), `flutter analyze` temiz. **Cihazda denenmedi.** |
+| 2026-12-20 | Alt çubuk `FloatingNavBar`'a taşındı ve yeniden tasarlandı; sekme geçişine yumuşak solma eklendi (`motion-navigation.md`). Sekme tablosu ve davranış aynı, mevcut D-/N- testleri aynen geçti. Cihazda **gözle denenmedi**. |
+| 2026-12-20 | Ana sayfa yeniden tasarlandı (`home-redesign.md`): hero + arama hapı, istatistik şeridi, son ilanlar, "Nasıl çalışır?". D-1…D-9 geçti; 4 testin yalnız pencere boyu büyütüldü. Cihazda **gözle denenmedi**. |
+| 2026-12-20 | Misafir (oturumsuz) kabuğu alt çubuksuz ve Profil'siz; İlanlar ayrı sayfa (`guest-access.md` §4.5). Oturumlu roller ve `RoleAccess` tablosu değişmedi. |
