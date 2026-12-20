@@ -33,7 +33,9 @@ class ItemDetailScreen extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('İlan')),
         body: const EmptyState(
-            icon: Icons.search_off, title: 'İlan bulunamadı.'),
+          icon: Icons.search_off,
+          title: 'İlan bulunamadı.',
+        ),
       );
     }
     final profile = context.watch<AuthProvider>().profile;
@@ -51,7 +53,8 @@ class ItemDetailScreen extends StatelessWidget {
       for (final c in claims.incomingClaims)
         if (c.itemId == item.id) c,
     ];
-    final canClaim = profile != null &&
+    final canClaim =
+        profile != null &&
         profile.role != UserRole.viewer &&
         !isOwner &&
         item.type == ItemType.found &&
@@ -62,25 +65,36 @@ class ItemDetailScreen extends StatelessWidget {
     final actions = <Widget>[
       if (canClaim)
         FilledButton.icon(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => ClaimFormScreen(item: item))),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ClaimFormScreen(item: item),
+            ),
+          ),
           icon: const Icon(Icons.pan_tool_outlined),
           label: const Text('Bu benim'),
         ),
       if (myClaim != null && !isOwner)
-        Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          const Text('Talebiniz:'),
-          ClaimStatusChip(myClaim.status),
-          TextButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const ClaimsScreen())),
-            child: const Text('Taleplerim'),
-          ),
-        ]),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Talebiniz:'),
+            ClaimStatusChip(myClaim.status),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ClaimsScreen()),
+              ),
+              child: const Text('Taleplerim'),
+            ),
+          ],
+        ),
       if (isOwner && incomingForItem.isNotEmpty)
         OutlinedButton.icon(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const ClaimsScreen(initialTab: 1))),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ClaimsScreen(initialTab: 1),
+            ),
+          ),
           icon: const Icon(Icons.move_to_inbox_outlined),
           label: Text('Gelen talepler (${incomingForItem.length})'),
         ),
@@ -90,8 +104,11 @@ class ItemDetailScreen extends StatelessWidget {
         FilledButton.icon(
           onPressed: items.busy
               ? null
-              : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => ItemFormScreen(existing: item))),
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ItemFormScreen(existing: item),
+                  ),
+                ),
           icon: const Icon(Icons.edit_outlined),
           label: const Text('Düzenle'),
         ),
@@ -109,12 +126,16 @@ class ItemDetailScreen extends StatelessWidget {
         ),
       if (isStaff && item.status == ItemStatus.pending) ...[
         FilledButton.icon(
-          onPressed: items.busy ? null : () => _approve(context, item, profile!.uid),
+          onPressed: items.busy
+              ? null
+              : () => _approve(context, item, profile!.uid),
           icon: const Icon(Icons.check),
           label: const Text('Onayla'),
         ),
         OutlinedButton.icon(
-          onPressed: items.busy ? null : () => _reject(context, item, profile!.uid),
+          onPressed: items.busy
+              ? null
+              : () => _reject(context, item, profile!.uid),
           icon: const Icon(Icons.close),
           label: const Text('Reddet'),
         ),
@@ -125,14 +146,20 @@ class ItemDetailScreen extends StatelessWidget {
       appBar: AppBar(title: Text('${item.type.label} ilanı')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                Chip(label: Text(item.type.label)),
-                StatusChip(item.status, expired: expired),
-              ]),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Chip(label: Text(item.type.label)),
+                  StatusChip(item.status, expired: expired),
+                ],
+              ),
               const SizedBox(height: AppSpacing.fieldGap),
               Semantics(
                 header: true,
@@ -150,22 +177,37 @@ class ItemDetailScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.fieldGap),
               _Row(Icons.category_outlined, 'Kategori', item.categoryName),
               _Row(
-                  Icons.place_outlined,
-                  'Konum',
-                  item.neighborhoodId == null
-                      ? item.districtName
-                      : '${item.districtName} / ${ref.neighborhoodName(item.neighborhoodId!)}'),
-              _Row(Icons.event_outlined,
-                  item.type == ItemType.lost ? 'Kaybolma tarihi' : 'Bulunma tarihi',
-                  formatDate(item.eventDate)),
+                Icons.place_outlined,
+                'Konum',
+                item.neighborhoodId == null
+                    ? item.districtName
+                    : '${item.districtName} / ${ref.neighborhoodName(item.neighborhoodId!)}',
+              ),
+              _Row(
+                Icons.event_outlined,
+                item.type == ItemType.lost
+                    ? 'Kaybolma tarihi'
+                    : 'Bulunma tarihi',
+                formatDate(item.eventDate),
+              ),
               if (item.currentLocationNote != null)
-                _Row(Icons.inventory_2_outlined, 'Eşya şu an',
-                    item.currentLocationNote!),
+                _Row(
+                  Icons.inventory_2_outlined,
+                  'Eşya şu an',
+                  item.currentLocationNote!,
+                ),
               if (item.createdAt != null)
-                _Row(Icons.schedule, 'İlan tarihi', formatDate(item.createdAt!)),
+                _Row(
+                  Icons.schedule,
+                  'İlan tarihi',
+                  formatDate(item.createdAt!),
+                ),
               if (item.status == ItemStatus.active)
-                _Row(Icons.timer_outlined, 'Geçerlilik bitişi',
-                    formatDate(item.expiresAt)),
+                _Row(
+                  Icons.timer_outlined,
+                  'Geçerlilik bitişi',
+                  formatDate(item.expiresAt),
+                ),
               const Divider(height: 32),
               Text(item.description, style: theme.textTheme.bodyLarge),
               if (actions.isNotEmpty) ...[
@@ -180,8 +222,12 @@ class ItemDetailScreen extends StatelessWidget {
     );
   }
 
-  Future<bool> _confirm(BuildContext context, String title, String message,
-      String action) async {
+  Future<bool> _confirm(
+    BuildContext context,
+    String title,
+    String message,
+    String action,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -189,10 +235,13 @@ class ItemDetailScreen extends StatelessWidget {
         content: Text(message),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(d, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(d, true), child: Text(action)),
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(action),
+          ),
         ],
       ),
     );
@@ -201,8 +250,12 @@ class ItemDetailScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, Item item) async {
     final items = context.read<ItemsProvider>();
-    if (!await _confirm(context, 'İlan silinsin mi?',
-        'Bu işlem geri alınamaz.', 'Sil')) {
+    if (!await _confirm(
+      context,
+      'İlan silinsin mi?',
+      'Bu işlem geri alınamaz.',
+      'Sil',
+    )) {
       return;
     }
     final ok = await items.delete(item.id);
@@ -211,8 +264,12 @@ class ItemDetailScreen extends StatelessWidget {
 
   Future<void> _close(BuildContext context, Item item) async {
     final items = context.read<ItemsProvider>();
-    if (!await _confirm(context, 'İlan kapatılsın mı?',
-        'Kapatılan ilan yayından kalkar ve yeniden açılamaz.', 'Kapat')) {
+    if (!await _confirm(
+      context,
+      'İlan kapatılsın mı?',
+      'Kapatılan ilan yayından kalkar ve yeniden açılamaz.',
+      'Kapat',
+    )) {
       return;
     }
     await items.close(item.id);
@@ -256,18 +313,28 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 8),
-          Expanded(child: Text.rich(TextSpan(children: [
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(
             TextSpan(
-                text: '$label: ',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            TextSpan(text: value),
-          ]))),
-        ]),
-      );
+              children: [
+                TextSpan(
+                  text: '$label: ',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(text: value),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ReasonDialog extends StatefulWidget {
@@ -289,30 +356,33 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Ret gerekçesi'),
-        content: Form(
-          key: _key,
-          child: TextFormField(
-            controller: _c,
-            autofocus: true,
-            maxLines: 3,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            decoration: const InputDecoration(
-                labelText: 'Gerekçe (ilan sahibine gösterilir)'),
-            validator: validateRejectionReason,
-          ),
+    title: const Text('Ret gerekçesi'),
+    content: Form(
+      key: _key,
+      child: TextFormField(
+        controller: _c,
+        autofocus: true,
+        maxLines: 3,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        decoration: const InputDecoration(
+          labelText: 'Gerekçe (ilan sahibine gösterilir)',
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Vazgeç')),
-          FilledButton(
-              onPressed: () {
-                if (_key.currentState!.validate()) {
-                  Navigator.pop(context, _c.text);
-                }
-              },
-              child: const Text('Reddet')),
-        ],
-      );
+        validator: validateRejectionReason,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Vazgeç'),
+      ),
+      FilledButton(
+        onPressed: () {
+          if (_key.currentState!.validate()) {
+            Navigator.pop(context, _c.text);
+          }
+        },
+        child: const Text('Reddet'),
+      ),
+    ],
+  );
 }

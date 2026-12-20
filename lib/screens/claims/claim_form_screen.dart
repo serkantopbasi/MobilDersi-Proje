@@ -36,12 +36,18 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
     final name = context.read<AuthProvider>().profile?.displayName ?? '';
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await claims.createClaim(widget.item, _evidence.text,
-        claimantName: name);
+    final ok = await claims.createClaim(
+      widget.item,
+      _evidence.text,
+      claimantName: name,
+    );
     if (!ok || !mounted) return;
-    messenger.showSnackBar(const SnackBar(content: Text('Talebiniz gönderildi.')));
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Talebiniz gönderildi.')),
+    );
     nav.pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ClaimsScreen()));
+      MaterialPageRoute<void>(builder: (_) => const ClaimsScreen()),
+    );
   }
 
   @override
@@ -53,8 +59,9 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
       appBar: AppBar(title: const Text('Talep oluştur')),
       body: Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
           child: Form(
             key: _key,
             child: ListView(
@@ -65,7 +72,8 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
                     leading: const Icon(Icons.inventory_2_outlined),
                     title: Text(item.title),
                     subtitle: Text(
-                        '${item.districtName} · ${formatDate(item.eventDate)}'),
+                      '${item.districtName} · ${formatDate(item.eventDate)}',
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
@@ -78,7 +86,9 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
                   child: Text(
                     'Eşyanın yalnızca sahibinin bileceği bir özelliğini yazın. '
                     'Kimlik, kart, IBAN veya telefon numarası yazmayın.',
-                    style: TextStyle(color: theme.colorScheme.onSecondaryContainer),
+                    style: TextStyle(
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
@@ -89,8 +99,9 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
                   maxLength: 500,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   decoration: const InputDecoration(
-                      labelText: 'Kanıt (ayırt edici özellik)',
-                      alignLabelWithHint: true),
+                    labelText: 'Kanıt (ayırt edici özellik)',
+                    alignLabelWithHint: true,
+                  ),
                   validator: validateEvidence,
                 ),
                 if (claims.error != null) ...[
@@ -104,7 +115,8 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Talebi gönder'),
                 ),
               ],

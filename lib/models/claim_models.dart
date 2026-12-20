@@ -17,8 +17,10 @@ enum ClaimStatus {
   final String value;
   final String label;
 
-  static ClaimStatus fromString(Object? v) => ClaimStatus.values
-      .firstWhere((s) => s.value == v, orElse: () => ClaimStatus.rejected);
+  static ClaimStatus fromString(Object? v) => ClaimStatus.values.firstWhere(
+    (s) => s.value == v,
+    orElse: () => ClaimStatus.rejected,
+  );
 }
 
 /// Eşleşme önerisi durumu. Bilinmeyen değer: `dismissed`.
@@ -31,8 +33,10 @@ enum MatchStatus {
   final String value;
   final String label;
 
-  static MatchStatus fromString(Object? v) => MatchStatus.values
-      .firstWhere((s) => s.value == v, orElse: () => MatchStatus.dismissed);
+  static MatchStatus fromString(Object? v) => MatchStatus.values.firstWhere(
+    (s) => s.value == v,
+    orElse: () => MatchStatus.dismissed,
+  );
 }
 
 /// Teslim durumu. Bilinmeyen değer: `cancelled`.
@@ -106,20 +110,20 @@ class Claim {
   final DateTime? updatedAt;
 
   factory Claim.fromMap(String id, Map<String, dynamic> m) => Claim(
-        id: id,
-        itemId: _s(m['itemId']),
-        itemTitle: _s(m['itemTitle']),
-        itemOwnerId: _s(m['itemOwnerId']),
-        claimantId: _s(m['claimantId']),
-        claimantName: _s(m['claimantName']),
-        evidence: _s(m['evidence']),
-        status: ClaimStatus.fromString(m['status']),
-        finderNote: _opt(m['finderNote']),
-        decisionNote: _opt(m['decisionNote']),
-        decidedBy: _opt(m['decidedBy']),
-        createdAt: _ts(m['createdAt']),
-        updatedAt: _ts(m['updatedAt']),
-      );
+    id: id,
+    itemId: _s(m['itemId']),
+    itemTitle: _s(m['itemTitle']),
+    itemOwnerId: _s(m['itemOwnerId']),
+    claimantId: _s(m['claimantId']),
+    claimantName: _s(m['claimantName']),
+    evidence: _s(m['evidence']),
+    status: ClaimStatus.fromString(m['status']),
+    finderNote: _opt(m['finderNote']),
+    decisionNote: _opt(m['decisionNote']),
+    decidedBy: _opt(m['decidedBy']),
+    createdAt: _ts(m['createdAt']),
+    updatedAt: _ts(m['updatedAt']),
+  );
 }
 
 /// `matches/{lostItemId_foundItemId}`
@@ -153,21 +157,24 @@ class ItemMatch {
   final DateTime? createdAt;
 
   factory ItemMatch.fromMap(String id, Map<String, dynamic> m) => ItemMatch(
-        id: id,
-        lostItemId: _s(m['lostItemId']),
-        foundItemId: _s(m['foundItemId']),
-        lostOwnerId: _s(m['lostOwnerId']),
-        foundOwnerId: _s(m['foundOwnerId']),
-        lostTitle: _s(m['lostTitle']),
-        foundTitle: _s(m['foundTitle']),
-        score: m['score'] is int ? m['score'] as int : 0,
-        reasons: m['reasons'] is List
-            ? [for (final r in m['reasons'] as List) if (r is String) r]
-            : const [],
-        status: MatchStatus.fromString(m['status']),
-        reviewedBy: _opt(m['reviewedBy']),
-        createdAt: _ts(m['createdAt']),
-      );
+    id: id,
+    lostItemId: _s(m['lostItemId']),
+    foundItemId: _s(m['foundItemId']),
+    lostOwnerId: _s(m['lostOwnerId']),
+    foundOwnerId: _s(m['foundOwnerId']),
+    lostTitle: _s(m['lostTitle']),
+    foundTitle: _s(m['foundTitle']),
+    score: m['score'] is int ? m['score'] as int : 0,
+    reasons: m['reasons'] is List
+        ? [
+            for (final r in m['reasons'] as List)
+              if (r is String) r,
+          ]
+        : const [],
+    status: MatchStatus.fromString(m['status']),
+    reviewedBy: _opt(m['reviewedBy']),
+    createdAt: _ts(m['createdAt']),
+  );
 }
 
 /// `handovers/{claimId}`
@@ -217,25 +224,25 @@ class Handover {
   final DateTime? updatedAt;
 
   factory Handover.fromMap(String id, Map<String, dynamic> m) => Handover(
-        id: id,
-        claimId: _s(m['claimId']).isEmpty ? id : _s(m['claimId']),
-        itemId: _s(m['itemId']),
-        itemTitle: _s(m['itemTitle']),
-        finderId: _s(m['finderId']),
-        ownerId: _s(m['ownerId']),
-        method: HandoverMethod.fromString(m['method']),
-        dropOffPointId: _opt(m['dropOffPointId']),
-        dropOffPointName: _opt(m['dropOffPointName']),
-        scheduledAt: _ts(m['scheduledAt']),
-        status: HandoverStatus.fromString(m['status']),
-        directApproved: m['directApproved'] == true,
-        finderConfirmed: m['finderConfirmed'] == true,
-        ownerConfirmed: m['ownerConfirmed'] == true,
-        completedBy: _opt(m['completedBy']),
-        completedAt: _ts(m['completedAt']),
-        createdAt: _ts(m['createdAt']),
-        updatedAt: _ts(m['updatedAt']),
-      );
+    id: id,
+    claimId: _s(m['claimId']).isEmpty ? id : _s(m['claimId']),
+    itemId: _s(m['itemId']),
+    itemTitle: _s(m['itemTitle']),
+    finderId: _s(m['finderId']),
+    ownerId: _s(m['ownerId']),
+    method: HandoverMethod.fromString(m['method']),
+    dropOffPointId: _opt(m['dropOffPointId']),
+    dropOffPointName: _opt(m['dropOffPointName']),
+    scheduledAt: _ts(m['scheduledAt']),
+    status: HandoverStatus.fromString(m['status']),
+    directApproved: m['directApproved'] == true,
+    finderConfirmed: m['finderConfirmed'] == true,
+    ownerConfirmed: m['ownerConfirmed'] == true,
+    completedBy: _opt(m['completedBy']),
+    completedAt: _ts(m['completedAt']),
+    createdAt: _ts(m['createdAt']),
+    updatedAt: _ts(m['updatedAt']),
+  );
 
   bool isParticipant(String uid) => uid == finderId || uid == ownerId;
 

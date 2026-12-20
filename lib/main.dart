@@ -15,6 +15,7 @@ import 'repositories/reference_repository.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
+import 'screens/splash/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'widgets/claims_scope.dart';
 import 'widgets/items_scope.dart';
@@ -35,21 +36,65 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
         ChangeNotifierProvider(
-            create: (_) => ReferenceProvider(FirestoreReferenceRepository())),
+          create: (_) => ReferenceProvider(FirestoreReferenceRepository()),
+        ),
         ChangeNotifierProvider(
-            create: (_) => ItemsProvider(FirestoreItemRepository())),
+          create: (_) => ItemsProvider(FirestoreItemRepository()),
+        ),
         ChangeNotifierProvider(
-            create: (_) => ClaimsProvider(FirestoreClaimRepository(),
-                FirestoreMatchRepository(), FirestoreHandoverRepository())),
+          create: (_) => ClaimsProvider(
+            FirestoreClaimRepository(),
+            FirestoreMatchRepository(),
+            FirestoreHandoverRepository(),
+          ),
+        ),
       ],
       child: MaterialApp(
         title: 'Bulan Var',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
-        home: const AuthGate(),
+        // Şartname: uygulama her zaman beyaz zeminli açık temadadır (visual-design §5.7).
+        themeMode: ThemeMode.light,
+        home: const StartupGate(),
       ),
+    );
+  }
+}
+
+/// Önce açılış ekranını gösterir; dolum bitince [AuthGate]'e geçer (bir kez).
+class StartupGate extends StatefulWidget {
+  const StartupGate({
+    super.key,
+    this.homeBuilder = _defaultHome,
+    this.splashDuration = const Duration(seconds: 2),
+  });
+
+  /// Testlerde Firebase'siz bir ana ekran vermek için.
+  final WidgetBuilder homeBuilder;
+  final Duration splashDuration;
+
+  static Widget _defaultHome(BuildContext context) => const AuthGate();
+
+  @override
+  State<StartupGate> createState() => _StartupGateState();
+}
+
+class _StartupGateState extends State<StartupGate> {
+  bool _splashDone = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: _splashDone
+          ? KeyedSubtree(
+              key: const ValueKey('home'), child: widget.homeBuilder(context))
+          : SplashScreen(
+              key: const ValueKey('splash'),
+              duration: widget.splashDuration,
+              onFinished: () => setState(() => _splashDone = true),
+            ),
     );
   }
 }
@@ -70,6 +115,7 @@ class AuthGate extends StatelessWidget {
     if (!auth.isSignedIn) return const LoginScreen();
     if (auth.profile?.isBlocked == true) return const BlockedScreen();
     return const ReferenceScope(
-        child: ItemsScope(child: ClaimsScope(child: AppShell())));
+      child: ItemsScope(child: ClaimsScope(child: AppShell())),
+    );
   }
 }

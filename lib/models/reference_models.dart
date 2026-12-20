@@ -20,7 +20,8 @@ class ItemCategory {
   final int order;
   final bool isActive;
 
-  factory ItemCategory.fromMap(String id, Map<String, dynamic> m) => ItemCategory(
+  factory ItemCategory.fromMap(String id, Map<String, dynamic> m) =>
+      ItemCategory(
         id: id,
         name: _str(m['name']),
         icon: _str(m['icon']),
@@ -28,17 +29,25 @@ class ItemCategory {
         isActive: m['isActive'] == true,
       );
 
-  Map<String, dynamic> toMap() =>
-      {'name': name, 'icon': icon, 'order': order, 'isActive': isActive};
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'icon': icon,
+    'order': order,
+    'isActive': isActive,
+  };
 
-  ItemCategory copyWith({String? name, String? icon, int? order, bool? isActive}) =>
-      ItemCategory(
-        id: id,
-        name: name ?? this.name,
-        icon: icon ?? this.icon,
-        order: order ?? this.order,
-        isActive: isActive ?? this.isActive,
-      );
+  ItemCategory copyWith({
+    String? name,
+    String? icon,
+    int? order,
+    bool? isActive,
+  }) => ItemCategory(
+    id: id,
+    name: name ?? this.name,
+    icon: icon ?? this.icon,
+    order: order ?? this.order,
+    isActive: isActive ?? this.isActive,
+  );
 }
 
 class District {
@@ -48,19 +57,16 @@ class District {
   final String name;
   final bool isActive;
 
-  factory District.fromMap(String id, Map<String, dynamic> m) => District(
-        id: id,
-        name: _str(m['name']),
-        isActive: m['isActive'] == true,
-      );
+  factory District.fromMap(String id, Map<String, dynamic> m) =>
+      District(id: id, name: _str(m['name']), isActive: m['isActive'] == true);
 
   Map<String, dynamic> toMap() => {'name': name, 'isActive': isActive};
 
   District copyWith({String? name, bool? isActive}) => District(
-        id: id,
-        name: name ?? this.name,
-        isActive: isActive ?? this.isActive,
-      );
+    id: id,
+    name: name ?? this.name,
+    isActive: isActive ?? this.isActive,
+  );
 }
 
 class Neighborhood {
@@ -84,8 +90,11 @@ class Neighborhood {
         isActive: m['isActive'] == true,
       );
 
-  Map<String, dynamic> toMap() =>
-      {'name': name, 'districtId': districtId, 'isActive': isActive};
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'districtId': districtId,
+    'isActive': isActive,
+  };
 
   Neighborhood copyWith({String? name, String? districtId, bool? isActive}) =>
       Neighborhood(
@@ -102,15 +111,17 @@ enum DropOffType {
   transport,
   other;
 
-  static DropOffType fromString(Object? v) => DropOffType.values
-      .firstWhere((t) => t.name == v, orElse: () => DropOffType.other);
+  static DropOffType fromString(Object? v) => DropOffType.values.firstWhere(
+    (t) => t.name == v,
+    orElse: () => DropOffType.other,
+  );
 
   String get label => switch (this) {
-        DropOffType.municipality => 'Belediye',
-        DropOffType.police => 'Emniyet/Jandarma',
-        DropOffType.transport => 'Toplu taşıma',
-        DropOffType.other => 'Diğer',
-      };
+    DropOffType.municipality => 'Belediye',
+    DropOffType.police => 'Emniyet/Jandarma',
+    DropOffType.transport => 'Toplu taşıma',
+    DropOffType.other => 'Diğer',
+  };
 }
 
 class DropOffPoint {
@@ -141,7 +152,8 @@ class DropOffPoint {
         type: DropOffType.fromString(m['type']),
         districtId: _str(m['districtId']),
         address: _str(m['address']),
-        workingHours: m['workingHours'] is String &&
+        workingHours:
+            m['workingHours'] is String &&
                 (m['workingHours'] as String).isNotEmpty
             ? m['workingHours'] as String
             : null,
@@ -153,24 +165,24 @@ class DropOffPoint {
 
   /// Boş isteğe bağlı alanlar yazılmaz (kurallar hasOnly ile uyumlu).
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'type': type.name,
-        'districtId': districtId,
-        'address': address,
-        if (workingHours != null && workingHours!.isNotEmpty)
-          'workingHours': workingHours,
-        if (phone != null && phone!.isNotEmpty) 'phone': phone,
-        'isActive': isActive,
-      };
+    'name': name,
+    'type': type.name,
+    'districtId': districtId,
+    'address': address,
+    if (workingHours != null && workingHours!.isNotEmpty)
+      'workingHours': workingHours,
+    if (phone != null && phone!.isNotEmpty) 'phone': phone,
+    'isActive': isActive,
+  };
 
   DropOffPoint copyWith({bool? isActive}) => DropOffPoint(
-        id: id,
-        name: name,
-        type: type,
-        districtId: districtId,
-        address: address,
-        workingHours: workingHours,
-        phone: phone,
-        isActive: isActive ?? this.isActive,
-      );
+    id: id,
+    name: name,
+    type: type,
+    districtId: districtId,
+    address: address,
+    workingHours: workingHours,
+    phone: phone,
+    isActive: isActive ?? this.isActive,
+  );
 }

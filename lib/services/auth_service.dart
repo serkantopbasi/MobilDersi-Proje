@@ -6,8 +6,8 @@ import '../models/app_user.dart';
 /// Firebase Auth + `users` koleksiyonu ile konuşan tek sınıf.
 class AuthService {
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = firestore ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -62,8 +62,9 @@ class AuthService {
 
   Future<void> signOut() => _auth.signOut();
 
-  Stream<AppUser?> watchProfile(String uid) =>
-      _db.collection('users').doc(uid).snapshots().map(
-            (s) => s.exists ? AppUser.fromMap(uid, s.data()!) : null,
-          );
+  Stream<AppUser?> watchProfile(String uid) => _db
+      .collection('users')
+      .doc(uid)
+      .snapshots()
+      .map((s) => s.exists ? AppUser.fromMap(uid, s.data()!) : null);
 }

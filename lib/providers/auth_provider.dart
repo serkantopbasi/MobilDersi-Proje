@@ -10,7 +10,7 @@ import '../services/auth_service.dart';
 /// Oturum ve profil durumunu tutar. Ekranlar Firebase'e doğrudan erişmez.
 class AuthProvider extends ChangeNotifier {
   AuthProvider(this._service, {DateTime Function()? now})
-      : _now = now ?? DateTime.now {
+    : _now = now ?? DateTime.now {
     _authSub = _service.authStateChanges().listen(_onAuthChanged);
   }
 
@@ -44,8 +44,7 @@ class AuthProvider extends ChangeNotifier {
 
   bool get isSignedIn => firebaseUser != null;
 
-  bool get isLocked =>
-      _lockedUntil != null && _now().isBefore(_lockedUntil!);
+  bool get isLocked => _lockedUntil != null && _now().isBefore(_lockedUntil!);
 
   /// Kilidin bitmesine kalan süre (kilitli değilse sıfır).
   Duration get lockRemaining =>
@@ -60,14 +59,19 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _profileSub = _service.watchProfile(user.uid).listen((p) {
-      profile = p;
-      initializing = false;
-      notifyListeners();
-    }, onError: (_) {
-      initializing = false;
-      notifyListeners();
-    });
+    _profileSub = _service
+        .watchProfile(user.uid)
+        .listen(
+          (p) {
+            profile = p;
+            initializing = false;
+            notifyListeners();
+          },
+          onError: (_) {
+            initializing = false;
+            notifyListeners();
+          },
+        );
   }
 
   /// Giriş yapar. Kilitliyken veya meşgulken servise istek atmaz.

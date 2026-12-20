@@ -106,12 +106,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       _categoryError = _categoryId == null;
       _districtError = _districtId == null;
     });
-    if (!_formKey.currentState!.validate() || _categoryId == null || _districtId == null) {
+    if (!_formKey.currentState!.validate() ||
+        _categoryId == null ||
+        _districtId == null) {
       if (validateItemTitle(_title.text) != null) {
         _titleFocus.requestFocus();
       } else if (validateItemDescription(_desc.text) != null) {
         _descFocus.requestFocus();
-      } else if (_type == ItemType.found && validateLocationNote(_note.text) != null) {
+      } else if (_type == ItemType.found &&
+          validateLocationNote(_note.text) != null) {
         _noteFocus.requestFocus();
       }
       return;
@@ -127,7 +130,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       districtName: ref.districtName(_districtId!),
       neighborhoodId: _neighborhoodId,
       eventDate: _eventDate,
-      currentLocationNote: _type == ItemType.found && note.isNotEmpty ? note : null,
+      currentLocationNote: _type == ItemType.found && note.isNotEmpty
+          ? note
+          : null,
     );
     final ok = _editing
         ? await items.update(widget.existing!.id, draft)
@@ -138,8 +143,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       Navigator.of(context).pop();
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('İlanınız onaya gönderildi.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('İlanınız onaya gönderildi.')));
     _resetForm();
   }
 
@@ -164,13 +170,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       context: context,
       builder: (d) => AlertDialog(
         title: const Text('Değişiklikler silinecek'),
-        content: const Text('Kaydetmeden çıkarsanız girdiğiniz bilgiler kaybolur.'),
+        content: const Text(
+          'Kaydetmeden çıkarsanız girdiğiniz bilgiler kaybolur.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(d, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(d, true), child: const Text('Çık')),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('Çık'),
+          ),
         ],
       ),
     );
@@ -183,7 +194,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final ref = context.watch<ReferenceProvider>();
     final busy = items.busy;
     final auto = AutovalidateMode.onUserInteraction;
-    final noRef = !ref.loading &&
+    final noRef =
+        !ref.loading &&
         (ref.activeCategories.isEmpty || ref.activeDistricts.isEmpty);
 
     Widget body;
@@ -193,14 +205,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       body = const EmptyState(
         icon: Icons.tune,
         title: 'İlan vermek için tanımlar gerekli.',
-        message: 'Kategori ve ilçe tanımlarının yönetici tarafından yüklenmesi gerekiyor.',
+        message:
+            'Kategori ve ilçe tanımlarının yönetici tarafından yüklenmesi gerekiyor.',
       );
     } else {
-      final neighborhoods =
-          _districtId == null ? const [] : ref.neighborhoodsOf(_districtId!);
+      final neighborhoods = _districtId == null
+          ? const []
+          : ref.neighborhoodsOf(_districtId!);
       body = Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
           child: Form(
             key: _formKey,
             child: ListView(
@@ -217,7 +233,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     'bir özelliğini açıklamada göstermeyin; talep edenden doğrulama '
                     'için kullanılacak.',
                     style: TextStyle(
-                        color: Theme.of(context).colorScheme.onTertiaryContainer),
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
                   ),
                 ),
                 if (items.error != null) ...[
@@ -227,16 +244,19 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 const SizedBox(height: AppSpacing.fieldGap),
                 SegmentedButton<ItemType>(
                   segments: const [
-                    ButtonSegment(value: ItemType.lost, label: Text('Kaybettim')),
+                    ButtonSegment(
+                      value: ItemType.lost,
+                      label: Text('Kaybettim'),
+                    ),
                     ButtonSegment(value: ItemType.found, label: Text('Buldum')),
                   ],
                   selected: {_type},
                   onSelectionChanged: (busy || _editing)
                       ? null
                       : (s) => setState(() {
-                            _type = s.first;
-                            _dirty = true;
-                          }),
+                          _type = s.first;
+                          _dirty = true;
+                        }),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
                 TextFormField(
@@ -264,10 +284,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   onChanged: busy
                       ? null
                       : (v) => setState(() {
-                            _categoryId = v;
-                            _categoryError = false;
-                            _dirty = true;
-                          }),
+                          _categoryId = v;
+                          _categoryError = false;
+                          _dirty = true;
+                        }),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
                 DropdownButtonFormField<String>(
@@ -285,11 +305,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   onChanged: busy
                       ? null
                       : (v) => setState(() {
-                            _districtId = v;
-                            _neighborhoodId = null;
-                            _districtError = false;
-                            _dirty = true;
-                          }),
+                          _districtId = v;
+                          _neighborhoodId = null;
+                          _districtError = false;
+                          _dirty = true;
+                        }),
                 ),
                 if (neighborhoods.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.fieldGap),
@@ -297,19 +317,23 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     isExpanded: true,
                     key: ValueKey('nb$_districtId$_formEpoch'),
                     initialValue: _neighborhoodId,
-                    decoration:
-                        const InputDecoration(labelText: 'Mahalle (isteğe bağlı)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Mahalle (isteğe bağlı)',
+                    ),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('Belirtmek istemiyorum')),
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('Belirtmek istemiyorum'),
+                      ),
                       for (final n in neighborhoods)
                         DropdownMenuItem(value: n.id, child: Text(n.name)),
                     ],
                     onChanged: busy
                         ? null
                         : (v) => setState(() {
-                              _neighborhoodId = v;
-                              _dirty = true;
-                            }),
+                            _neighborhoodId = v;
+                            _dirty = true;
+                          }),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.fieldGap),
@@ -318,11 +342,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   readOnly: true,
                   enabled: !busy,
                   decoration: InputDecoration(
-                    labelText: _type == ItemType.lost ? 'Kaybolma tarihi' : 'Bulunma tarihi',
+                    labelText: _type == ItemType.lost
+                        ? 'Kaybolma tarihi'
+                        : 'Bulunma tarihi',
                     suffixIcon: const Icon(Icons.calendar_today_outlined),
                   ),
                   onTap: _pickDate,
-                  validator: (_) => validateEventDate(_eventDate, DateTime.now()),
+                  validator: (_) =>
+                      validateEventDate(_eventDate, DateTime.now()),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
                 TextFormField(
@@ -342,7 +369,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     enabled: !busy,
                     autovalidateMode: auto,
                     decoration: const InputDecoration(
-                        labelText: 'Eşya şu an nerede? (isteğe bağlı)'),
+                      labelText: 'Eşya şu an nerede? (isteğe bağlı)',
+                    ),
                     validator: validateLocationNote,
                   ),
                 ],
@@ -355,7 +383,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                         ? const SizedBox(
                             width: 22,
                             height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Text(_editing ? 'Yeniden gönder' : 'Onaya gönder'),
                   ),
                 ),

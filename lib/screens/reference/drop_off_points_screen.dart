@@ -26,18 +26,22 @@ class _DropOffPointsScreenState extends State<DropOffPointsScreen> {
       r == UserRole.admin || r == UserRole.moderator;
 
   void _openForm(DropOffPoint? existing) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => DropOffPointFormScreen(existing: existing),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => DropOffPointFormScreen(existing: existing),
+    ),
+  );
 
   void _showDetail(DropOffPoint p, String districtName) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 0,
-            AppSpacing.screenPadding, AppSpacing.screenPadding),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenPadding,
+          0,
+          AppSpacing.screenPadding,
+          AppSpacing.screenPadding,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,8 +51,7 @@ class _DropOffPointsScreenState extends State<DropOffPointsScreen> {
             Text('${p.type.label} · $districtName'),
             const SizedBox(height: 12),
             _Line(Icons.place_outlined, p.address),
-            if (p.workingHours != null)
-              _Line(Icons.schedule, p.workingHours!),
+            if (p.workingHours != null) _Line(Icons.schedule, p.workingHours!),
             if (p.phone != null) _Line(Icons.phone_outlined, p.phone!),
           ],
         ),
@@ -81,7 +84,9 @@ class _DropOffPointsScreenState extends State<DropOffPointsScreen> {
             ErrorBanner(message: ref.error!),
             const SizedBox(height: AppSpacing.fieldGap),
             OutlinedButton(
-                onPressed: ref.restart, child: const Text('Yeniden dene')),
+              onPressed: ref.restart,
+              child: const Text('Yeniden dene'),
+            ),
           ],
         ),
       );
@@ -102,19 +107,25 @@ class _DropOffPointsScreenState extends State<DropOffPointsScreen> {
           return Card(
             child: ListTile(
               title: Text(p.name),
-              subtitle: Text('${p.type.label} · $dName\n${p.address}',
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                '${p.type.label} · $dName\n${p.address}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               isThreeLine: true,
               onTap: () => _showDetail(p, dName),
               trailing: manage
-                  ? Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (!p.isActive) const Chip(label: Text('Pasif')),
-                      IconButton(
-                        tooltip: 'Düzenle',
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => _openForm(p),
-                      ),
-                    ])
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!p.isActive) const Chip(label: Text('Pasif')),
+                        IconButton(
+                          tooltip: 'Düzenle',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _openForm(p),
+                        ),
+                      ],
+                    )
                   : null,
             ),
           );
@@ -134,8 +145,12 @@ class _DropOffPointsScreenState extends State<DropOffPointsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.fieldGap, 8,
-                AppSpacing.fieldGap, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.fieldGap,
+              8,
+              AppSpacing.fieldGap,
+              0,
+            ),
             child: DropdownButtonFormField<String?>(
               isExpanded: true,
               initialValue: _districtId,
@@ -163,14 +178,14 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }

@@ -39,13 +39,13 @@ List<String> matchReasons(Item lost, Item found) {
 
 /// Çeşitli nedenlerin Türkçe etiketi.
 String matchReasonLabel(String r) => switch (r) {
-      'category' => 'Aynı kategori',
-      'district' => 'Aynı ilçe',
-      'neighborhood' => 'Aynı mahalle',
-      'date' => 'Yakın tarih',
-      'keywords' => 'Ortak kelimeler',
-      _ => r,
-    };
+  'category' => 'Aynı kategori',
+  'district' => 'Aynı ilçe',
+  'neighborhood' => 'Aynı mahalle',
+  'date' => 'Yakın tarih',
+  'keywords' => 'Ortak kelimeler',
+  _ => r,
+};
 
 int _gapDays(DateTime a, DateTime b) {
   final x = DateTime(a.year, a.month, a.day);

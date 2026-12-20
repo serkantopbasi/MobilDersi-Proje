@@ -60,10 +60,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final target = validateName(_name.text) != null
           ? _nameFocus
           : validateEmail(_email.text) != null
-              ? _emailFocus
-              : validateNewPassword(_password.text) != null
-                  ? _passwordFocus
-                  : _confirmFocus;
+          ? _emailFocus
+          : validateNewPassword(_password.text) != null
+          ? _passwordFocus
+          : _confirmFocus;
       target.requestFocus();
       return;
     }
@@ -95,12 +95,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                    maxWidth: AppSpacing.contentMaxWidth),
+                  maxWidth: AppSpacing.contentMaxWidth,
+                ),
                 child: AutofillGroup(
                   child: Form(
                     key: _formKey,
@@ -111,8 +111,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Text(
                           'Hesap oluştur',
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -139,8 +140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           validator: validateName,
                           onChanged: (_) => auth.clearError(),
-                          onFieldSubmitted: (_) =>
-                              _emailFocus.requestFocus(),
+                          onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                         ),
                         const SizedBox(height: AppSpacing.fieldGap),
                         TextFormField(
@@ -183,9 +183,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               tooltip: _obscure
                                   ? 'Şifreyi göster'
                                   : 'Şifreyi gizle',
-                              icon: Icon(_obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
                               onPressed: () =>
                                   setState(() => _obscure = !_obscure),
                             ),
@@ -199,8 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               _confirmKey.currentState?.validate();
                             }
                           },
-                          onFieldSubmitted: (_) =>
-                              _confirmFocus.requestFocus(),
+                          onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
                         ),
                         PasswordStrengthMeter(password: _password.text),
                         const SizedBox(height: AppSpacing.fieldGap),
@@ -237,7 +238,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Text('Kayıt ol'),
                         ),

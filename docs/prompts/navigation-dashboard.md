@@ -54,8 +54,8 @@ Girdi: `selectedIndex`, `onSelected`, `tabs` (`List<AppDestination>`). Yeni pake
 
 ### 5.3 `DashboardScreen` (S-05)
 - `AppBar` başlığı "Bulan Var". Gövde `ListView` (kaydırılabilir, yatay `AppSpacing.screenPadding`, içerik genişliği `contentMaxWidth` ile ortalanmış).
-- Üst: karşılama kartı – "Merhaba, {ilk ad}" + rol çipi (`UserRole.label`).
-- Altı: **rol bazlı eylem kartları** (şimdilik dokunulabilir ama ilgili sekmeye geçirir ya da "yakında" gösterir):
+- Üst: karşılama kartı – "Merhaba, {ilk ad}" + rol hapı (`UserRole.label`); **görünüm** (gradyan, slogan, süs ikonu) `prompts/visual-design.md` §5.1'de tanımlıdır.
+- Altı: **rol bazlı eylem kartları**, iki sütunlu `ActionGrid` içinde `ActionCard` (şimdilik dokunulabilir ama ilgili sekmeye geçirir ya da "yakında" gösterir):
   - user: "Kayıp ilanı ver", "Bulunan eşya ilanı ver", "Taleplerim" (yakında).
   - viewer: "İlanlara göz at" (İlanlar sekmesine geçer).
   - moderator: "Onay bekleyen ilanlar", "Talepler", "Şikayetler" (yakında).
@@ -119,4 +119,5 @@ Her yeni modül, kendi sekmesinin yer tutucusunu gerçek ekranla değiştirir ve
 | 2026-12-17 | Kod yazıldı: `role_access.dart`, `AppShell`, `DashboardScreen`, `BlockedScreen`, `ProfileStubScreen`, `EmptyState`, `ComingSoonScreen`, `RoleGuard`; `AppUser.isBlocked`; eski `HomeScreen` silindi; `main.dart` `AuthGate` güncellendi. |
 | 2026-12-17 | Sapmalar: (1) seçili sekme indeks yerine **kimlikle** tutuldu (rol değişince aynı sekme korunur, daha doğru davranış); (2) `AppShell`'e yalnız test amaçlı `pageBuilder` parametresi eklendi; (3) `AuthGate` birim testi yok (Firebase'e bağlı `main.dart`). |
 | 2026-12-19 | Alt çubuk **yüzen** biçime alındı (`_FloatingNavBar`, §5.2.1): yuvarlak köşe 28, gölge, hap biçimli seçim göstergesi, kenar boşlukları. Davranış ve sekme tablosu değişmedi. Önce kod sonra doküman yazıldı (sıra ihlali); doküman bu kayıtla düzeltildi. `flutter analyze` temiz, tüm testler (242) geçti. Cihazda **gözle denenmedi**. |
+| 2026-12-20 | **Görsel yenileme** (`prompts/visual-design.md`): ana sayfa karşılama kartı gradyanlı hero oldu, eylem kartları `ListTile` yerine iki sütunlu `ActionCard` ızgarası oldu; başlıklar, rol→kart tablosu ve davranış **değişmedi** (D-1…D-9 aynen geçti). Profil geçici ekranı avatar + hesap kartı kazandı. Cihazda **gözle denenmedi**. |
 | 2026-12-17 | Test: **93 test geçti** (önceki 59 + 34 yeni), `flutter analyze` temiz. **Cihazda denenmedi.** |

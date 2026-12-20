@@ -1,10 +1,11 @@
 # 05 – Arayüz / Deneyim Kılavuzu ve Ekran Envanteri
 
-> Durum: **Taslak v2 (2026-12-17)** – kararlar işlendi (fotoğraf, sesli mesaj). Gereksinim kaynağı: `02`. Veri: `04`.
+> Durum: **Taslak v3 (2026-12-20)** – görsel tasarım sistemi eklendi (§1, §5); kararlar işlendi (fotoğraf, sesli mesaj). Gereksinim kaynağı: `02`. Veri: `04`.
 > **Hedef: en az 15 ekran.** Bu envanter **30 ekran numarası** içerir; ✔ = kodlandı.
 
 ## 1. Tasarım ilkeleri
-- **Material 3**, teal tohum renk, açık + koyu tema (sistem ayarını izler). Değerler `lib/core/app_theme.dart` içindedir (`AppSpacing`).
+- **Material 3**, logo ile uyumlu **teal (birincil) + turuncu (vurgu)** renk dili, **uygulama her zaman açık (beyaz zeminli) temada çalışır** — sistem koyu temasını izlemez (`MaterialApp.themeMode = ThemeMode.light`); `AppTheme.dark()` tanımlı kalır, ileride ayar olarak açılabilir. Değerler `lib/core/app_theme.dart` içindedir (`AppSpacing`, `AppTheme`); sabit renk yalnız orada bulunur. Ayrıntılı görsel şartname: `prompts/visual-design.md`. **Tüm sayfalar** beyaz zeminli ve sol üstte tek renkli (açık turkuaz) çeyrek daire süslüdür (`BrandBackground`, `prompts/visual-design.md` §5.7).
+- **Görünüm ilkeleri:** hafif turkuaz tonlu sayfa zemini; **gölgesiz, ince çizgili, 18 köşeli kartlar**; renkli yuvarlatılmış **ikon kutuları**; dolu (filled) girdi alanları; hap biçimli sekme/arama; ana sayfada gradyanlı karşılama kartı + iki sütunlu eylem ızgarası; boş durumlarda yuvarlak ikonlu `EmptyState`.
 - Dil yalnızca Türkçe; hata mesajları kısa, suçlamayan, çözüm gösteren ("Şifre hatalı." yerine "E-posta veya şifre hatalı.").
 - Dokunma hedefi ≥ 48 dp; birincil buton yüksekliği 52; içerik genişliği tablet/yatayda 420 dp ile sınırlı.
 - Her liste ekranında **4 durum zorunlu**: yükleniyor (iskelet/spinner) · boş (açıklama + eylem) · hata (yeniden dene) · dolu.
@@ -30,6 +31,7 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 ### Kimlik
 | # | Ekran | Rol | Veri | Modül | Durum |
 |---|---|---|---|---|---|
+| S-00 | Açılış (splash): beyaz zemin, ad + logo + yatay dolum çubuğu, ~2 sn, sonra giriş/ana sayfa | herkes | — | splash-screen (`prompts/splash-screen.md`) | ✔ |
 | S-01 | Giriş | G | users | authentication | ✔ |
 | S-02 | Kayıt | G | users | authentication | ✔ |
 | S-03 | Şifre sıfırlama *(giriş içindeki akış)* | G | — | authentication | ✔ |
@@ -87,18 +89,18 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 4. **Rol atama:** S-25 → kullanıcı seç → rol değiştir (onay penceresi) → `audit_logs` kaydı.
 
 ## 5. Bileşen kütüphanesi (ortak widget'lar)
-Mevcut: `ErrorBanner`, `PasswordStrengthMeter`. Planlı: `PhotoPicker`, `VoiceRecorderButton` (basılı tut, sola kaydır iptal), `VoiceMessageBubble` (oynat/durdur, ilerleme), `MessageBubble`, `StatusChip` (ilan durum rozeti, renk + metin; yalnız renkle anlatılmaz), `EmptyState`, `ErrorState` (yeniden dene), `LoadingList` (iskelet), `ConfirmDialog`, `ItemCard`, `FilterSheet`, `RoleGuard` (alt ağacı role göre gizler), `SectionHeader`.
+Mevcut: `ErrorBanner`, `PasswordStrengthMeter`, `EmptyState`, `ItemCard`, `StatusChip`, `RoleGuard`, **`ActionTile`, `ActionCard`, `ActionGrid`, `IconBadge`, `SectionHeader`** (görsel tasarım sistemi, `prompts/visual-design.md` §4). Planlı: `PhotoPicker`, `VoiceRecorderButton` (basılı tut, sola kaydır iptal), `VoiceMessageBubble` (oynat/durdur, ilerleme), `MessageBubble`, `ErrorState` (yeniden dene), `LoadingList` (iskelet), `ConfirmDialog`, `ItemCard`, `FilterSheet`, `RoleGuard` (alt ağacı role göre gizler), `SectionHeader`.
 
 ## 6. Durum rozetleri
 | Durum | Etiket | Renk rolü |
 |---|---|---|
-| pending | Onay bekliyor | uyarı (amber) |
+| pending | Onay bekliyor | uyarı (turuncu, `tertiaryContainer`) |
 | active | Yayında | birincil (teal) |
 | matched | Eşleşti | bilgi (mavi) |
 | returned | Teslim edildi | başarı (yeşil) |
 | closed / expired | Kapandı / Süresi doldu | nötr (gri) |
 | rejected / removed | Reddedildi / Kaldırıldı | hata (kırmızı) |
-| under_review | İncelemede | uyarı (turuncu) |
+| under_review | İncelemede | uyarı (turuncu, `tertiaryContainer`) |
 
 ## 7. Erişilebilirlik ve test
 - Tüm ikon butonlarında `tooltip`/`Semantics`; renk dışında ikinci gösterge (metin/ikon).

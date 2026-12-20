@@ -8,16 +8,16 @@ enum UserRole {
   viewer;
 
   static UserRole fromString(Object? value) => UserRole.values.firstWhere(
-        (r) => r.name == value,
-        orElse: () => UserRole.viewer,
-      );
+    (r) => r.name == value,
+    orElse: () => UserRole.viewer,
+  );
 
   String get label => switch (this) {
-        UserRole.admin => 'Yönetici',
-        UserRole.moderator => 'Moderatör',
-        UserRole.user => 'Kullanıcı',
-        UserRole.viewer => 'Görüntüleyici',
-      };
+    UserRole.admin => 'Yönetici',
+    UserRole.moderator => 'Moderatör',
+    UserRole.user => 'Kullanıcı',
+    UserRole.viewer => 'Görüntüleyici',
+  };
 }
 
 /// Firestore `users/{uid}` dokümanı.
@@ -41,11 +41,11 @@ class AppUser {
   final bool isBlocked;
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) => AppUser(
-        uid: uid,
-        email: data['email'] as String? ?? '',
-        displayName: data['displayName'] as String? ?? '',
-        role: UserRole.fromString(data['role']),
-        createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
-        isBlocked: data['isBlocked'] == true,
-      );
+    uid: uid,
+    email: data['email'] as String? ?? '',
+    displayName: data['displayName'] as String? ?? '',
+    role: UserRole.fromString(data['role']),
+    createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+    isBlocked: data['isBlocked'] == true,
+  );
 }

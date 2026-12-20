@@ -24,12 +24,17 @@ class MyItemsScreen extends StatelessWidget {
     } else if (items.error != null && items.myItems.isEmpty) {
       body = Padding(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ErrorBanner(message: items.error!),
-          const SizedBox(height: AppSpacing.fieldGap),
-          OutlinedButton(
-              onPressed: items.restart, child: const Text('Yeniden dene')),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ErrorBanner(message: items.error!),
+            const SizedBox(height: AppSpacing.fieldGap),
+            OutlinedButton(
+              onPressed: items.restart,
+              child: const Text('Yeniden dene'),
+            ),
+          ],
+        ),
       );
     } else if (items.myItems.isEmpty) {
       body = const EmptyState(
@@ -44,20 +49,27 @@ class MyItemsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-                'Onay bekleyen: ${items.myPendingCount}/$maxPendingItems',
-                style: Theme.of(context).textTheme.bodyMedium),
+              'Onay bekleyen: ${items.myPendingCount}/$maxPendingItems',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
           for (final i in items.myItems)
             ItemCard(
               item: i,
               showStatus: true,
               categoryIconKey: ref.categoryIconKey(i.categoryId),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => ItemDetailScreen(itemId: i.id))),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ItemDetailScreen(itemId: i.id),
+                ),
+              ),
             ),
         ],
       );
     }
-    return Scaffold(appBar: AppBar(title: const Text('İlanlarım')), body: body);
+    return Scaffold(
+      appBar: AppBar(title: const Text('İlanlarım')),
+      body: body,
+    );
   }
 }

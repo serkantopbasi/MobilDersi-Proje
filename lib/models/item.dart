@@ -5,8 +5,10 @@ enum ItemType {
   lost,
   found;
 
-  static ItemType fromString(Object? v) =>
-      ItemType.values.firstWhere((t) => t.name == v, orElse: () => ItemType.lost);
+  static ItemType fromString(Object? v) => ItemType.values.firstWhere(
+    (t) => t.name == v,
+    orElse: () => ItemType.lost,
+  );
 
   String get label => this == ItemType.lost ? 'Kayıp' : 'Bulunan';
 }
@@ -29,8 +31,10 @@ enum ItemStatus {
   final String label;
 
   /// Bilinmeyen değer güvenli tarafta kalır: `removed` (gizli).
-  static ItemStatus fromString(Object? v) => ItemStatus.values
-      .firstWhere((s) => s.value == v, orElse: () => ItemStatus.removed);
+  static ItemStatus fromString(Object? v) => ItemStatus.values.firstWhere(
+    (s) => s.value == v,
+    orElse: () => ItemStatus.removed,
+  );
 }
 
 DateTime _date(Object? v) =>
@@ -137,7 +141,10 @@ class Item {
       eventDate: _date(m['eventDate']),
       currentLocationNote: opt('currentLocationNote'),
       keywords: m['keywords'] is List
-          ? [for (final k in m['keywords'] as List) if (k is String) k]
+          ? [
+              for (final k in m['keywords'] as List)
+                if (k is String) k,
+            ]
           : const [],
       photoCount: m['photoCount'] is int ? m['photoCount'] as int : 0,
       reportCount: m['reportCount'] is int ? m['reportCount'] as int : 0,
@@ -156,15 +163,15 @@ class Item {
 
   /// Düzenleme formu için içerik kopyası.
   ItemDraft toDraft() => ItemDraft(
-        type: type,
-        title: title,
-        description: description,
-        categoryId: categoryId,
-        categoryName: categoryName,
-        districtId: districtId,
-        districtName: districtName,
-        neighborhoodId: neighborhoodId,
-        eventDate: eventDate,
-        currentLocationNote: currentLocationNote,
-      );
+    type: type,
+    title: title,
+    description: description,
+    categoryId: categoryId,
+    categoryName: categoryName,
+    districtId: districtId,
+    districtName: districtName,
+    neighborhoodId: neighborhoodId,
+    eventDate: eventDate,
+    currentLocationNote: currentLocationNote,
+  );
 }

@@ -22,31 +22,49 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Center(
       child: ConstrainedBox(
-        constraints:
-            const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 56, color: theme.colorScheme.primary),
-              const SizedBox(height: AppSpacing.fieldGap),
-              Text(title,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge),
-              if (message != null) ...[
-                const SizedBox(height: AppSpacing.buttonGap),
-                Text(message!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium),
-              ],
-              if (actionLabel != null && onAction != null) ...[
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 44, color: scheme.primary),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.toButton),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: AppSpacing.buttonGap),
+                  Text(
+                    message!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                if (actionLabel != null && onAction != null) ...[
+                  const SizedBox(height: AppSpacing.toButton),
+                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -178,6 +178,10 @@ void main() {
 
   testWidgets('H-1 yönetim ana ekranı: Tanımlar S-26\'yı açar', (t) async {
     final ref = ReferenceProvider(FakeReferenceRepository())..start();
+    // Kartlar ferah yerleşimde uzadı; tüm satırlar oluşsun diye pencere uzatılır.
+    t.view.physicalSize = const Size(800, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await t.pumpWidget(wrapRef(const AdminHubScreen(), as(UserRole.admin), ref));
     for (final l in ['Tanımlar', 'Kullanıcılar', 'Roller ve yetkiler', 'Raporlar',
         'İşlem günlüğü', 'Ayarlar']) {

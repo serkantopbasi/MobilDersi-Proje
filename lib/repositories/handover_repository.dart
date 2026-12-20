@@ -28,28 +28,36 @@ abstract class HandoverRepository {
 
 class FirestoreHandoverRepository implements HandoverRepository {
   FirestoreHandoverRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('handovers');
 
-  Stream<List<Handover>> _map(Query<Map<String, dynamic>> q) => q.snapshots().map(
-      (s) => [for (final d in s.docs) Handover.fromMap(d.id, d.data())]);
+  Stream<List<Handover>> _map(Query<Map<String, dynamic>> q) => q
+      .snapshots()
+      .map((s) => [for (final d in s.docs) Handover.fromMap(d.id, d.data())]);
 
   @override
-  Stream<List<Handover>> watchMine(String uid) => _map(_col
-      .where('participants', arrayContains: uid)
-      .orderBy('createdAt', descending: true));
+  Stream<List<Handover>> watchMine(String uid) => _map(
+    _col
+        .where('participants', arrayContains: uid)
+        .orderBy('createdAt', descending: true),
+  );
 
   /// Moderatör kuyruğu: planlanan ve henüz tamamlanmamış teslimler.
   @override
-  Stream<List<Handover>> watchOpen() => _map(_col
-      .where('status', whereIn: [
-        HandoverStatus.planning.value,
-        HandoverStatus.scheduled.value,
-      ])
-      .orderBy('createdAt'));
+  Stream<List<Handover>> watchOpen() => _map(
+    _col
+        .where(
+          'status',
+          whereIn: [
+            HandoverStatus.planning.value,
+            HandoverStatus.scheduled.value,
+          ],
+        )
+        .orderBy('createdAt'),
+  );
 
   @override
   Future<void> savePlan(
@@ -82,9 +90,9 @@ class FirestoreHandoverRepository implements HandoverRepository {
 
   @override
   Future<void> approveDirect(String id) => _col.doc(id).update({
-        'directApproved': true,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+    'directApproved': true,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
   @override
   Future<void> complete(Handover h, String reviewerUid) {

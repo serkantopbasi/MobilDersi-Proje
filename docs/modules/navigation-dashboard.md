@@ -28,6 +28,9 @@ Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` 
 ## 3.1 Görünüm: yüzen alt çubuk
 Alt çubuk ekran dibine yapışık değil, **yüzen** bir karttır: kenarlardan 16 px içeride, köşe yarıçapı 28, yumuşak gölge, seçili sekmede hap biçimli gösterge, etiketler her zaman görünür. Renkler tema şemasından gelir (açık/koyu uyumlu). Ayrıntı: prompt §5.2.1.
 
+## 3.2 Görünüm: ana sayfa ve profil
+Ana sayfa, marka renginde **gradyanlı karşılama kartı** ("Merhaba, {ilk ad}", slogan, rol hapı) ve altında rol bazlı **iki sütunlu eylem ızgarası** gösterir; kartlar renkli ikon kutusu taşır (kayıp = turuncu vurgu, diğerleri teal/nötr). Geçici profil ekranı harf avatarı, ad/e-posta ve "Hesap" kartı gösterir. Davranış ve rol→kart eşlemesi değişmedi. Ayrıntı: [`prompts/visual-design.md`](../prompts/visual-design.md) §5.1, §5.3.
+
 ## 4. Rol → sekme tablosu
 | Rol | Sekmeler (sıra) |
 |---|---|

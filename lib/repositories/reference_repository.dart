@@ -22,15 +22,17 @@ abstract class ReferenceRepository {
 
 class FirestoreReferenceRepository implements ReferenceRepository {
   FirestoreReferenceRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
   Stream<List<T>> _watch<T>(
-          String col, T Function(String, Map<String, dynamic>) from) =>
-      _db.collection(col).snapshots().map(
-            (s) => [for (final d in s.docs) from(d.id, d.data())],
-          );
+    String col,
+    T Function(String, Map<String, dynamic>) from,
+  ) => _db
+      .collection(col)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) from(d.id, d.data())]);
 
   Future<void> _save(String col, String id, Map<String, dynamic> data) {
     final ref = _db.collection(col);
@@ -51,7 +53,8 @@ class FirestoreReferenceRepository implements ReferenceRepository {
       _watch('drop_off_points', DropOffPoint.fromMap);
 
   @override
-  Future<void> saveCategory(ItemCategory c) => _save('categories', c.id, c.toMap());
+  Future<void> saveCategory(ItemCategory c) =>
+      _save('categories', c.id, c.toMap());
   @override
   Future<void> saveDistrict(District d) => _save('districts', d.id, d.toMap());
   @override
@@ -66,7 +69,9 @@ class FirestoreReferenceRepository implements ReferenceRepository {
     final batch = _db.batch();
     var count = 0;
     Future<void> seed(String col, Map<String, dynamic Function()> items) async {
-      final existing = (await _db.collection(col).get()).docs.map((d) => d.id).toSet();
+      final existing = (await _db.collection(col).get()).docs
+          .map((d) => d.id)
+          .toSet();
       items.forEach((id, toMap) {
         if (!existing.contains(id)) {
           batch.set(_db.collection(col).doc(id), toMap());

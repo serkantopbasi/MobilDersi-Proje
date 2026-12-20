@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_theme.dart';
 import '../core/category_icons.dart';
 import '../models/item.dart';
+import 'action_tile.dart';
 import 'status_chip.dart';
 
 String formatDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 
-/// Liste kartı: kategori ikonu, başlık, ilçe · tarih, açıklama özeti.
+/// Liste kartı: kategori ikon kutusu, tür etiketi, başlık, ilçe · tarih, açıklama özeti.
 class ItemCard extends StatelessWidget {
   const ItemCard({
     super.key,
@@ -31,38 +33,116 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
     final expired =
-        item.status == ItemStatus.active && item.isExpired(now ?? DateTime.now());
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(categoryIcon(categoryIconKey ?? 'other'),
-                color: theme.colorScheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text('${item.districtName} · ${formatDate(item.eventDate)}',
-                    style: theme.textTheme.bodySmall),
-                const SizedBox(height: 4),
-                Text(item.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium),
-                if (showStatus) ...[
-                  const SizedBox(height: 8),
-                  StatusChip(item.status, expired: expired),
-                ],
-              ]),
+        item.status == ItemStatus.active &&
+        item.isExpired(now ?? DateTime.now());
+    final lost = item.type == ItemType.lost;
+    final tone = lost ? ActionTone.accent : ActionTone.primary;
+    final (tagBg, tagFg) = toneColors(scheme, tone);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.listGap),
+      child: Card(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconBadge(
+                  categoryIcon(categoryIconKey ?? 'other'),
+                  tone: tone,
+                  size: 48,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tagBg,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusChip,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              lost
+                                  ? Icons.search_off
+                                  : Icons.inventory_2_outlined,
+                              size: 12,
+                              color: tagFg,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              item.type.label,
+                              style: TextStyle(
+                                color: tagFg,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.place_outlined,
+                            size: 14,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: Text(
+                              '${item.districtName} · ${formatDate(item.eventDate)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      if (showStatus) ...[
+                        const SizedBox(height: 8),
+                        StatusChip(item.status, expired: expired),
+                      ],
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, left: 4),
+                  child: Icon(Icons.chevron_right, color: scheme.outline),
+                ),
+              ],
             ),
-          ]),
+          ),
         ),
       ),
     );

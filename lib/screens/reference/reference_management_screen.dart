@@ -24,8 +24,9 @@ class ReferenceManagementScreen extends StatelessWidget {
       fallback: Scaffold(
         appBar: AppBar(title: const Text('Tanımlar')),
         body: const EmptyState(
-            icon: Icons.lock_outline,
-            title: 'Bu sayfaya erişim izniniz yok.'),
+          icon: Icons.lock_outline,
+          title: 'Bu sayfaya erişim izniniz yok.',
+        ),
       ),
       child: DefaultTabController(
         length: 3,
@@ -38,21 +39,23 @@ class ReferenceManagementScreen extends StatelessWidget {
                 onSelected: (_) => _seed(context),
                 itemBuilder: (_) => const [
                   PopupMenuItem(
-                      value: 'seed', child: Text('Varsayılan verileri yükle')),
+                    value: 'seed',
+                    child: Text('Varsayılan verileri yükle'),
+                  ),
                 ],
               ),
             ],
-            bottom: const TabBar(tabs: [
-              Tab(text: 'Kategoriler'),
-              Tab(text: 'İlçeler'),
-              Tab(text: 'Mahalleler'),
-            ]),
+            bottom: const TabBar(
+              tabs: [
+                Tab(text: 'Kategoriler'),
+                Tab(text: 'İlçeler'),
+                Tab(text: 'Mahalleler'),
+              ],
+            ),
           ),
-          body: const TabBarView(children: [
-            _CategoriesTab(),
-            _DistrictsTab(),
-            _NeighborhoodsTab(),
-          ]),
+          body: const TabBarView(
+            children: [_CategoriesTab(), _DistrictsTab(), _NeighborhoodsTab()],
+          ),
         ),
       ),
     );
@@ -66,34 +69,42 @@ class ReferenceManagementScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Varsayılan verileri yükle'),
         content: const Text(
-            '9 kategori ve Malatya\'nın 13 ilçesi eklenecek; var olanlar değişmez.\n\n'
-            'İlçe listesini resmî kaynakla doğruladınız mı?'),
+          '9 kategori ve Malatya\'nın 13 ilçesi eklenecek; var olanlar değişmez.\n\n'
+          'İlçe listesini resmî kaynakla doğruladınız mı?',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Yükle')),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Yükle'),
+          ),
         ],
       ),
     );
     if (ok != true) return;
     final n = await ref.seedDefaults();
-    messenger.showSnackBar(SnackBar(
-      content: Text(n == null
-          ? (ref.error ?? 'Yükleme başarısız.')
-          : n == 0
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          n == null
+              ? (ref.error ?? 'Yükleme başarısız.')
+              : n == 0
               ? 'Zaten yüklü.'
-              : '$n kayıt eklendi.'),
-    ));
+              : '$n kayıt eklendi.',
+        ),
+      ),
+    );
   }
 }
 
 void _toast(BuildContext context, ReferenceProvider ref) {
   if (ref.error != null) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(ref.error!)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(ref.error!)));
   }
 }
 
@@ -108,45 +119,53 @@ class _CategoriesTab extends StatelessWidget {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showDialog<void>(
-            context: context, builder: (_) => const _EditDialog.category()),
+          context: context,
+          builder: (_) => const _EditDialog.category(),
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Ekle'),
       ),
       body: ref.loading
           ? const Center(child: CircularProgressIndicator())
           : ref.categories.isEmpty
-              ? const EmptyState(
-                  icon: Icons.category_outlined,
-                  title: 'Henüz kategori yok.',
-                  message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.')
-              : ListView(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  children: [
-                    for (final c in ref.categories)
-                      ListTile(
-                        leading: Icon(categoryIcon(c.icon)),
-                        title: Text(c.name),
-                        subtitle: Text('Sıra: ${c.order}'),
-                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Switch(
-                            value: c.isActive,
-                            onChanged: (v) async {
-                              final ok = await ref
-                                  .saveCategory(c.copyWith(isActive: v));
-                              if (!ok && context.mounted) _toast(context, ref);
-                            },
+          ? const EmptyState(
+              icon: Icons.category_outlined,
+              title: 'Henüz kategori yok.',
+              message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.',
+            )
+          : ListView(
+              padding: const EdgeInsets.only(bottom: 88),
+              children: [
+                for (final c in ref.categories)
+                  ListTile(
+                    leading: Icon(categoryIcon(c.icon)),
+                    title: Text(c.name),
+                    subtitle: Text('Sıra: ${c.order}'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: c.isActive,
+                          onChanged: (v) async {
+                            final ok = await ref.saveCategory(
+                              c.copyWith(isActive: v),
+                            );
+                            if (!ok && context.mounted) _toast(context, ref);
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'Düzenle',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => _EditDialog.category(existing: c),
                           ),
-                          IconButton(
-                            tooltip: 'Düzenle',
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => showDialog<void>(
-                                context: context,
-                                builder: (_) => _EditDialog.category(existing: c)),
-                          ),
-                        ]),
-                      ),
-                  ],
-                ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -160,43 +179,51 @@ class _DistrictsTab extends StatelessWidget {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showDialog<void>(
-            context: context, builder: (_) => const _EditDialog.district()),
+          context: context,
+          builder: (_) => const _EditDialog.district(),
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Ekle'),
       ),
       body: ref.loading
           ? const Center(child: CircularProgressIndicator())
           : ref.districts.isEmpty
-              ? const EmptyState(
-                  icon: Icons.map_outlined,
-                  title: 'Henüz ilçe yok.',
-                  message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.')
-              : ListView(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  children: [
-                    for (final d in ref.districts)
-                      ListTile(
-                        title: Text(d.name),
-                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Switch(
-                            value: d.isActive,
-                            onChanged: (v) async {
-                              final ok = await ref
-                                  .saveDistrict(d.copyWith(isActive: v));
-                              if (!ok && context.mounted) _toast(context, ref);
-                            },
+          ? const EmptyState(
+              icon: Icons.map_outlined,
+              title: 'Henüz ilçe yok.',
+              message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.',
+            )
+          : ListView(
+              padding: const EdgeInsets.only(bottom: 88),
+              children: [
+                for (final d in ref.districts)
+                  ListTile(
+                    title: Text(d.name),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: d.isActive,
+                          onChanged: (v) async {
+                            final ok = await ref.saveDistrict(
+                              d.copyWith(isActive: v),
+                            );
+                            if (!ok && context.mounted) _toast(context, ref);
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'Düzenle',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => _EditDialog.district(existing: d),
                           ),
-                          IconButton(
-                            tooltip: 'Düzenle',
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => showDialog<void>(
-                                context: context,
-                                builder: (_) => _EditDialog.district(existing: d)),
-                          ),
-                        ]),
-                      ),
-                  ],
-                ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -221,65 +248,74 @@ class _NeighborhoodsTabState extends State<_NeighborhoodsTab> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showDialog<void>(
-            context: context,
-            builder: (_) => _EditDialog.neighborhood(districtId: _districtId)),
+          context: context,
+          builder: (_) => _EditDialog.neighborhood(districtId: _districtId),
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Ekle'),
       ),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.fieldGap),
-          child: DropdownButtonFormField<String?>(
-            isExpanded: true,
-            initialValue: _districtId,
-            decoration: const InputDecoration(labelText: 'İlçe'),
-            items: [
-              const DropdownMenuItem(value: null, child: Text('Tüm ilçeler')),
-              for (final d in ref.districts)
-                DropdownMenuItem(value: d.id, child: Text(d.name)),
-            ],
-            onChanged: (v) => setState(() => _districtId = v),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.fieldGap),
+            child: DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: _districtId,
+              decoration: const InputDecoration(labelText: 'İlçe'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Tüm ilçeler')),
+                for (final d in ref.districts)
+                  DropdownMenuItem(value: d.id, child: Text(d.name)),
+              ],
+              onChanged: (v) => setState(() => _districtId = v),
+            ),
           ),
-        ),
-        Expanded(
-          child: ref.loading
-              ? const Center(child: CircularProgressIndicator())
-              : list.isEmpty
-                  ? const EmptyState(
-                      icon: Icons.holiday_village_outlined,
-                      title: 'Henüz mahalle yok.',
-                      message: 'Mahalleleri ilçe seçerek siz eklersiniz.')
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 88),
-                      children: [
-                        for (final n in list)
-                          ListTile(
-                            title: Text(n.name),
-                            subtitle: Text(ref.districtName(n.districtId)),
-                            trailing:
-                                Row(mainAxisSize: MainAxisSize.min, children: [
+          Expanded(
+            child: ref.loading
+                ? const Center(child: CircularProgressIndicator())
+                : list.isEmpty
+                ? const EmptyState(
+                    icon: Icons.holiday_village_outlined,
+                    title: 'Henüz mahalle yok.',
+                    message: 'Mahalleleri ilçe seçerek siz eklersiniz.',
+                  )
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    children: [
+                      for (final n in list)
+                        ListTile(
+                          title: Text(n.name),
+                          subtitle: Text(ref.districtName(n.districtId)),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Switch(
                                 value: n.isActive,
                                 onChanged: (v) async {
-                                  final ok = await ref
-                                      .saveNeighborhood(n.copyWith(isActive: v));
-                                  if (!ok && context.mounted) _toast(context, ref);
+                                  final ok = await ref.saveNeighborhood(
+                                    n.copyWith(isActive: v),
+                                  );
+                                  if (!ok && context.mounted)
+                                    _toast(context, ref);
                                 },
                               ),
                               IconButton(
                                 tooltip: 'Düzenle',
                                 icon: const Icon(Icons.edit_outlined),
                                 onPressed: () => showDialog<void>(
-                                    context: context,
-                                    builder: (_) =>
-                                        _EditDialog.neighborhood(existing: n)),
+                                  context: context,
+                                  builder: (_) =>
+                                      _EditDialog.neighborhood(existing: n),
+                                ),
                               ),
-                            ]),
+                            ],
                           ),
-                      ],
-                    ),
-        ),
-      ]),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -289,10 +325,14 @@ class _NeighborhoodsTabState extends State<_NeighborhoodsTab> {
 enum _Kind { category, district, neighborhood }
 
 class _EditDialog extends StatefulWidget {
-  const _EditDialog.category({this.existing}) : _kind = _Kind.category, districtId = null;
-  const _EditDialog.district({this.existing}) : _kind = _Kind.district, districtId = null;
+  const _EditDialog.category({this.existing})
+    : _kind = _Kind.category,
+      districtId = null;
+  const _EditDialog.district({this.existing})
+    : _kind = _Kind.district,
+      districtId = null;
   const _EditDialog.neighborhood({this.existing, this.districtId})
-      : _kind = _Kind.neighborhood;
+    : _kind = _Kind.neighborhood;
 
   final _Kind _kind;
 
@@ -319,14 +359,14 @@ class _EditDialogState extends State<_EditDialog> {
     super.initState();
     final e = widget.existing;
     _name = TextEditingController(
-        text: switch (e) {
-      ItemCategory c => c.name,
-      District d => d.name,
-      Neighborhood n => n.name,
-      _ => '',
-    });
-    _order = TextEditingController(
-        text: e is ItemCategory ? '${e.order}' : '');
+      text: switch (e) {
+        ItemCategory c => c.name,
+        District d => d.name,
+        Neighborhood n => n.name,
+        _ => '',
+      },
+    );
+    _order = TextEditingController(text: e is ItemCategory ? '${e.order}' : '');
     _icon = e is ItemCategory ? e.icon : 'other';
     _districtId = e is Neighborhood ? e.districtId : widget.districtId;
   }
@@ -340,7 +380,9 @@ class _EditDialogState extends State<_EditDialog> {
 
   String? _orderError(String? v) {
     final n = int.tryParse((v ?? '').trim());
-    return (n == null || n < 0 || n > 999) ? '0–999 arası bir sayı girin.' : null;
+    return (n == null || n < 0 || n > 999)
+        ? '0–999 arası bir sayı girin.'
+        : null;
   }
 
   Future<void> _save() async {
@@ -354,26 +396,32 @@ class _EditDialogState extends State<_EditDialog> {
     final bool ok;
     switch (widget._kind) {
       case _Kind.category:
-        ok = await ref.saveCategory(ItemCategory(
-          id: e is ItemCategory ? e.id : '',
-          name: name,
-          icon: _icon,
-          order: int.parse(_order.text.trim()),
-          isActive: e is ItemCategory ? e.isActive : true,
-        ));
+        ok = await ref.saveCategory(
+          ItemCategory(
+            id: e is ItemCategory ? e.id : '',
+            name: name,
+            icon: _icon,
+            order: int.parse(_order.text.trim()),
+            isActive: e is ItemCategory ? e.isActive : true,
+          ),
+        );
       case _Kind.district:
-        ok = await ref.saveDistrict(District(
-          id: e is District ? e.id : '',
-          name: name,
-          isActive: e is District ? e.isActive : true,
-        ));
+        ok = await ref.saveDistrict(
+          District(
+            id: e is District ? e.id : '',
+            name: name,
+            isActive: e is District ? e.isActive : true,
+          ),
+        );
       case _Kind.neighborhood:
-        ok = await ref.saveNeighborhood(Neighborhood(
-          id: e is Neighborhood ? e.id : '',
-          name: name,
-          districtId: _districtId!,
-          isActive: e is Neighborhood ? e.isActive : true,
-        ));
+        ok = await ref.saveNeighborhood(
+          Neighborhood(
+            id: e is Neighborhood ? e.id : '',
+            name: name,
+            districtId: _districtId!,
+            isActive: e is Neighborhood ? e.isActive : true,
+          ),
+        );
     }
     if (ok && mounted) Navigator.of(context).pop();
   }
@@ -392,89 +440,100 @@ class _EditDialogState extends State<_EditDialog> {
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (ref.error != null) ...[
-              ErrorBanner(message: ref.error!),
-              const SizedBox(height: AppSpacing.toBanner),
-            ],
-            TextFormField(
-              controller: _name,
-              enabled: !busy,
-              autofocus: true,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              decoration: const InputDecoration(labelText: 'Ad'),
-              validator: (v) => validateRefName(v,
-                  max: widget._kind == _Kind.neighborhood ? 60 : 40),
-            ),
-            if (widget._kind == _Kind.category) ...[
-              const SizedBox(height: AppSpacing.fieldGap),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _icon,
-                decoration: const InputDecoration(labelText: 'İkon'),
-                items: [
-                  for (final k in categoryIconKeys)
-                    DropdownMenuItem(
-                        value: k,
-                        child: Row(children: [
-                          Icon(categoryIcon(k)),
-                          const SizedBox(width: 8),
-                          Text(k),
-                        ])),
-                ],
-                onChanged: busy ? null : (v) => setState(() => _icon = v!),
-              ),
-              const SizedBox(height: AppSpacing.fieldGap),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (ref.error != null) ...[
+                ErrorBanner(message: ref.error!),
+                const SizedBox(height: AppSpacing.toBanner),
+              ],
               TextFormField(
-                controller: _order,
+                controller: _name,
                 enabled: !busy,
-                keyboardType: TextInputType.number,
+                autofocus: true,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                decoration: const InputDecoration(labelText: 'Sıra (0–999)'),
-                validator: _orderError,
-              ),
-            ],
-            if (widget._kind == _Kind.neighborhood) ...[
-              const SizedBox(height: AppSpacing.fieldGap),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _districtId,
-                decoration: InputDecoration(
-                  labelText: 'İlçe',
-                  errorText: _districtError ? 'İlçe seçin.' : null,
+                decoration: const InputDecoration(labelText: 'Ad'),
+                validator: (v) => validateRefName(
+                  v,
+                  max: widget._kind == _Kind.neighborhood ? 60 : 40,
                 ),
-                items: [
-                  for (final d in ref.districts)
-                    DropdownMenuItem(value: d.id, child: Text(d.name)),
-                ],
-                onChanged: busy
-                    ? null
-                    : (v) => setState(() {
+              ),
+              if (widget._kind == _Kind.category) ...[
+                const SizedBox(height: AppSpacing.fieldGap),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: _icon,
+                  decoration: const InputDecoration(labelText: 'İkon'),
+                  items: [
+                    for (final k in categoryIconKeys)
+                      DropdownMenuItem(
+                        value: k,
+                        child: Row(
+                          children: [
+                            Icon(categoryIcon(k)),
+                            const SizedBox(width: 8),
+                            Text(k),
+                          ],
+                        ),
+                      ),
+                  ],
+                  onChanged: busy ? null : (v) => setState(() => _icon = v!),
+                ),
+                const SizedBox(height: AppSpacing.fieldGap),
+                TextFormField(
+                  controller: _order,
+                  enabled: !busy,
+                  keyboardType: TextInputType.number,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  decoration: const InputDecoration(labelText: 'Sıra (0–999)'),
+                  validator: _orderError,
+                ),
+              ],
+              if (widget._kind == _Kind.neighborhood) ...[
+                const SizedBox(height: AppSpacing.fieldGap),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: _districtId,
+                  decoration: InputDecoration(
+                    labelText: 'İlçe',
+                    errorText: _districtError ? 'İlçe seçin.' : null,
+                  ),
+                  items: [
+                    for (final d in ref.districts)
+                      DropdownMenuItem(value: d.id, child: Text(d.name)),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (v) => setState(() {
                           _districtId = v;
                           _districtError = false;
                         }),
-              ),
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
       actions: [
         TextButton(
-            onPressed: busy
-                ? null
-                : () {
-                    ref.clearError();
-                    Navigator.of(context).pop();
-                  },
-            child: const Text('Vazgeç')),
+          onPressed: busy
+              ? null
+              : () {
+                  ref.clearError();
+                  Navigator.of(context).pop();
+                },
+          child: const Text('Vazgeç'),
+        ),
         FilledButton(
-            onPressed: busy ? null : _save,
-            child: busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Kaydet')),
+          onPressed: busy ? null : _save,
+          child: busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Kaydet'),
+        ),
       ],
     );
   }

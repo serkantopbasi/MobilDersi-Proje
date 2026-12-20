@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/brand_scaffold.dart';
 import '../../widgets/error_banner.dart';
 import 'register_screen.dart';
 
@@ -119,9 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _openRegister() {
     context.read<AuthProvider>().clearError();
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
   }
 
   @override
@@ -144,15 +145,16 @@ class _LoginScreenState extends State<LoginScreen> {
       buttonChild = const Text('Giriş yap');
     }
 
-    return Scaffold(
+    return BrandScaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+              constraints: const BoxConstraints(
+                maxWidth: AppSpacing.contentMaxWidth,
+              ),
               child: AutofillGroup(
                 child: Form(
                   key: _formKey,
@@ -171,8 +173,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Kayıp Eşya Takip',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -203,8 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: validateEmail,
                         onChanged: (_) => auth.clearError(),
-                        onFieldSubmitted: (_) =>
-                            _passwordFocus.requestFocus(),
+                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       ),
                       const SizedBox(height: AppSpacing.fieldGap),
                       TextFormField(
@@ -222,11 +224,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           labelText: 'Şifre',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            tooltip:
-                                _obscure ? 'Şifreyi göster' : 'Şifreyi gizle',
-                            icon: Icon(_obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
+                            tooltip: _obscure
+                                ? 'Şifreyi göster'
+                                : 'Şifreyi gizle',
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
                             onPressed: () =>
                                 setState(() => _obscure = !_obscure),
                           ),

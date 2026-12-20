@@ -35,7 +35,8 @@ class ReferenceProvider extends ChangeNotifier {
     _started = true;
     error = null;
     _listen<ItemCategory>('categories', _repo.watchCategories(), (l) {
-      categories = [...l]..sort((a, b) {
+      categories = [...l]
+        ..sort((a, b) {
           final c = a.order.compareTo(b.order);
           return c != 0 ? c : compareTr(a.name, b.name);
         });
@@ -52,19 +53,25 @@ class ReferenceProvider extends ChangeNotifier {
     // Build sırasında çağrılabildiği için burada bildirim yok; `loading` türetilir.
   }
 
-  void _listen<T>(String key, Stream<List<T>> stream, void Function(List<T>) set) {
-    _subs.add(stream.listen(
-      (data) {
-        set(data);
-        _received.add(key);
-        notifyListeners();
-      },
-      onError: (Object e) {
-        error = dataErrorMessage(e);
-        _received.add(key); // yükleniyor göstergesi sonsuza kadar kalmasın
-        notifyListeners();
-      },
-    ));
+  void _listen<T>(
+    String key,
+    Stream<List<T>> stream,
+    void Function(List<T>) set,
+  ) {
+    _subs.add(
+      stream.listen(
+        (data) {
+          set(data);
+          _received.add(key);
+          notifyListeners();
+        },
+        onError: (Object e) {
+          error = dataErrorMessage(e);
+          _received.add(key); // yükleniyor göstergesi sonsuza kadar kalmasın
+          notifyListeners();
+        },
+      ),
+    );
   }
 
   void stop() {
@@ -100,12 +107,12 @@ class ReferenceProvider extends ChangeNotifier {
   List<District> get activeDistricts =>
       districts.where((d) => d.isActive).toList();
 
-  List<Neighborhood> neighborhoodsOf(String districtId,
-          {bool onlyActive = true}) =>
-      neighborhoods
-          .where((n) =>
-              n.districtId == districtId && (!onlyActive || n.isActive))
-          .toList();
+  List<Neighborhood> neighborhoodsOf(
+    String districtId, {
+    bool onlyActive = true,
+  }) => neighborhoods
+      .where((n) => n.districtId == districtId && (!onlyActive || n.isActive))
+      .toList();
 
   String districtName(String id) {
     for (final d in districts) {
@@ -160,43 +167,68 @@ class ReferenceProvider extends ChangeNotifier {
     }
   }
 
-  bool _taken<T>(Iterable<T> items, String name, String Function(T) nameOf,
-      String Function(T) idOf, String selfId,
-      {bool Function(T)? sameScope}) {
+  bool _taken<T>(
+    Iterable<T> items,
+    String name,
+    String Function(T) nameOf,
+    String Function(T) idOf,
+    String selfId, {
+    bool Function(T)? sameScope,
+  }) {
     final key = nameKey(name);
-    return items.any((i) =>
-        idOf(i) != selfId &&
-        (sameScope?.call(i) ?? true) &&
-        nameKey(nameOf(i)) == key);
+    return items.any(
+      (i) =>
+          idOf(i) != selfId &&
+          (sameScope?.call(i) ?? true) &&
+          nameKey(nameOf(i)) == key,
+    );
   }
 
   static const _dup = 'Bu ad zaten kayıtlı.';
 
-  Future<bool> saveCategory(ItemCategory c) => _run(() => _repo.saveCategory(c),
-      duplicate: _taken(categories, c.name, (x) => x.name, (x) => x.id, c.id)
-          ? _dup
-          : null);
+  Future<bool> saveCategory(ItemCategory c) => _run(
+    () => _repo.saveCategory(c),
+    duplicate: _taken(categories, c.name, (x) => x.name, (x) => x.id, c.id)
+        ? _dup
+        : null,
+  );
 
-  Future<bool> saveDistrict(District d) => _run(() => _repo.saveDistrict(d),
-      duplicate: _taken(districts, d.name, (x) => x.name, (x) => x.id, d.id)
-          ? _dup
-          : null);
+  Future<bool> saveDistrict(District d) => _run(
+    () => _repo.saveDistrict(d),
+    duplicate: _taken(districts, d.name, (x) => x.name, (x) => x.id, d.id)
+        ? _dup
+        : null,
+  );
 
-  Future<bool> saveNeighborhood(Neighborhood n) =>
-      _run(() => _repo.saveNeighborhood(n),
-          duplicate: _taken(neighborhoods, n.name, (x) => x.name, (x) => x.id,
-                  n.id,
-                  sameScope: (x) => x.districtId == n.districtId)
-              ? _dup
-              : null);
+  Future<bool> saveNeighborhood(Neighborhood n) => _run(
+    () => _repo.saveNeighborhood(n),
+    duplicate:
+        _taken(
+          neighborhoods,
+          n.name,
+          (x) => x.name,
+          (x) => x.id,
+          n.id,
+          sameScope: (x) => x.districtId == n.districtId,
+        )
+        ? _dup
+        : null,
+  );
 
-  Future<bool> saveDropOffPoint(DropOffPoint p) =>
-      _run(() => _repo.saveDropOffPoint(p),
-          duplicate: _taken(dropOffPoints, p.name, (x) => x.name, (x) => x.id,
-                  p.id,
-                  sameScope: (x) => x.districtId == p.districtId)
-              ? _dup
-              : null);
+  Future<bool> saveDropOffPoint(DropOffPoint p) => _run(
+    () => _repo.saveDropOffPoint(p),
+    duplicate:
+        _taken(
+          dropOffPoints,
+          p.name,
+          (x) => x.name,
+          (x) => x.id,
+          p.id,
+          sameScope: (x) => x.districtId == p.districtId,
+        )
+        ? _dup
+        : null,
+  );
 
   /// Yazılan kayıt sayısı; hata olursa null (`error` dolar).
   Future<int?> seedDefaults() async {

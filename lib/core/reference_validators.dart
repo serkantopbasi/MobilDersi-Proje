@@ -2,8 +2,12 @@ import 'validators.dart';
 
 // Referans veri doğrulayıcıları (docs/prompts/reference-data.md §5).
 
-String? validateRefName(String? v,
-    {int min = 2, int max = 40, String label = 'Ad'}) {
+String? validateRefName(
+  String? v, {
+  int min = 2,
+  int max = 40,
+  String label = 'Ad',
+}) {
   final s = normalizeName(v ?? '');
   if (s.isEmpty) return '$label gerekli.';
   if (s.length < min || s.length > max) {

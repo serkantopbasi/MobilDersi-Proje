@@ -21,7 +21,9 @@ class ClaimReviewTab extends StatelessWidget {
       isEmpty: claims.pendingClaims.isEmpty,
       emptyIcon: Icons.task_alt,
       emptyTitle: 'Bekleyen talep yok.',
-      children: [for (final c in claims.pendingClaims) _PendingClaimCard(claim: c)],
+      children: [
+        for (final c in claims.pendingClaims) _PendingClaimCard(claim: c),
+      ],
     );
   }
 }
@@ -33,11 +35,13 @@ class _PendingClaimCard extends StatelessWidget {
 
   Future<void> _approve(BuildContext context) async {
     final claims = context.read<ClaimsProvider>();
-    if (!await confirmDialog(context,
-        title: 'Talep onaylansın mı?',
-        message:
-            'Onaylanırsa ilan "Eşleşti" durumuna geçer ve teslim süreci başlar.',
-        action: 'Onayla')) {
+    if (!await confirmDialog(
+      context,
+      title: 'Talep onaylansın mı?',
+      message:
+          'Onaylanırsa ilan "Eşleşti" durumuna geçer ve teslim süreci başlar.',
+      action: 'Onayla',
+    )) {
       return;
     }
     await claims.approveClaim(claim);
@@ -45,11 +49,13 @@ class _PendingClaimCard extends StatelessWidget {
 
   Future<void> _reject(BuildContext context) async {
     final claims = context.read<ClaimsProvider>();
-    final note = await showNoteDialog(context,
-        title: 'Ret gerekçesi',
-        label: 'Gerekçe (talep sahibine gösterilir)',
-        validator: validateDecisionNote,
-        action: 'Reddet');
+    final note = await showNoteDialog(
+      context,
+      title: 'Ret gerekçesi',
+      label: 'Gerekçe (talep sahibine gösterilir)',
+      validator: validateDecisionNote,
+      action: 'Reddet',
+    );
     if (note == null) return;
     await claims.rejectClaim(claim, note);
   }
@@ -62,30 +68,41 @@ class _PendingClaimCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(claim.itemTitle, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 2),
-          Text(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(claim.itemTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 2),
+            Text(
               'Talep eden: ${claim.claimantName}'
               '${claim.createdAt == null ? '' : ' · ${formatDate(claim.createdAt!)}'}',
-              style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Text('Kanıt: ${claim.evidence}'),
-          if (claim.finderNote != null) ...[
-            const SizedBox(height: 4),
-            Text('Bulan notu: ${claim.finderNote}',
-                style: theme.textTheme.bodySmall),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text('Kanıt: ${claim.evidence}'),
+            if (claim.finderNote != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Bulan notu: ${claim.finderNote}',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: busy ? null : () => _approve(context),
+                  child: const Text('Onayla'),
+                ),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _reject(context),
+                  child: const Text('Reddet'),
+                ),
+              ],
+            ),
           ],
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: [
-            FilledButton(
-                onPressed: busy ? null : () => _approve(context),
-                child: const Text('Onayla')),
-            OutlinedButton(
-                onPressed: busy ? null : () => _reject(context),
-                child: const Text('Reddet')),
-          ]),
-        ]),
+        ),
       ),
     );
   }
@@ -113,24 +130,40 @@ class MatchReviewTab extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Kayıp: ${m.lostTitle}', style: theme.textTheme.titleSmall),
-                    Text('Bulunan: ${m.foundTitle}', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    MatchScoreBar(m.score),
-                    const SizedBox(height: 8),
-                    MatchReasonChips(m.reasons),
-                    const SizedBox(height: 8),
-                    Wrap(spacing: 8, children: [
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kayıp: ${m.lostTitle}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    'Bulunan: ${m.foundTitle}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  MatchScoreBar(m.score),
+                  const SizedBox(height: 8),
+                  MatchReasonChips(m.reasons),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
                       FilledButton(
-                          onPressed: claims.busy ? null : () => claims.confirmMatch(m),
-                          child: const Text('Onayla')),
+                        onPressed: claims.busy
+                            ? null
+                            : () => claims.confirmMatch(m),
+                        child: const Text('Onayla'),
+                      ),
                       OutlinedButton(
-                          onPressed: claims.busy ? null : () => claims.dismissMatch(m),
-                          child: const Text('Yoksay')),
-                    ]),
-                  ]),
+                        onPressed: claims.busy
+                            ? null
+                            : () => claims.dismissMatch(m),
+                        child: const Text('Yoksay'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -164,10 +197,12 @@ class _HandoverCard extends StatelessWidget {
 
   Future<void> _complete(BuildContext context) async {
     final claims = context.read<ClaimsProvider>();
-    if (!await confirmDialog(context,
-        title: 'Teslim tamamlansın mı?',
-        message: 'İlan "Teslim edildi" durumuna geçer. Bu işlem geri alınamaz.',
-        action: 'Tamamla')) {
+    if (!await confirmDialog(
+      context,
+      title: 'Teslim tamamlansın mı?',
+      message: 'İlan "Teslim edildi" durumuna geçer. Bu işlem geri alınamaz.',
+      action: 'Tamamla',
+    )) {
       return;
     }
     await claims.completeHandover(h);
@@ -175,11 +210,13 @@ class _HandoverCard extends StatelessWidget {
 
   Future<void> _cancel(BuildContext context) async {
     final claims = context.read<ClaimsProvider>();
-    final note = await showNoteDialog(context,
-        title: 'Teslim iptal edilsin mi?',
-        label: 'Gerekçe',
-        validator: validateDecisionNote,
-        action: 'İptal et');
+    final note = await showNoteDialog(
+      context,
+      title: 'Teslim iptal edilsin mi?',
+      label: 'Gerekçe',
+      validator: validateDecisionNote,
+      action: 'İptal et',
+    );
     if (note == null) return;
     await claims.cancelHandover(h, note);
   }
@@ -193,37 +230,51 @@ class _HandoverCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(h.itemTitle, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          HandoverStatusChip(h.status),
-          const SizedBox(height: 8),
-          if (h.method == null)
-            const Text('Taraflar henüz plan yapmadı.')
-          else ...[
-            Text('Yöntem: ${h.method!.label}'),
-            if (h.dropOffPointName != null) Text('Nokta: ${h.dropOffPointName}'),
-            if (h.scheduledAt != null) Text('Zaman: ${formatDate(h.scheduledAt!)}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(h.itemTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            HandoverStatusChip(h.status),
+            const SizedBox(height: 8),
+            if (h.method == null)
+              const Text('Taraflar henüz plan yapmadı.')
+            else ...[
+              Text('Yöntem: ${h.method!.label}'),
+              if (h.dropOffPointName != null)
+                Text('Nokta: ${h.dropOffPointName}'),
+              if (h.scheduledAt != null)
+                Text('Zaman: ${formatDate(h.scheduledAt!)}'),
+            ],
+            Text(
+              'Bulan onayı: ${h.finderConfirmed ? 'var' : 'yok'} · '
+              'Sahibi onayı: ${h.ownerConfirmed ? 'var' : 'yok'}',
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (h.method == HandoverMethod.direct &&
+                    h.status == HandoverStatus.scheduled &&
+                    !h.directApproved)
+                  FilledButton(
+                    onPressed: busy ? null : () => claims.approveDirect(h),
+                    child: const Text('Buluşmayı onayla'),
+                  ),
+                if (h.isReadyToComplete)
+                  FilledButton(
+                    onPressed: busy ? null : () => _complete(context),
+                    child: const Text('Teslimi tamamla'),
+                  ),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _cancel(context),
+                  child: const Text('İptal et'),
+                ),
+              ],
+            ),
           ],
-          Text('Bulan onayı: ${h.finderConfirmed ? 'var' : 'yok'} · '
-              'Sahibi onayı: ${h.ownerConfirmed ? 'var' : 'yok'}'),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            if (h.method == HandoverMethod.direct &&
-                h.status == HandoverStatus.scheduled &&
-                !h.directApproved)
-              FilledButton(
-                  onPressed: busy ? null : () => claims.approveDirect(h),
-                  child: const Text('Buluşmayı onayla')),
-            if (h.isReadyToComplete)
-              FilledButton(
-                  onPressed: busy ? null : () => _complete(context),
-                  child: const Text('Teslimi tamamla')),
-            OutlinedButton(
-                onPressed: busy ? null : () => _cancel(context),
-                child: const Text('İptal et')),
-          ]),
-        ]),
+        ),
       ),
     );
   }

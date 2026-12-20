@@ -16,7 +16,8 @@ class BlockedScreen extends StatelessWidget {
         child: EmptyState(
           icon: Icons.lock_outline,
           title: 'Hesabınız engellendi',
-          message: 'Bu hesapla işlem yapamazsınız. Bir yanlışlık olduğunu '
+          message:
+              'Bu hesapla işlem yapamazsınız. Bir yanlışlık olduğunu '
               'düşünüyorsanız yönetici ile iletişime geçin.',
           actionLabel: 'Çıkış yap',
           onAction: auth.signOut,

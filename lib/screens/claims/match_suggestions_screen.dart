@@ -28,22 +28,28 @@ class MatchSuggestionsScreen extends StatelessWidget {
             Card(
               margin: const EdgeInsets.only(bottom: 12),
               child: InkWell(
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => ItemDetailScreen(itemId: m.foundItemId))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ItemDetailScreen(itemId: m.foundItemId),
+                  ),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(m.foundTitle, style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 2),
-                        Text('Kayıp ilanınız: ${m.lostTitle}',
-                            style: theme.textTheme.bodySmall),
-                        const SizedBox(height: 8),
-                        MatchScoreBar(m.score),
-                        const SizedBox(height: 8),
-                        MatchReasonChips(m.reasons),
-                      ]),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(m.foundTitle, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Kayıp ilanınız: ${m.lostTitle}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      MatchScoreBar(m.score),
+                      const SizedBox(height: 8),
+                      MatchReasonChips(m.reasons),
+                    ],
+                  ),
                 ),
               ),
             ),

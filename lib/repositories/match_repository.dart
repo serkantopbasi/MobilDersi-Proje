@@ -33,24 +33,29 @@ class MatchSuggestion {
 
 class FirestoreMatchRepository implements MatchRepository {
   FirestoreMatchRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('matches');
 
-  Stream<List<ItemMatch>> _map(Query<Map<String, dynamic>> q) => q.snapshots().map(
-      (s) => [for (final d in s.docs) ItemMatch.fromMap(d.id, d.data())]);
+  Stream<List<ItemMatch>> _map(Query<Map<String, dynamic>> q) => q
+      .snapshots()
+      .map((s) => [for (final d in s.docs) ItemMatch.fromMap(d.id, d.data())]);
 
   @override
-  Stream<List<ItemMatch>> watchForOwner(String uid) => _map(_col
-      .where('lostOwnerId', isEqualTo: uid)
-      .orderBy('createdAt', descending: true));
+  Stream<List<ItemMatch>> watchForOwner(String uid) => _map(
+    _col
+        .where('lostOwnerId', isEqualTo: uid)
+        .orderBy('createdAt', descending: true),
+  );
 
   @override
-  Stream<List<ItemMatch>> watchSuggested() => _map(_col
-      .where('status', isEqualTo: MatchStatus.suggested.value)
-      .orderBy('score', descending: true));
+  Stream<List<ItemMatch>> watchSuggested() => _map(
+    _col
+        .where('status', isEqualTo: MatchStatus.suggested.value)
+        .orderBy('score', descending: true),
+  );
 
   @override
   Future<int> saveSuggestions(List<MatchSuggestion> suggestions) async {

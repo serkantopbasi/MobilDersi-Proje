@@ -24,7 +24,9 @@ class ModerationScreen extends StatelessWidget {
       fallback: Scaffold(
         appBar: AppBar(title: const Text('Moderasyon')),
         body: const EmptyState(
-            icon: Icons.lock_outline, title: 'Bu sayfaya erişim izniniz yok.'),
+          icon: Icons.lock_outline,
+          title: 'Bu sayfaya erişim izniniz yok.',
+        ),
       ),
       child: const _Hub(),
     );
@@ -44,19 +46,24 @@ class _Hub extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('Moderasyon (${items.pendingItems.length})'),
-          bottom: TabBar(isScrollable: true, tabs: [
-            const Tab(text: 'İlanlar'),
-            Tab(text: label('Talepler', claims.pendingClaims.length)),
-            Tab(text: label('Eşleşmeler', claims.suggestedMatches.length)),
-            Tab(text: label('Teslimler', claims.openHandovers.length)),
-          ]),
+          bottom: TabBar(
+            isScrollable: true,
+            tabs: [
+              const Tab(text: 'İlanlar'),
+              Tab(text: label('Talepler', claims.pendingClaims.length)),
+              Tab(text: label('Eşleşmeler', claims.suggestedMatches.length)),
+              Tab(text: label('Teslimler', claims.openHandovers.length)),
+            ],
+          ),
         ),
-        body: const TabBarView(children: [
-          _Queue(),
-          ClaimReviewTab(),
-          MatchReviewTab(),
-          HandoverReviewTab(),
-        ]),
+        body: const TabBarView(
+          children: [
+            _Queue(),
+            ClaimReviewTab(),
+            MatchReviewTab(),
+            HandoverReviewTab(),
+          ],
+        ),
       ),
     );
   }
@@ -75,16 +82,23 @@ class _Queue extends StatelessWidget {
     } else if (items.error != null && items.pendingItems.isEmpty) {
       body = Padding(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ErrorBanner(message: items.error!),
-          const SizedBox(height: AppSpacing.fieldGap),
-          OutlinedButton(
-              onPressed: items.restart, child: const Text('Yeniden dene')),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ErrorBanner(message: items.error!),
+            const SizedBox(height: AppSpacing.fieldGap),
+            OutlinedButton(
+              onPressed: items.restart,
+              child: const Text('Yeniden dene'),
+            ),
+          ],
+        ),
       );
     } else if (items.pendingItems.isEmpty) {
       body = const EmptyState(
-          icon: Icons.task_alt, title: 'Onay bekleyen ilan yok.');
+        icon: Icons.task_alt,
+        title: 'Onay bekleyen ilan yok.',
+      );
     } else {
       body = ListView(
         padding: const EdgeInsets.all(AppSpacing.fieldGap),
@@ -94,8 +108,11 @@ class _Queue extends StatelessWidget {
               item: i,
               showStatus: true,
               categoryIconKey: ref.categoryIconKey(i.categoryId),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => ItemDetailScreen(itemId: i.id))),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ItemDetailScreen(itemId: i.id),
+                ),
+              ),
             ),
         ],
       );

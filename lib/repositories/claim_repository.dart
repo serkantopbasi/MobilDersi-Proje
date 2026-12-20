@@ -12,7 +12,11 @@ abstract class ClaimRepository {
 
   /// Kimlik `itemId_claimantUid`; ikinci talep kuralca reddedilir.
   Future<void> create(
-      ClaimDraft d, Item item, String claimantUid, String claimantName);
+    ClaimDraft d,
+    Item item,
+    String claimantUid,
+    String claimantName,
+  );
   Future<void> withdraw(String id);
   Future<void> setFinderNote(String id, String note);
 
@@ -23,33 +27,44 @@ abstract class ClaimRepository {
 
 class FirestoreClaimRepository implements ClaimRepository {
   FirestoreClaimRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
-  CollectionReference<Map<String, dynamic>> get _col => _db.collection('claims');
+  CollectionReference<Map<String, dynamic>> get _col =>
+      _db.collection('claims');
 
-  Stream<List<Claim>> _map(Query<Map<String, dynamic>> q) => q
-      .snapshots()
-      .map((s) => [for (final d in s.docs) Claim.fromMap(d.id, d.data())]);
-
-  @override
-  Stream<List<Claim>> watchMine(String uid) => _map(_col
-      .where('claimantId', isEqualTo: uid)
-      .orderBy('createdAt', descending: true));
+  Stream<List<Claim>> _map(Query<Map<String, dynamic>> q) => q.snapshots().map(
+    (s) => [for (final d in s.docs) Claim.fromMap(d.id, d.data())],
+  );
 
   @override
-  Stream<List<Claim>> watchIncoming(String uid) => _map(_col
-      .where('itemOwnerId', isEqualTo: uid)
-      .orderBy('createdAt', descending: true));
+  Stream<List<Claim>> watchMine(String uid) => _map(
+    _col
+        .where('claimantId', isEqualTo: uid)
+        .orderBy('createdAt', descending: true),
+  );
 
   @override
-  Stream<List<Claim>> watchPendingAll() => _map(_col
-      .where('status', isEqualTo: ClaimStatus.pending.value)
-      .orderBy('createdAt'));
+  Stream<List<Claim>> watchIncoming(String uid) => _map(
+    _col
+        .where('itemOwnerId', isEqualTo: uid)
+        .orderBy('createdAt', descending: true),
+  );
+
+  @override
+  Stream<List<Claim>> watchPendingAll() => _map(
+    _col
+        .where('status', isEqualTo: ClaimStatus.pending.value)
+        .orderBy('createdAt'),
+  );
 
   @override
   Future<void> create(
-      ClaimDraft d, Item item, String claimantUid, String claimantName) {
+    ClaimDraft d,
+    Item item,
+    String claimantUid,
+    String claimantName,
+  ) {
     final now = FieldValue.serverTimestamp();
     return _col.doc(claimId(d.itemId, claimantUid)).set({
       'itemId': d.itemId,
@@ -66,15 +81,15 @@ class FirestoreClaimRepository implements ClaimRepository {
 
   @override
   Future<void> withdraw(String id) => _col.doc(id).update({
-        'status': ClaimStatus.withdrawn.value,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+    'status': ClaimStatus.withdrawn.value,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
   @override
   Future<void> setFinderNote(String id, String note) => _col.doc(id).update({
-        'finderNote': note,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+    'finderNote': note,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
   @override
   Future<void> approve(Claim c, String reviewerUid, String? note) {

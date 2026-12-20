@@ -14,13 +14,13 @@ const categoryIconKeys = [
 ];
 
 IconData categoryIcon(String key) => switch (key) {
-      'wallet' => Icons.account_balance_wallet_outlined,
-      'phone' => Icons.smartphone,
-      'key' => Icons.vpn_key_outlined,
-      'bag' => Icons.work_outline,
-      'document' => Icons.description_outlined,
-      'devices' => Icons.devices_other,
-      'clothes' => Icons.checkroom,
-      'pets' => Icons.pets,
-      _ => Icons.category_outlined,
-    };
+  'wallet' => Icons.account_balance_wallet_outlined,
+  'phone' => Icons.smartphone,
+  'key' => Icons.vpn_key_outlined,
+  'bag' => Icons.work_outline,
+  'document' => Icons.description_outlined,
+  'devices' => Icons.devices_other,
+  'clothes' => Icons.checkroom,
+  'pets' => Icons.pets,
+  _ => Icons.category_outlined,
+};

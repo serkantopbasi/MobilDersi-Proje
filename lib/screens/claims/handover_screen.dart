@@ -49,11 +49,20 @@ class _HandoverScreenState extends State<HandoverScreen> {
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_when ?? now.add(const Duration(hours: 1))),
+      initialTime: TimeOfDay.fromDateTime(
+        _when ?? now.add(const Duration(hours: 1)),
+      ),
     );
     if (time == null || !mounted) return;
-    setState(() => _when =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(
+      () => _when = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      ),
+    );
   }
 
   Future<void> _save(Handover h, List<DropOffPoint> points) async {
@@ -63,8 +72,12 @@ class _HandoverScreenState extends State<HandoverScreen> {
     for (final p in points) {
       if (p.id == _pointId) point = p;
     }
-    final ok = await claims.savePlan(h,
-        method: _method, point: point, when: _when);
+    final ok = await claims.savePlan(
+      h,
+      method: _method,
+      point: point,
+      when: _when,
+    );
     if (ok) {
       messenger.showSnackBar(const SnackBar(content: Text('Plan kaydedildi.')));
     }
@@ -80,7 +93,9 @@ class _HandoverScreenState extends State<HandoverScreen> {
         body: claims.loading
             ? const Center(child: CircularProgressIndicator())
             : const EmptyState(
-                icon: Icons.search_off, title: 'Teslim kaydı bulunamadı.'),
+                icon: Icons.search_off,
+                title: 'Teslim kaydı bulunamadı.',
+              ),
       );
     }
     _seed(h);
@@ -88,7 +103,8 @@ class _HandoverScreenState extends State<HandoverScreen> {
     final ref = context.watch<ReferenceProvider>();
     final theme = Theme.of(context);
     final isParticipant = h.isParticipant(uid);
-    final editable = isParticipant &&
+    final editable =
+        isParticipant &&
         (h.status == HandoverStatus.planning ||
             h.status == HandoverStatus.scheduled);
     final points = [
@@ -97,7 +113,9 @@ class _HandoverScreenState extends State<HandoverScreen> {
     ];
     final visiblePoints = [
       for (final p in points)
-        if (_districtId == null || p.districtId == _districtId || p.id == _pointId)
+        if (_districtId == null ||
+            p.districtId == _districtId ||
+            p.id == _pointId)
           p,
     ];
     final busy = claims.busy;
@@ -106,8 +124,9 @@ class _HandoverScreenState extends State<HandoverScreen> {
       appBar: AppBar(title: const Text('Teslim planı')),
       body: Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
@@ -125,7 +144,10 @@ class _HandoverScreenState extends State<HandoverScreen> {
                 SegmentedButton<HandoverMethod>(
                   segments: [
                     for (final m in HandoverMethod.values)
-                      ButtonSegment(value: m, label: Text(m.label, textAlign: TextAlign.center)),
+                      ButtonSegment(
+                        value: m,
+                        label: Text(m.label, textAlign: TextAlign.center),
+                      ),
                   ],
                   selected: {_method},
                   onSelectionChanged: busy
@@ -139,11 +161,16 @@ class _HandoverScreenState extends State<HandoverScreen> {
                     initialValue: _districtId,
                     decoration: const InputDecoration(labelText: 'İlçe'),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('Tüm ilçeler')),
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('Tüm ilçeler'),
+                      ),
                       for (final d in ref.districts.where((d) => d.isActive))
                         DropdownMenuItem(value: d.id, child: Text(d.name)),
                     ],
-                    onChanged: busy ? null : (v) => setState(() => _districtId = v),
+                    onChanged: busy
+                        ? null
+                        : (v) => setState(() => _districtId = v),
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
                   DropdownButtonFormField<String>(
@@ -151,20 +178,27 @@ class _HandoverScreenState extends State<HandoverScreen> {
                     initialValue: visiblePoints.any((p) => p.id == _pointId)
                         ? _pointId
                         : null,
-                    decoration: const InputDecoration(labelText: 'Teslim noktası'),
+                    decoration: const InputDecoration(
+                      labelText: 'Teslim noktası',
+                    ),
                     items: [
                       for (final p in visiblePoints)
                         DropdownMenuItem(
-                            value: p.id,
-                            child: Text(p.name, overflow: TextOverflow.ellipsis)),
+                          value: p.id,
+                          child: Text(p.name, overflow: TextOverflow.ellipsis),
+                        ),
                     ],
-                    onChanged: busy ? null : (v) => setState(() => _pointId = v),
+                    onChanged: busy
+                        ? null
+                        : (v) => setState(() => _pointId = v),
                   ),
                   if (visiblePoints.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('Seçilebilir teslim noktası yok.',
-                          style: theme.textTheme.bodySmall),
+                      child: Text(
+                        'Seçilebilir teslim noktası yok.',
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
                 ] else
                   const Text('Doğrudan buluşma moderatör onayı gerektirir.'),
@@ -172,9 +206,11 @@ class _HandoverScreenState extends State<HandoverScreen> {
                 OutlinedButton.icon(
                   onPressed: busy ? null : _pickWhen,
                   icon: const Icon(Icons.event_outlined),
-                  label: Text(_when == null
-                      ? 'Tarih ve saat seç'
-                      : '${formatDate(_when!)} ${_two(_when!.hour)}:${_two(_when!.minute)}'),
+                  label: Text(
+                    _when == null
+                        ? 'Tarih ve saat seç'
+                        : '${formatDate(_when!)} ${_two(_when!.hour)}:${_two(_when!.minute)}',
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.toButton),
                 FilledButton(
@@ -188,13 +224,16 @@ class _HandoverScreenState extends State<HandoverScreen> {
               if (h.status == HandoverStatus.planning)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('Onay için önce planı kaydedin.',
-                      style: theme.textTheme.bodySmall),
+                  child: Text(
+                    'Onay için önce planı kaydedin.',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               _ConfirmTile(
                 label: 'Bulan: eşyayı teslim ettim',
                 value: h.finderConfirmed,
-                enabled: !busy &&
+                enabled:
+                    !busy &&
                     uid == h.finderId &&
                     h.status == HandoverStatus.scheduled &&
                     !h.finderConfirmed,
@@ -203,7 +242,8 @@ class _HandoverScreenState extends State<HandoverScreen> {
               _ConfirmTile(
                 label: 'Sahibi: eşyayı teslim aldım',
                 value: h.ownerConfirmed,
-                enabled: !busy &&
+                enabled:
+                    !busy &&
                     uid == h.ownerId &&
                     h.status == HandoverStatus.scheduled &&
                     !h.ownerConfirmed,
@@ -213,12 +253,16 @@ class _HandoverScreenState extends State<HandoverScreen> {
                   h.status != HandoverStatus.cancelled)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(h.directApproved
-                      ? Icons.verified_outlined
-                      : Icons.hourglass_empty),
-                  title: Text(h.directApproved
-                      ? 'Buluşma moderatörce onaylandı'
-                      : 'Buluşma moderatör onayı bekliyor'),
+                  leading: Icon(
+                    h.directApproved
+                        ? Icons.verified_outlined
+                        : Icons.hourglass_empty,
+                  ),
+                  title: Text(
+                    h.directApproved
+                        ? 'Buluşma moderatörce onaylandı'
+                        : 'Buluşma moderatör onayı bekliyor',
+                  ),
                 ),
               if (h.status == HandoverStatus.completed)
                 const Padding(
@@ -245,12 +289,18 @@ class _PlanSummary extends StatelessWidget {
     if (h.method == null) {
       return const Text('Henüz plan yapılmadı.');
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Yöntem: ${h.method!.label}'),
-      if (h.dropOffPointName != null) Text('Teslim noktası: ${h.dropOffPointName}'),
-      if (h.scheduledAt != null)
-        Text('Zaman: ${formatDate(h.scheduledAt!)} ${_two(h.scheduledAt!.hour)}:${_two(h.scheduledAt!.minute)}'),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Yöntem: ${h.method!.label}'),
+        if (h.dropOffPointName != null)
+          Text('Teslim noktası: ${h.dropOffPointName}'),
+        if (h.scheduledAt != null)
+          Text(
+            'Zaman: ${formatDate(h.scheduledAt!)} ${_two(h.scheduledAt!.hour)}:${_two(h.scheduledAt!.minute)}',
+          ),
+      ],
+    );
   }
 }
 
@@ -269,12 +319,12 @@ class _ConfirmTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(label),
-        subtitle: Text(value ? 'Onaylandı' : 'Onaylanmadı'),
-        value: value,
-        onChanged: enabled ? (_) => onChanged() : null,
-      );
+    contentPadding: EdgeInsets.zero,
+    title: Text(label),
+    subtitle: Text(value ? 'Onaylandı' : 'Onaylanmadı'),
+    value: value,
+    onChanged: enabled ? (_) => onChanged() : null,
+  );
 }
 
 /// Planlanıyor → Planlandı → Tamamlandı şeridi (iptal ayrı rozetle gösterilir).
@@ -292,20 +342,28 @@ class _StepStrip extends StatelessWidget {
     ];
     final current = steps.indexOf(status);
     final scheme = Theme.of(context).colorScheme;
-    return Row(children: [
-      for (var i = 0; i < steps.length; i++) ...[
-        Expanded(
-          child: Column(children: [
-            Icon(
-              i <= current ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: i <= current ? scheme.primary : scheme.outline,
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          Expanded(
+            child: Column(
+              children: [
+                Icon(
+                  i <= current
+                      ? Icons.check_circle
+                      : Icons.radio_button_unchecked,
+                  color: i <= current ? scheme.primary : scheme.outline,
+                ),
+                Text(
+                  steps[i].label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
             ),
-            Text(steps[i].label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall),
-          ]),
-        ),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }

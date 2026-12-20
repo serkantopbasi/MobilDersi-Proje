@@ -22,8 +22,9 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _address = TextEditingController(text: widget.existing?.address);
-  late final _hours =
-      TextEditingController(text: widget.existing?.workingHours);
+  late final _hours = TextEditingController(
+    text: widget.existing?.workingHours,
+  );
   late final _phone = TextEditingController(text: widget.existing?.phone);
   final _nameFocus = FocusNode();
   final _addressFocus = FocusNode();
@@ -99,14 +100,18 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Değişiklikler silinecek'),
-        content: const Text('Kaydetmeden çıkarsanız girdiğiniz bilgiler kaybolur.'),
+        content: const Text(
+          'Kaydetmeden çıkarsanız girdiğiniz bilgiler kaybolur.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Çık')),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Çık'),
+          ),
         ],
       ),
     );
@@ -135,13 +140,17 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-            title: Text(widget.existing == null
+          title: Text(
+            widget.existing == null
                 ? 'Teslim noktası ekle'
-                : 'Teslim noktasını düzenle')),
+                : 'Teslim noktasını düzenle',
+          ),
+        ),
         body: Center(
           child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.contentMaxWidth,
+            ),
             child: Form(
               key: _formKey,
               child: ListView(
@@ -158,8 +167,7 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     autovalidateMode: auto,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Ad'),
-                    validator: (v) =>
-                        validateRefName(v, min: 3, max: 80),
+                    validator: (v) => validateRefName(v, min: 3, max: 80),
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
                   DropdownButtonFormField<DropOffType>(
@@ -173,9 +181,9 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     onChanged: busy
                         ? null
                         : (v) => setState(() {
-                              _type = v!;
-                              _dirty = true;
-                            }),
+                            _type = v!;
+                            _dirty = true;
+                          }),
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
                   DropdownButtonFormField<String>(
@@ -188,16 +196,19 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     items: [
                       for (final d in options)
                         DropdownMenuItem(
-                            value: d.id,
-                            child: Text(d.isActive ? d.name : '${d.name} (pasif)')),
+                          value: d.id,
+                          child: Text(
+                            d.isActive ? d.name : '${d.name} (pasif)',
+                          ),
+                        ),
                     ],
                     onChanged: busy
                         ? null
                         : (v) => setState(() {
-                              _districtId = v;
-                              _districtError = false;
-                              _dirty = true;
-                            }),
+                            _districtId = v;
+                            _districtError = false;
+                            _dirty = true;
+                          }),
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
                   TextFormField(
@@ -218,7 +229,8 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     autovalidateMode: auto,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                        labelText: 'Çalışma saatleri (isteğe bağlı)'),
+                      labelText: 'Çalışma saatleri (isteğe bağlı)',
+                    ),
                     validator: validateWorkingHours,
                   ),
                   const SizedBox(height: AppSpacing.fieldGap),
@@ -230,7 +242,8 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
-                        labelText: 'Telefon (isteğe bağlı)'),
+                      labelText: 'Telefon (isteğe bağlı)',
+                    ),
                     validator: validatePhone,
                     onFieldSubmitted: (_) => _submit(),
                   ),
@@ -241,9 +254,9 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                     onChanged: busy
                         ? null
                         : (v) => setState(() {
-                              _isActive = v;
-                              _dirty = true;
-                            }),
+                            _isActive = v;
+                            _dirty = true;
+                          }),
                   ),
                   const SizedBox(height: AppSpacing.toButton),
                   SizedBox(
@@ -254,7 +267,8 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
                           ? const SizedBox(
                               width: 22,
                               height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2))
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Kaydet'),
                     ),
                   ),

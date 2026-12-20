@@ -22,8 +22,7 @@ class AppShell extends StatefulWidget {
   final RoleAccessSource access;
 
   /// Testlerde sayfaları değiştirmek için; null ise varsayılan sayfalar.
-  final Widget Function(AppTab tab, void Function(AppTab) openTab)?
-      pageBuilder;
+  final Widget Function(AppTab tab, void Function(AppTab) openTab)? pageBuilder;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -39,7 +38,9 @@ class _AppShellState extends State<AppShell> {
         AppTab.items => const ItemsScreen(),
         AppTab.create => const ItemFormScreen(),
         AppTab.notifications => const ComingSoonScreen(
-            title: 'Bildirimler', description: 'Bildirimler yakında'),
+          title: 'Bildirimler',
+          description: 'Bildirimler yakında',
+        ),
         AppTab.moderation => const ModerationScreen(),
         AppTab.admin => const AdminHubScreen(),
       };

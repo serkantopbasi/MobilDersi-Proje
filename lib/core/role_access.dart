@@ -28,19 +28,47 @@ class StaticRoleAccess implements RoleAccessSource {
 
   static const _all = <AppTab, AppDestination>{
     AppTab.home: AppDestination(
-        AppTab.home, 'Ana Sayfa', Icons.home_outlined, Icons.home),
+      AppTab.home,
+      'Ana Sayfa',
+      Icons.home_outlined,
+      Icons.home,
+    ),
     AppTab.items: AppDestination(
-        AppTab.items, 'İlanlar', Icons.search, Icons.search),
-    AppTab.create: AppDestination(AppTab.create, 'İlan Ver',
-        Icons.add_circle_outline, Icons.add_circle),
-    AppTab.notifications: AppDestination(AppTab.notifications, 'Bildirimler',
-        Icons.notifications_outlined, Icons.notifications),
+      AppTab.items,
+      'İlanlar',
+      Icons.search,
+      Icons.search,
+    ),
+    AppTab.create: AppDestination(
+      AppTab.create,
+      'İlan Ver',
+      Icons.add_circle_outline,
+      Icons.add_circle,
+    ),
+    AppTab.notifications: AppDestination(
+      AppTab.notifications,
+      'Bildirimler',
+      Icons.notifications_outlined,
+      Icons.notifications,
+    ),
     AppTab.profile: AppDestination(
-        AppTab.profile, 'Profil', Icons.person_outline, Icons.person),
-    AppTab.moderation: AppDestination(AppTab.moderation, 'Moderasyon',
-        Icons.fact_check_outlined, Icons.fact_check),
-    AppTab.admin: AppDestination(AppTab.admin, 'Yönetim',
-        Icons.admin_panel_settings_outlined, Icons.admin_panel_settings),
+      AppTab.profile,
+      'Profil',
+      Icons.person_outline,
+      Icons.person,
+    ),
+    AppTab.moderation: AppDestination(
+      AppTab.moderation,
+      'Moderasyon',
+      Icons.fact_check_outlined,
+      Icons.fact_check,
+    ),
+    AppTab.admin: AppDestination(
+      AppTab.admin,
+      'Yönetim',
+      Icons.admin_panel_settings_outlined,
+      Icons.admin_panel_settings,
+    ),
   };
 
   static const _byRole = <UserRole, List<AppTab>>{
@@ -69,6 +97,7 @@ class StaticRoleAccess implements RoleAccessSource {
   };
 
   @override
-  List<AppDestination> tabsFor(UserRole role) =>
-      [for (final id in _byRole[role]!) _all[id]!];
+  List<AppDestination> tabsFor(UserRole role) => [
+    for (final id in _byRole[role]!) _all[id]!,
+  ];
 }

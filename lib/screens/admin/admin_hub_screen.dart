@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
+import '../../widgets/action_tile.dart';
+import '../../widgets/section_header.dart';
 import '../moderation/moderation_screen.dart';
 import '../reference/reference_management_screen.dart';
 
@@ -18,45 +20,53 @@ class AdminHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const gap = SizedBox(height: AppSpacing.listGap);
     return Scaffold(
       appBar: AppBar(title: const Text('Yönetim')),
       body: Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.fieldGap),
             children: [
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.tune),
-                  title: const Text('Tanımlar'),
-                  subtitle: const Text('Kategori, ilçe, mahalle'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const ReferenceManagementScreen())),
-                ),
-              ),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.pending_actions_outlined),
-                  title: const Text('Onay bekleyen ilanlar'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const ModerationScreen())),
-                ),
-              ),
-              for (final (icon, title) in _soon)
-                Card(
-                  child: ListTile(
-                    leading: Icon(icon),
-                    title: Text(title),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Bu bölüm yakında eklenecek.'))),
+              ActionTile(
+                icon: Icons.tune,
+                title: 'Tanımlar',
+                subtitle: 'Kategori, ilçe, mahalle',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ReferenceManagementScreen(),
                   ),
                 ),
+              ),
+              gap,
+              ActionTile(
+                icon: Icons.pending_actions_outlined,
+                title: 'Onay bekleyen ilanlar',
+                tone: ActionTone.accent,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ModerationScreen(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              const SectionHeader('Yakında'),
+              for (final (icon, title) in _soon) ...[
+                ActionTile(
+                  icon: icon,
+                  title: title,
+                  tone: ActionTone.neutral,
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Bu bölüm yakında eklenecek.'),
+                    ),
+                  ),
+                ),
+                gap,
+              ],
             ],
           ),
         ),

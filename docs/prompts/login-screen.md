@@ -207,6 +207,8 @@ Dosya/sınıf adları İngilizce, metinler Türkçe · iş mantığı `AuthProvi
 - [ ] Cihazda elle test yapıldı
 
 ---
+> **Güncelleme (2026-12-20):** Giriş ekranının zemini ve süsü `visual-design.md` §5.7'ye (`BrandScaffold`: beyaz zemin + sol üst çeyrek daire, açık tema) bağlandı; bu belgedeki alan, metin ve davranış şartnameleri değişmedi.
+
 ## Süreç kaydı (PDD izlenebilirliği)
 | Tarih | Olay |
 |---|---|
@@ -216,3 +218,5 @@ Dosya/sınıf adları İngilizce, metinler Türkçe · iş mantığı `AuthProvi
 | 2026-12-13 | Testler: `auth_provider_test.dart` (P-1…P-7), `login_screen_test.dart` (W-1…W-16). `flutter analyze` temiz, 29/29 test geçti. |
 | 2026-12-13 | **Test bulgusu (W-11):** `Form` düzeyinde `autovalidateMode` verildiğinde temizlenen şifre alanı hata gösteriyordu. Doküman §6'ya kural eklendi, alan bazlı doğrulamaya geçildi. |
 | – | **Bekleyen:** cihazda elle test (§16). |
+| 2026-12-20 | Görsel: `Scaffold` → `BrandScaffold` (beyaz zemin, sol üst çeyrek daire, açık tema). Davranış aynı; W-16 (koyu tema) artık açık temayla çizilir ve hatasız geçer. |
+| 2026-12-20 | Zemin süsü tek renk; aynı süs artık uygulamanın tüm sayfalarında (`visual-design.md` §5.7). |

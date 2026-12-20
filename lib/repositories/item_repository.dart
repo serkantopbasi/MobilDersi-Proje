@@ -9,12 +9,20 @@ abstract class ItemRepository {
   Stream<List<Item>> watchPending();
 
   /// Yeni ilanın kimliğini döndürür. Durum her zaman `pending`.
-  Future<String> create(ItemDraft d, String uid,
-      {required List<String> keywords, required DateTime expiresAt});
+  Future<String> create(
+    ItemDraft d,
+    String uid, {
+    required List<String> keywords,
+    required DateTime expiresAt,
+  });
 
   /// Sahibi düzenler: durum `pending` olur, ret gerekçesi silinir.
-  Future<void> update(String id, ItemDraft d,
-      {required List<String> keywords, required DateTime expiresAt});
+  Future<void> update(
+    String id,
+    ItemDraft d, {
+    required List<String> keywords,
+    required DateTime expiresAt,
+  });
 
   Future<void> close(String id);
   Future<void> delete(String id);
@@ -24,48 +32,58 @@ abstract class ItemRepository {
 
 class FirestoreItemRepository implements ItemRepository {
   FirestoreItemRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col => _db.collection('items');
 
-  Stream<List<Item>> _map(Query<Map<String, dynamic>> q) => q
-      .snapshots()
-      .map((s) => [for (final d in s.docs) Item.fromMap(d.id, d.data())]);
+  Stream<List<Item>> _map(Query<Map<String, dynamic>> q) => q.snapshots().map(
+    (s) => [for (final d in s.docs) Item.fromMap(d.id, d.data())],
+  );
 
   @override
-  Stream<List<Item>> watchActive() => _map(_col
-      .where('status', isEqualTo: ItemStatus.active.value)
-      .orderBy('createdAt', descending: true)
-      .limit(200));
+  Stream<List<Item>> watchActive() => _map(
+    _col
+        .where('status', isEqualTo: ItemStatus.active.value)
+        .orderBy('createdAt', descending: true)
+        .limit(200),
+  );
 
   @override
-  Stream<List<Item>> watchMine(String uid) => _map(_col
-      .where('createdBy', isEqualTo: uid)
-      .orderBy('createdAt', descending: true));
+  Stream<List<Item>> watchMine(String uid) => _map(
+    _col
+        .where('createdBy', isEqualTo: uid)
+        .orderBy('createdAt', descending: true),
+  );
 
   @override
-  Stream<List<Item>> watchPending() => _map(_col
-      .where('status', isEqualTo: ItemStatus.pending.value)
-      .orderBy('createdAt', descending: true));
+  Stream<List<Item>> watchPending() => _map(
+    _col
+        .where('status', isEqualTo: ItemStatus.pending.value)
+        .orderBy('createdAt', descending: true),
+  );
 
   Map<String, dynamic> _content(ItemDraft d, List<String> keywords) => {
-        'title': d.title,
-        'description': d.description,
-        'categoryId': d.categoryId,
-        'categoryName': d.categoryName,
-        'districtId': d.districtId,
-        'districtName': d.districtName,
-        if (d.neighborhoodId != null) 'neighborhoodId': d.neighborhoodId,
-        'eventDate': Timestamp.fromDate(d.eventDate),
-        if (d.currentLocationNote != null)
-          'currentLocationNote': d.currentLocationNote,
-        'keywords': keywords,
-      };
+    'title': d.title,
+    'description': d.description,
+    'categoryId': d.categoryId,
+    'categoryName': d.categoryName,
+    'districtId': d.districtId,
+    'districtName': d.districtName,
+    if (d.neighborhoodId != null) 'neighborhoodId': d.neighborhoodId,
+    'eventDate': Timestamp.fromDate(d.eventDate),
+    if (d.currentLocationNote != null)
+      'currentLocationNote': d.currentLocationNote,
+    'keywords': keywords,
+  };
 
   @override
-  Future<String> create(ItemDraft d, String uid,
-      {required List<String> keywords, required DateTime expiresAt}) async {
+  Future<String> create(
+    ItemDraft d,
+    String uid, {
+    required List<String> keywords,
+    required DateTime expiresAt,
+  }) async {
     final ref = await _col.add({
       'type': d.type.name,
       'status': ItemStatus.pending.value,
@@ -81,8 +99,12 @@ class FirestoreItemRepository implements ItemRepository {
   }
 
   @override
-  Future<void> update(String id, ItemDraft d,
-      {required List<String> keywords, required DateTime expiresAt}) {
+  Future<void> update(
+    String id,
+    ItemDraft d, {
+    required List<String> keywords,
+    required DateTime expiresAt,
+  }) {
     // İsteğe bağlı alanlar boşaltılırsa belgeden silinir.
     return _col.doc(id).update({
       ..._content(d, keywords),
@@ -98,9 +120,9 @@ class FirestoreItemRepository implements ItemRepository {
 
   @override
   Future<void> close(String id) => _col.doc(id).update({
-        'status': ItemStatus.closed.value,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+    'status': ItemStatus.closed.value,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
   @override
   Future<void> delete(String id) => _col.doc(id).delete();

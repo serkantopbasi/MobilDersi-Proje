@@ -13,7 +13,7 @@ import '../repositories/item_repository.dart';
 /// Şartname: docs/prompts/items.md §5.
 class ItemsProvider extends ChangeNotifier {
   ItemsProvider(this._repo, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+    : _now = now ?? DateTime.now;
 
   final ItemRepository _repo;
   final DateTime Function() _now;
@@ -38,8 +38,7 @@ class ItemsProvider extends ChangeNotifier {
 
   // ----------------------------------------------------------------- yaşam döngüsü
 
-  bool get loading =>
-      _started && _received.length < (_isStaff ? 3 : 2);
+  bool get loading => _started && _received.length < (_isStaff ? 3 : 2);
 
   /// Aynı parametrelerle tekrar çağrılırsa bir şey yapmaz; değişirse yeniden başlar.
   void start(String uid, {required bool isStaff}) {
@@ -52,25 +51,35 @@ class ItemsProvider extends ChangeNotifier {
     _listen('mine', _repo.watchMine(uid), (l) => myItems = l);
     if (isStaff) {
       _listen('pending', _repo.watchPending(), (l) {
-        _pending = [...l]..sort((a, b) => (a.createdAt ?? DateTime(0))
-            .compareTo(b.createdAt ?? DateTime(0)));
+        _pending = [...l]
+          ..sort(
+            (a, b) => (a.createdAt ?? DateTime(0)).compareTo(
+              b.createdAt ?? DateTime(0),
+            ),
+          );
       });
     }
   }
 
-  void _listen(String key, Stream<List<Item>> s, void Function(List<Item>) set) {
-    _subs.add(s.listen(
-      (data) {
-        set(data);
-        _received.add(key);
-        notifyListeners();
-      },
-      onError: (Object e) {
-        error = dataErrorMessage(e);
-        _received.add(key);
-        notifyListeners();
-      },
-    ));
+  void _listen(
+    String key,
+    Stream<List<Item>> s,
+    void Function(List<Item>) set,
+  ) {
+    _subs.add(
+      s.listen(
+        (data) {
+          set(data);
+          _received.add(key);
+          notifyListeners();
+        },
+        onError: (Object e) {
+          error = dataErrorMessage(e);
+          _received.add(key);
+          notifyListeners();
+        },
+      ),
+    );
   }
 
   void stop() {
@@ -130,8 +139,7 @@ class ItemsProvider extends ChangeNotifier {
 
   /// Tür + kategori + ilçe + metin. Metindeki her sözcük bulunmalı (Türkçe duyarsız).
   List<Item> filtered(ItemType type) {
-    final words =
-        nameKey(query).split(' ').where((w) => w.isNotEmpty).toList();
+    final words = nameKey(query).split(' ').where((w) => w.isNotEmpty).toList();
     return [
       for (final i in activeItems)
         if (i.type == type &&
@@ -145,7 +153,8 @@ class ItemsProvider extends ChangeNotifier {
   bool _matches(Item i, List<String> words) {
     if (words.isEmpty) return true;
     final hay = nameKey(
-        '${i.title} ${i.description} ${i.categoryName} ${i.districtName}');
+      '${i.title} ${i.description} ${i.categoryName} ${i.districtName}',
+    );
     return words.every(hay.contains);
   }
 
@@ -207,27 +216,44 @@ class ItemsProvider extends ChangeNotifier {
     final problem = _checkDraft(d);
     if (problem != null) return _fail(problem);
     if (myPendingCount >= maxPendingItems) {
-      return _fail('En fazla $maxPendingItems onay bekleyen ilanınız olabilir.');
+      return _fail(
+        'En fazla $maxPendingItems onay bekleyen ilanınız olabilir.',
+      );
     }
-    return _run(() => _repo.create(d, uid,
+    return _run(
+      () => _repo.create(
+        d,
+        uid,
         keywords: buildKeywords(d.title, d.description),
-        expiresAt: _now().add(const Duration(days: itemValidityDays))));
+        expiresAt: _now().add(const Duration(days: itemValidityDays)),
+      ),
+    );
   }
 
   Future<bool> update(String id, ItemDraft d) async {
     if (busy) return false;
     final problem = _checkDraft(d);
     if (problem != null) return _fail(problem);
-    return _run(() => _repo.update(id, d,
+    return _run(
+      () => _repo.update(
+        id,
+        d,
         keywords: buildKeywords(d.title, d.description),
-        expiresAt: _now().add(const Duration(days: itemValidityDays))));
+        expiresAt: _now().add(const Duration(days: itemValidityDays)),
+      ),
+    );
   }
 
   Future<bool> close(String id) => _run(() => _repo.close(id));
   Future<bool> delete(String id) => _run(() => _repo.delete(id));
 
-  Future<bool> approve(String id, String reviewerUid) => _run(() => _repo.approve(
-      id, reviewerUid, _now().add(const Duration(days: itemValidityDays))));
+  Future<bool> approve(String id, String reviewerUid) => _run(
+    () => _repo.approve(
+      id,
+      reviewerUid,
+      _now().add(const Duration(days: itemValidityDays)),
+    ),
+  );
 
   Future<bool> reject(String id, String reviewerUid, String reason) async {
     if (busy) return false;
