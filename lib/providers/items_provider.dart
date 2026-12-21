@@ -107,21 +107,29 @@ class ItemsProvider extends ChangeNotifier {
     myItems = const [];
     _pending = const [];
     error = null;
+    // Kullanıcı/oturum değişince önceki aramanın ve filtrelerin sızmaması için.
+    query = '';
+    categoryId = null;
+    districtId = null;
   }
 
   /// Hata sonrası "Yeniden dene".
   void restart() {
+    // "Yeniden dene" kullanıcının arama/filtresini korur.
+    final q = query, c = categoryId, d = districtId;
     if (_guest) {
       stop();
       startGuest();
-      notifyListeners();
-      return;
+    } else {
+      final uid = _uid;
+      final staff = _isStaff;
+      if (uid == null) return;
+      stop();
+      start(uid, isStaff: staff);
     }
-    final uid = _uid;
-    final staff = _isStaff;
-    if (uid == null) return;
-    stop();
-    start(uid, isStaff: staff);
+    query = q;
+    categoryId = c;
+    districtId = d;
     notifyListeners();
   }
 
@@ -147,8 +155,7 @@ class ItemsProvider extends ChangeNotifier {
   List<Item> recent([int n = 3]) {
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
     final list = [...activeItems]
-      ..sort((a, b) =>
-          (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
+      ..sort((a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
     return list.take(n).toList();
   }
 
@@ -244,6 +251,9 @@ class ItemsProvider extends ChangeNotifier {
         validateEventDate(d.eventDate, _now());
   }
 
+  /// Son başarılı `create`'in ilan kimliği (formun fotoğraf yazımı için).
+  String? lastCreatedId;
+
   Future<bool> create(ItemDraft d, String uid) async {
     if (busy) return false;
     final problem = _checkDraft(d);
@@ -253,14 +263,15 @@ class ItemsProvider extends ChangeNotifier {
         'En fazla $maxPendingItems onay bekleyen ilanınız olabilir.',
       );
     }
-    return _run(
-      () => _repo.create(
+    lastCreatedId = null;
+    return _run(() async {
+      lastCreatedId = await _repo.create(
         d,
         uid,
         keywords: buildKeywords(d.title, d.description),
         expiresAt: _now().add(const Duration(days: itemValidityDays)),
-      ),
-    );
+      );
+    });
   }
 
   Future<bool> update(String id, ItemDraft d) async {

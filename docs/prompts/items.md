@@ -88,3 +88,6 @@ Durum rozeti yalnız renk değil metin taşır; kartlar `Semantics` etiketli; %2
 | 2026-12-17 | Test: **242 test geçti** (önceki 148 + 94 yeni), `flutter analyze` temiz. **Cihazda ve gerçek Firestore'da denenmedi; kurallar yayında değil.** |
 | 2026-12-19 | **Kurallar ve 2 dizin `mobilders-app` projesine yayınlandı** (`firebase deploy --only firestore`; hedef proje `android/app/google-services.json` ile eşleştirildi). Kurallar derlendi, dizinler başarıyla gönderildi. Dizinlerin oluşması birkaç dakika sürebilir. Emülatör/Rules Playground ile **hâlâ test edilmedi**; §9 cihaz kontrol listesi işaretsiz. |
 | 2026-12-20 | Görünüm `items-redesign.md` ile yenilendi (davranış/veri/filtre mantığı değişmedi; `items_screens_test` aynen geçti). |
+| 2026-12-21 | İlan Ver/düzenle formu görseli yenilendi (`user-role.md` §5b); alanlar, doğrulama ve gönderim davranışı değişmedi, `item_form_test` aynen geçti. |
+| 2026-12-21 | İlanlarım görseli yenilendi (özet şeridi, kota çubuğu, ret nedeni, boş durum eylemi; `user-role.md` §5c). Davranış/veri değişmedi, M-1…M-4 aynen geçti. |
+| 2026-12-21 | İlan detayı görseli yenilendi (başlık kartı, bilgi/açıklama kartları; `user-role.md` §5d). Davranış değişmedi. |

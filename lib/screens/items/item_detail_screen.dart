@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../../core/category_icons.dart';
 import '../../core/item_validators.dart';
 import '../../models/app_user.dart';
 import '../../models/item.dart';
@@ -14,8 +15,11 @@ import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/guest_prompt.dart';
 import '../../widgets/item_card.dart';
+import '../../widgets/item_location_block.dart';
+import '../../widgets/item_photo_gallery.dart';
 import '../../widgets/status_chip.dart';
 import 'item_form_screen.dart';
 
@@ -161,6 +165,16 @@ class ItemDetailScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
+              FadeSlideIn.staggered(
+                0,
+                child: _HeaderCard(
+                  item: item,
+                  iconKey: ref.categoryIconKey(item.categoryId),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (item.photoCount > 0)
+                ItemPhotoGallery(itemId: item.id, count: item.photoCount),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -168,11 +182,6 @@ class ItemDetailScreen extends StatelessWidget {
                   Chip(label: Text(item.type.label)),
                   StatusChip(item.status, expired: expired),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.fieldGap),
-              Semantics(
-                header: true,
-                child: Text(item.title, style: theme.textTheme.headlineSmall),
               ),
               if (item.status == ItemStatus.rejected &&
                   item.rejectionReason != null) ...[
@@ -184,41 +193,93 @@ class ItemDetailScreen extends StatelessWidget {
                 ErrorBanner(message: items.error!),
               ],
               const SizedBox(height: AppSpacing.fieldGap),
-              _Row(Icons.category_outlined, 'Kategori', item.categoryName),
-              _Row(
-                Icons.place_outlined,
-                'Konum',
-                item.neighborhoodId == null
-                    ? item.districtName
-                    : '${item.districtName} / ${ref.neighborhoodName(item.neighborhoodId!)}',
+              FadeSlideIn.staggered(
+                1,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.fieldGap),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Row(
+                          Icons.category_outlined,
+                          'Kategori',
+                          item.categoryName,
+                        ),
+                        _Row(
+                          Icons.place_outlined,
+                          'Konum',
+                          item.neighborhoodId == null
+                              ? item.districtName
+                              : '${item.districtName} / ${ref.neighborhoodName(item.neighborhoodId!)}',
+                        ),
+                        if (item.location != null)
+                          ItemLocationBlock(location: item.location!),
+                        _Row(
+                          Icons.event_outlined,
+                          item.type == ItemType.lost
+                              ? 'Kaybolma tarihi'
+                              : 'Bulunma tarihi',
+                          formatDate(item.eventDate),
+                        ),
+                        if (item.currentLocationNote != null)
+                          _Row(
+                            Icons.inventory_2_outlined,
+                            'Eşya şu an',
+                            item.currentLocationNote!,
+                          ),
+                        if (item.createdAt != null)
+                          _Row(
+                            Icons.schedule,
+                            'İlan tarihi',
+                            formatDate(item.createdAt!),
+                          ),
+                        if (item.status == ItemStatus.active)
+                          _Row(
+                            Icons.timer_outlined,
+                            'Geçerlilik bitişi',
+                            formatDate(item.expiresAt),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              _Row(
-                Icons.event_outlined,
-                item.type == ItemType.lost
-                    ? 'Kaybolma tarihi'
-                    : 'Bulunma tarihi',
-                formatDate(item.eventDate),
+              const SizedBox(height: AppSpacing.fieldGap),
+              FadeSlideIn.staggered(
+                2,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.fieldGap),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.notes_outlined,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Açıklama',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          item.description,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              if (item.currentLocationNote != null)
-                _Row(
-                  Icons.inventory_2_outlined,
-                  'Eşya şu an',
-                  item.currentLocationNote!,
-                ),
-              if (item.createdAt != null)
-                _Row(
-                  Icons.schedule,
-                  'İlan tarihi',
-                  formatDate(item.createdAt!),
-                ),
-              if (item.status == ItemStatus.active)
-                _Row(
-                  Icons.timer_outlined,
-                  'Geçerlilik bitişi',
-                  formatDate(item.expiresAt),
-                ),
-              const Divider(height: 32),
-              Text(item.description, style: theme.textTheme.bodyLarge),
               if (actions.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.toButton),
                 for (final a in actions)
@@ -310,6 +371,72 @@ class ItemDetailScreen extends StatelessWidget {
       messenger.showSnackBar(const SnackBar(content: Text('İlan reddedildi.')));
       if (context.mounted) Navigator.of(context).pop();
     }
+  }
+}
+
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard({required this.item, required this.iconKey});
+
+  final Item item;
+  final String? iconKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final lost = item.type == ItemType.lost;
+    final base = lost ? scheme.tertiary : scheme.primary;
+    final dark = Color.alphaBlend(Colors.black.withValues(alpha: 0.22), base);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [base, dark],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: base.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: const BoxDecoration(
+                color: Color(0x2EFFFFFF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                categoryIcon(iconKey ?? 'other'),
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                item.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

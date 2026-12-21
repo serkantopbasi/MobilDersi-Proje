@@ -140,11 +140,40 @@ class ItemCard extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              Text(
-                                item.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  ),
+                                  if (item.photoCount > 0) ...[
+                                    const SizedBox(width: 6),
+                                    Semantics(
+                                      label: '${item.photoCount} fotoğraf',
+                                      child: ExcludeSemantics(
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.photo_camera_outlined,
+                                              size: 16,
+                                              color: scheme.onSurfaceVariant,
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Text(
+                                              '${item.photoCount}',
+                                              style: theme.textTheme.labelSmall,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                               const SizedBox(height: 4),
                               Row(
@@ -175,6 +204,32 @@ class ItemCard extends StatelessWidget {
                               if (showStatus) ...[
                                 const SizedBox(height: 8),
                                 StatusChip(item.status, expired: expired),
+                                if (item.status == ItemStatus.rejected &&
+                                    (item.rejectionReason ?? '')
+                                        .trim()
+                                        .isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(
+                                        Icons.info_outline,
+                                        size: 14,
+                                        color: scheme.error,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          'Ret nedeni: ${item.rejectionReason!.trim()}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ],
                           ),

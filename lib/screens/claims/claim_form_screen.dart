@@ -6,7 +6,9 @@ import '../../core/claim_validators.dart';
 import '../../models/item.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/claims_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import 'claims_screen.dart';
 
@@ -67,27 +69,49 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
               children: [
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.inventory_2_outlined),
-                    title: Text(item.title),
-                    subtitle: Text(
-                      '${item.districtName} · ${formatDate(item.eventDate)}',
+                FadeSlideIn.staggered(
+                  0,
+                  child: Card(
+                    child: ListTile(
+                      leading: const IconBadge(
+                        Icons.inventory_2_outlined,
+                        size: 40,
+                      ),
+                      title: Text(item.title),
+                      subtitle: Text(
+                        '${item.districtName} · ${formatDate(item.eventDate)}',
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.fieldGap),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(AppSpacing.radius),
-                  ),
-                  child: Text(
-                    'Eşyanın yalnızca sahibinin bileceği bir özelliğini yazın. '
-                    'Kimlik, kart, IBAN veya telefon numarası yazmayın.',
-                    style: TextStyle(
-                      color: theme.colorScheme.onSecondaryContainer,
+                FadeSlideIn.staggered(
+                  1,
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(AppSpacing.radius),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.shield_outlined,
+                          size: 20,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Eşyanın yalnızca sahibinin bileceği bir özelliğini yazın. '
+                            'Kimlik, kart, IBAN veya telefon numarası yazmayın.',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -109,15 +133,24 @@ class _ClaimFormScreenState extends State<ClaimFormScreen> {
                   ErrorBanner(message: claims.error!),
                 ],
                 const SizedBox(height: AppSpacing.toButton),
-                FilledButton(
+                FilledButton.icon(
                   onPressed: claims.busy ? null : _submit,
-                  child: claims.busy
+                  icon: claims.busy
                       ? const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Talebi gönder'),
+                      : const Icon(Icons.send_outlined),
+                  label: const Text('Talebi gönder'),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Talebin moderatör kararına sunulur.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

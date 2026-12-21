@@ -17,7 +17,7 @@ Giriş yapan kullanıcıya **rolüne uygun** alt gezinme çubuğunu ve ana sayfa
 Yeni koleksiyon yok. `firestore.rules` değişikliği **gerekmez** (`isBlocked` yalnız okunur; yazma yetkisi yönetici modülünde).
 
 ## 3. Davranış kuralları
-1. Oturum yok → **misafir kabuğu** (`viewer` sekmeleri; `LoginScreen` yalnız kullanıcı isteyince açılır, [`prompts/guest-access.md`](../prompts/guest-access.md)). Oturum var, profil yükleniyor → yükleme göstergesi (mevcut `AuthGate`).
+1. Oturum yok → **misafir kabuğu** (alt çubuksuz tek sayfa: Ana Sayfa; İlanlar ayrı sayfa; `LoginScreen` yalnız kullanıcı isteyince açılır, [`prompts/guest-access.md`](../prompts/guest-access.md)). Oturum var, profil yükleniyor → yükleme göstergesi (mevcut `AuthGate`).
 2. Profil `isBlocked == true` → **yalnızca** S-04; gezinme yok; tek eylem "Çıkış yap".
 3. Aksi halde `AppShell`, kullanıcının rolüne göre sekmeleri kurar (`05` §2).
 4. Rol bilinmiyorsa en kısıtlı rol (`viewer`) gibi davranılır (mevcut `UserRole` davranışı).
@@ -40,7 +40,7 @@ Ana sayfa, marka renginde **gradyanlı karşılama kartı** ("Merhaba, {ilk ad}"
 |---|---|
 | `user` | Ana Sayfa · İlanlar · İlan Ver · Bildirimler · Profil |
 | `viewer` | Ana Sayfa · İlanlar · Profil |
-| *misafir* (oturumsuz) | `viewer` ile aynı sekmeler; ana sayfada "Giriş yap / Kayıt ol" daveti, Profil sekmesinde misafir paneli |
+| *misafir* (oturumsuz) | `viewer` kartları; **alt çubuk ve Profil yok**; davet yalnız AppBar "Aramıza katıl" kapsülü/alt sayfası |
 | `moderator` | Ana Sayfa · İlanlar · Moderasyon · Bildirimler · Profil |
 | `admin` | Ana Sayfa · İlanlar · Yönetim · Bildirimler · Profil |
 

@@ -15,6 +15,7 @@ import '../../widgets/section_header.dart';
 import '../claims/claims_screen.dart';
 import '../claims/match_suggestions_screen.dart';
 import '../items/item_detail_screen.dart';
+import '../items/item_form_screen.dart';
 import '../items/my_items_screen.dart';
 import 'home_sections.dart';
 import '../reference/drop_off_points_screen.dart';
@@ -42,6 +43,21 @@ class DashboardScreen extends StatefulWidget {
   /// Kart bir sekmeye bağlıysa kabuğa o sekmeyi açtırır.
   final void Function(AppTab tab) onOpenTab;
 
+  static const _lostFormTitle = 'Kayıp ilanı ver';
+  static const _foundFormTitle = 'Bulunan eşya ilanı ver';
+  // Sekme değil, doğru türle önceden seçilmiş form sayfası açar (user-role.md §5).
+  static const _lostForm = _DashboardCard(
+    Icons.search_off,
+    _lostFormTitle,
+    null,
+    ActionTone.accent,
+  );
+  static const _foundForm = _DashboardCard(
+    Icons.inventory_2_outlined,
+    _foundFormTitle,
+    null,
+    ActionTone.primary,
+  );
   static const _myItemsTitle = 'İlanlarım';
   static const _myItems = _DashboardCard(
     Icons.list_alt_outlined,
@@ -59,18 +75,8 @@ class DashboardScreen extends StatefulWidget {
 
   static const _cards = <UserRole, List<_DashboardCard>>{
     UserRole.user: [
-      _DashboardCard(
-        Icons.search_off,
-        'Kayıp ilanı ver',
-        AppTab.create,
-        ActionTone.accent,
-      ),
-      _DashboardCard(
-        Icons.inventory_2_outlined,
-        'Bulunan eşya ilanı ver',
-        AppTab.create,
-        ActionTone.primary,
-      ),
+      _lostForm,
+      _foundForm,
       _myItems,
       _claims,
       _matches,
@@ -158,6 +164,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     void open(_DashboardCard card) {
       if (card.tab != null) {
         widget.onOpenTab(card.tab!);
+      } else if (card.title == DashboardScreen._lostFormTitle ||
+          card.title == DashboardScreen._foundFormTitle) {
+        final lost = card.title == DashboardScreen._lostFormTitle;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ItemFormScreen(
+              initialType: lost ? ItemType.lost : ItemType.found,
+            ),
+          ),
+        );
       } else if (card.title == DashboardScreen._myItemsTitle) {
         Navigator.of(
           context,

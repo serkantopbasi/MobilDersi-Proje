@@ -75,6 +75,7 @@ class FirestoreItemRepository implements ItemRepository {
     if (d.currentLocationNote != null)
       'currentLocationNote': d.currentLocationNote,
     'keywords': keywords,
+    if (d.location != null) 'location': GeoPoint(d.location!.lat, d.location!.lng),
   };
 
   @override
@@ -111,6 +112,7 @@ class FirestoreItemRepository implements ItemRepository {
       if (d.neighborhoodId == null) 'neighborhoodId': FieldValue.delete(),
       if (d.currentLocationNote == null)
         'currentLocationNote': FieldValue.delete(),
+      if (d.location == null) 'location': FieldValue.delete(),
       'status': ItemStatus.pending.value,
       'rejectionReason': FieldValue.delete(),
       'expiresAt': Timestamp.fromDate(expiresAt),

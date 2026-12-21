@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/claim_validators.dart';
 import '../../models/claim_models.dart';
 import '../../providers/claims_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import 'handover_screen.dart';
 
@@ -46,8 +48,12 @@ class ClaimsScreen extends StatelessWidget {
               emptyIcon: Icons.assignment_outlined,
               emptyTitle: 'Henüz talep yok.',
               children: [
-                for (final c in claims.myClaims)
-                  _ClaimCard(claim: c, incoming: false),
+                for (final (n, c) in claims.myClaims.indexed)
+                  FadeSlideIn.staggered(
+                    n,
+                    key: ValueKey(c.id),
+                    child: _ClaimCard(claim: c, incoming: false),
+                  ),
               ],
             ),
             StateListBody(
@@ -58,8 +64,12 @@ class ClaimsScreen extends StatelessWidget {
               emptyIcon: Icons.move_to_inbox_outlined,
               emptyTitle: 'Henüz gelen talep yok.',
               children: [
-                for (final c in claims.incomingClaims)
-                  _ClaimCard(claim: c, incoming: true),
+                for (final (n, c) in claims.incomingClaims.indexed)
+                  FadeSlideIn.staggered(
+                    n,
+                    key: ValueKey(c.id),
+                    child: _ClaimCard(claim: c, incoming: true),
+                  ),
               ],
             ),
           ],
@@ -118,8 +128,33 @@ class _ClaimCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(claim.itemTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconBadge(
+                  switch (claim.status) {
+                    ClaimStatus.pending => Icons.hourglass_empty,
+                    ClaimStatus.approved => Icons.check_circle_outline,
+                    ClaimStatus.rejected => Icons.block,
+                    ClaimStatus.withdrawn => Icons.undo,
+                  },
+                  tone: switch (claim.status) {
+                    ClaimStatus.pending => ActionTone.accent,
+                    ClaimStatus.approved => ActionTone.primary,
+                    _ => ActionTone.neutral,
+                  },
+                  size: 40,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    claim.itemTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -139,9 +174,16 @@ class _ClaimCard extends StatelessWidget {
             ),
             if (incoming) ...[
               const SizedBox(height: 8),
-              Text(
-                'Kanıt: ${claim.evidence}',
-                style: theme.textTheme.bodyMedium,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Kanıt: ${claim.evidence}',
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             ],
             if (claim.finderNote != null) ...[

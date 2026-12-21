@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/role_access.dart';
-import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/app_theme.dart';
 import '../../widgets/coming_soon_screen.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/floating_nav_bar.dart';
 import '../admin/admin_hub_screen.dart';
+import '../claims/claims_screen.dart';
+import '../claims/match_suggestions_screen.dart';
 import '../home/dashboard_screen.dart';
 import '../items/item_form_screen.dart';
 import '../items/items_screen.dart';
@@ -50,9 +51,23 @@ class _AppShellState extends State<AppShell> {
         AppTab.profile => const ProfileStubScreen(),
         AppTab.items => const ItemsScreen(),
         AppTab.create => const ItemFormScreen(),
-        AppTab.notifications => const ComingSoonScreen(
+        AppTab.notifications => ComingSoonScreen(
           title: 'Bildirimler',
           description: 'Bildirimler yakında',
+          icon: Icons.notifications_none_outlined,
+          hint: 'Talep kararları ve eşleşme önerileri burada anında görünecek.',
+          shortcuts: [
+            ComingSoonShortcut(
+              icon: Icons.assignment_outlined,
+              label: 'Talepler',
+              builder: (_) => const ClaimsScreen(),
+            ),
+            ComingSoonShortcut(
+              icon: Icons.link,
+              label: 'Eşleşme önerileri',
+              builder: (_) => const MatchSuggestionsScreen(),
+            ),
+          ],
         ),
         AppTab.moderation => const ModerationScreen(),
         AppTab.admin => const AdminHubScreen(),
@@ -61,13 +76,12 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    // Misafir `viewer` sekme kümesini görür (docs/prompts/guest-access.md §4.4).
-    final role = auth.profile?.role ?? (auth.isGuest ? UserRole.viewer : null);
-    if (role == null) return const SizedBox.shrink();
+    final profile = auth.profile;
     final build = widget.pageBuilder ?? _defaultPage;
-    // Misafir: alt çubuk ve Profil yok; yalnız Ana Sayfa. İlanlar ayrı sayfa
-    // olarak açılır (docs/prompts/guest-access.md §4.5).
-    if (auth.profile == null && auth.isGuest) {
+    if (profile == null) {
+      if (!auth.isGuest) return const SizedBox.shrink();
+      // Misafir: alt çubuk ve Profil yok; yalnız Ana Sayfa. İlanlar ayrı sayfa
+      // olarak açılır (docs/prompts/guest-access.md §4.5).
       void openGuest(AppTab tab) {
         if (tab != AppTab.items) return;
         Navigator.of(context).push(
@@ -77,6 +91,7 @@ class _AppShellState extends State<AppShell> {
 
       return Scaffold(body: build(AppTab.home, openGuest));
     }
+    final role = profile.role;
     final tabs = widget.access.tabsFor(role);
     // Seçili sekme yeni rolde yoksa ilk sekmeye dön.
     var index = tabs.indexWhere((t) => t.id == _selected);

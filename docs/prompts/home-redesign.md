@@ -53,7 +53,7 @@ Metin ölçeği 2.0'da taşma yok (istatistik etiketleri tek satır + ellipsis, 
 4. Boş durum metni; yüklenirken iskelet kartlar (ağaçta `_SkeletonCard` benzeri anahtar).
 5. Arama hapı İlanlar sekmesini ister.
 6. "Nasıl çalışır?" user/viewer/misafirde var, moderator/admin'de yok.
-7. Misafirde davet bandı ("Aramıza katıl", Giriş yap/Kayıt ol) var; oturumluda yok.
+7. Misafirde AppBar'da "Aramıza katıl" kapsülü ve ikon var (§2.1); gövdede davet bandı yok; oturumluda hiçbiri yok.
 8. Metin ölçeği 2.0 ve 320×568: tüm rollerde taşma yok.
 9. Tek "Bulan Var" metni (üst çubuk).
 
@@ -77,3 +77,4 @@ Yeni bölümler görünür ve veriyle çalışır; mevcut testler geçer; `flutt
 | 2026-12-20 | **Ek istek (kullanıcı):** alt sayfa çok şık olsun, logo vb. içersin; AppBar başlıkları büyüsün. §2.1'e alt sayfa tasarımı, `visual-design.md` AppBar başlık boyutu (28 sp) yazıldı. Kod bu şartnameden sonra. |
 | 2026-12-20 | Kod: `showGuestSheet` yeniden tasarlandı (logo + hâle, başlık/alt metin, 3 avantaj satırı, 52 px düğmeler, "Şimdilik göz atmaya devam et", kaydırılabilir, 28 köşe). `AppTheme.appBarTheme`: başlık 28 sp w800, `toolbarHeight` 68; ana sayfa logosu 38 px. |
 | 2026-12-20 | Test: I-9 (logo/avantajlar/kapatma), I-10 (320×568 ve 2× yazıda taşma yok), I-11 (başlık ≥ 28 sp). Tüm testler geçti (**445**), analiz yeni sorun üretmedi. **Cihazda gözle denenmedi** (hâle ve başlık oranı yalnız gerçek ekranda değerlendirilir). |
+| 2026-12-21 | `HomeStats` ortak `StatsRow/StatCard` bileşenini kullanır (İlanlarım ile paylaşılır, `user-role.md` §5c); görünüm ve test sonuçları aynı. |

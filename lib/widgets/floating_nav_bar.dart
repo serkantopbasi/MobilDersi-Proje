@@ -52,24 +52,29 @@ class FloatingNavBar extends StatelessWidget {
                 data: NavigationBarThemeData(
                   height: 72,
                   elevation: 0,
-                  backgroundColor:
-                      scheme.surfaceContainerHigh.withValues(alpha: 0.82),
+                  backgroundColor: scheme.surfaceContainerHigh.withValues(
+                    alpha: 0.82,
+                  ),
                   surfaceTintColor: Colors.transparent,
                   indicatorColor: createSelected
                       ? Colors.transparent
                       : scheme.primaryContainer,
                   indicatorShape: const StadiumBorder(),
-                  iconTheme: WidgetStateProperty.resolveWith((states) =>
-                      IconThemeData(
-                          color: states.contains(WidgetState.selected)
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurfaceVariant)),
+                  iconTheme: WidgetStateProperty.resolveWith(
+                    (states) => IconThemeData(
+                      color: states.contains(WidgetState.selected)
+                          ? scheme.onPrimaryContainer
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
                   labelTextStyle: WidgetStateProperty.resolveWith((states) {
                     final selected = states.contains(WidgetState.selected);
                     return TextStyle(
                       fontSize: 11,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                      color: selected
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
                     );
                   }),
                 ),

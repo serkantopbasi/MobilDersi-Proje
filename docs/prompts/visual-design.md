@@ -49,7 +49,7 @@ Sistem yazı tipi; ağırlık ve harf aralığıyla hiyerarşi kurulur: `headlin
 - **`StatusChip`**: köşe 10, dolgu aynı, yazı 12 w600, ikon 14. Renk eşlemesi `05` §6 ile aynı.
 
 ## 5. Ekran şartnameleri
-> **Güncelleme (2026-12-20):** ana sayfa bu bölümdeki yapıdan genişletildi (arama hapı, istatistik şeridi, son ilanlar, nasıl çalışır, davet bandı): güncel şartname `home-redesign.md`.
+> **Güncelleme (2026-12-20):** ana sayfa bu bölümdeki yapıdan genişletildi (arama hapı, istatistik şeridi, son ilanlar, nasıl çalışır; misafir daveti AppBar kapsülünde): güncel şartname `home-redesign.md`.
 
 > **Güncelleme (2026-12-20):** İlanlar sayfası ve ortak `ItemCard` görünümü `items-redesign.md` ile yenilendi.
 

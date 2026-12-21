@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/guest_prompt.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/section_header.dart';
+import '../claims/claims_screen.dart';
+import '../items/my_items_screen.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
 /// avatar, ad, e-posta, rol ve çıkış.
@@ -16,7 +19,6 @@ class ProfileStubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final profile = auth.profile;
-    if (profile == null && auth.isGuest) return const _GuestProfile();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
@@ -34,55 +36,156 @@ class ProfileStubScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.fieldGap),
                   children: [
-                    const SizedBox(height: 8),
-                    Center(
-                      child: ExcludeSemantics(
-                        child: CircleAvatar(
-                          radius: 40,
-                          backgroundColor: scheme.primaryContainer,
-                          child: Text(
-                            _initial(profile.displayName),
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: scheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    FadeSlideIn.staggered(
+                      0,
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusCard,
                           ),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              scheme.primary,
+                              Color.alphaBlend(
+                                Colors.black.withValues(alpha: 0.22),
+                                scheme.primary,
+                              ),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: scheme.primary.withValues(alpha: 0.28),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            ExcludeSemantics(
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: CircleAvatar(
+                                  radius: 36,
+                                  backgroundColor: scheme.primaryContainer,
+                                  child: Text(
+                                    _initial(profile.displayName),
+                                    style: theme.textTheme.headlineMedium
+                                        ?.copyWith(
+                                          color: scheme.onPrimaryContainer,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              profile.displayName,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              profile.email,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: const Color(0xE6FFFFFF),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0x33FFFFFF),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'Rol: ${profile.role.label}',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      profile.displayName,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      profile.email,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: Chip(label: Text('Rol: ${profile.role.label}')),
-                    ),
-                    const SizedBox(height: AppSpacing.sectionGap),
-                    const SectionHeader('Hesap'),
-                    Card(
-                      child: Column(
-                        children: [
-                          _InfoRow(
-                            Icons.badge_outlined,
-                            'Ad',
-                            profile.displayName,
+                    if (profile.role != UserRole.viewer) ...[
+                      const SizedBox(height: AppSpacing.sectionGap),
+                      FadeSlideIn.staggered(
+                        1,
+                        child: Card(
+                          child: Column(
+                            children: [
+                              ListTile(
+                                leading: Icon(
+                                  Icons.inventory_2_outlined,
+                                  color: scheme.primary,
+                                ),
+                                title: const Text('İlanlarım'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const MyItemsScreen(),
+                                  ),
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: Icon(
+                                  Icons.assignment_outlined,
+                                  color: scheme.primary,
+                                ),
+                                title: const Text('Talepler'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const ClaimsScreen(),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const Divider(),
-                          _InfoRow(
-                            Icons.email_outlined,
-                            'E-posta',
-                            profile.email,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    FadeSlideIn.staggered(
+                      2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SectionHeader('Hesap'),
+                          Card(
+                            child: Column(
+                              children: [
+                                _InfoRow(
+                                  Icons.badge_outlined,
+                                  'Ad',
+                                  profile.displayName,
+                                ),
+                                const Divider(),
+                                _InfoRow(
+                                  Icons.email_outlined,
+                                  'E-posta',
+                                  profile.email,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -90,6 +193,9 @@ class ProfileStubScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sectionGap),
                     OutlinedButton.icon(
                       onPressed: auth.signOut,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: scheme.error,
+                      ),
                       icon: const Icon(Icons.logout),
                       label: const Text('Çıkış yap'),
                     ),
@@ -137,48 +243,6 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Misafir profil paneli: giriş/kayıt daveti, çıkış düğmesi yok.
-class _GuestProfile extends StatelessWidget {
-  const _GuestProfile();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.fieldGap),
-            children: [
-              const SizedBox(height: 8),
-              Center(
-                child: ExcludeSemantics(
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundColor: scheme.primaryContainer,
-                    child: Icon(Icons.person_outline,
-                        size: 40, color: scheme.onPrimaryContainer),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text('Misafir olarak geziniyorsun',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge),
-              const SizedBox(height: AppSpacing.sectionGap),
-              const GuestPrompt(),
-            ],
-          ),
-        ),
       ),
     );
   }

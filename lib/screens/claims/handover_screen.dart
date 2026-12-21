@@ -6,11 +6,13 @@ import '../../models/claim_models.dart';
 import '../../models/reference_models.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/claims_provider.dart';
+import '../../providers/live_share_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/claim_widgets.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/item_card.dart';
+import '../../widgets/live_location_card.dart';
 
 /// Teslim planı (S-16): yöntem, teslim noktası, zaman ve iki taraf onayı.
 class HandoverScreen extends StatefulWidget {
@@ -22,12 +24,43 @@ class HandoverScreen extends StatefulWidget {
   State<HandoverScreen> createState() => _HandoverScreenState();
 }
 
-class _HandoverScreenState extends State<HandoverScreen> {
+class _HandoverScreenState extends State<HandoverScreen>
+    with WidgetsBindingObserver {
+  late LiveShareProvider _live;
   HandoverMethod _method = HandoverMethod.dropOff;
   String? _pointId;
   String? _districtId;
   DateTime? _when;
   bool _seeded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _live = context.read<LiveShareProvider>();
+  }
+
+  /// Canlı paylaşım yalnız ön planda çalışır: arka plana gidince durur.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _live.stopSharing();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _live.unbind();
+    super.dispose();
+  }
 
   /// Kayıtlı plan varsa formu bir kez ondan doldurur.
   void _seed(Handover h) {
@@ -119,6 +152,13 @@ class _HandoverScreenState extends State<HandoverScreen> {
           p,
     ];
     final busy = claims.busy;
+    if (isParticipant) {
+      final peerUid = uid == h.finderId ? h.ownerId : h.finderId;
+      // bind aynı kimlikle tekrar çağrılırsa bir şey yapmaz.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _live.bind(h.id, uid, peerUid);
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Teslim planı')),
@@ -219,6 +259,10 @@ class _HandoverScreenState extends State<HandoverScreen> {
                 ),
               ] else
                 _PlanSummary(h: h),
+              if (isParticipant && h.status == HandoverStatus.scheduled) ...[
+                const SizedBox(height: AppSpacing.fieldGap),
+                LiveLocationCard(handover: h),
+              ],
               const Divider(height: 32),
               Text('Teslim onayları', style: theme.textTheme.titleMedium),
               if (h.status == HandoverStatus.planning)

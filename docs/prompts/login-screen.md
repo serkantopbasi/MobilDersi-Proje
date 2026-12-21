@@ -55,8 +55,8 @@ Tüm kullanıcı metinleri **Türkçe**, kod/sınıf/değişken adları **İngil
 | Tema tohumu | `Colors.teal`; **açık ve koyu tema** (`ThemeMode.system`) |
 
 ### 4.2 Düzen (yukarıdan aşağıya)
-1. Logo (`assets/logo/logo.png`) – `Semantics(label: 'Kayıp Eşya Takip logosu')`
-2. Başlık: "Kayıp Eşya Takip"; altında ikincil metin: "Hesabına giriş yap" (`bodyMedium`, `onSurfaceVariant`)
+1. Logo (`assets/logo/logo.png`) – `Semantics(label: 'Bulan Var logosu')`
+2. Başlık: **"Bulan Var"** (uygulama adı; 2026-12-21'de "Kayıp Eşya Takip" yerine alındı); altında ikincil metin: "Hesabına giriş yap" (`bodyMedium`, `onSurfaceVariant`)
 3. E-posta alanı → Şifre alanı
 4. Hata bandı (yalnızca hata varsa)
 5. "Giriş yap" butonu
@@ -220,3 +220,4 @@ Dosya/sınıf adları İngilizce, metinler Türkçe · iş mantığı `AuthProvi
 | – | **Bekleyen:** cihazda elle test (§16). |
 | 2026-12-20 | Görsel: `Scaffold` → `BrandScaffold` (beyaz zemin, sol üst çeyrek daire, açık tema). Davranış aynı; W-16 (koyu tema) artık açık temayla çizilir ve hatasız geçer. |
 | 2026-12-20 | Zemin süsü tek renk; aynı süs artık uygulamanın tüm sayfalarında (`visual-design.md` §5.7). |
+| 2026-12-21 | **Düzeltme (kullanıcı):** logonun altındaki başlık "Kayıp Eşya Takip" yerine uygulamanın adı **"Bulan Var"** yapıldı; logo semantik etiketi "Bulan Var logosu". Açılış ekranı, ana sayfa ve belgelerle ad tutarlı. |

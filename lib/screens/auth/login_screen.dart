@@ -146,124 +146,123 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     final content = SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.contentMaxWidth,
-              ),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        label: 'Kayıp Eşya Takip logosu',
-                        child: Image.asset(
-                          'assets/logo/logo.png',
-                          height: AppSpacing.logoHeight,
-                        ),
+      child: Center(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.contentMaxWidth,
+            ),
+            child: AutofillGroup(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      label: 'Bulan Var logosu',
+                      child: Image.asset(
+                        'assets/logo/logo.png',
+                        height: AppSpacing.logoHeight,
                       ),
-                      const SizedBox(height: AppSpacing.logoToTitle),
-                      Text(
-                        'Kayıp Eşya Takip',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                    ),
+                    const SizedBox(height: AppSpacing.logoToTitle),
+                    Text(
+                      'Bulan Var',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Hesabına giriş yap',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hesabına giriş yap',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(height: AppSpacing.titleToForm),
-                      TextFormField(
-                        key: _emailKey,
-                        autovalidateMode: _autovalidate,
-                        controller: _email,
-                        focusNode: _emailFocus,
-                        enabled: !auth.busy,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        autofillHints: const [
-                          AutofillHints.email,
-                          AutofillHints.username,
-                        ],
-                        decoration: const InputDecoration(
-                          labelText: 'E-posta',
-                          prefixIcon: Icon(Icons.email_outlined),
-                        ),
-                        validator: validateEmail,
-                        onChanged: (_) => auth.clearError(),
-                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                      ),
-                      const SizedBox(height: AppSpacing.fieldGap),
-                      TextFormField(
-                        key: _passwordKey,
-                        autovalidateMode: _autovalidate,
-                        controller: _password,
-                        focusNode: _passwordFocus,
-                        enabled: !auth.busy,
-                        obscureText: _obscure,
-                        textInputAction: TextInputAction.done,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        autofillHints: const [AutofillHints.password],
-                        decoration: InputDecoration(
-                          labelText: 'Şifre',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            tooltip: _obscure
-                                ? 'Şifreyi göster'
-                                : 'Şifreyi gizle',
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                          ),
-                        ),
-                        validator: validatePassword,
-                        onChanged: (_) => auth.clearError(),
-                        onFieldSubmitted: (_) => _submit(),
-                      ),
-                      if (auth.error != null) ...[
-                        const SizedBox(height: AppSpacing.toBanner),
-                        ErrorBanner(message: auth.error!),
+                    ),
+                    const SizedBox(height: AppSpacing.titleToForm),
+                    TextFormField(
+                      key: _emailKey,
+                      autovalidateMode: _autovalidate,
+                      controller: _email,
+                      focusNode: _emailFocus,
+                      enabled: !auth.busy,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      autofillHints: const [
+                        AutofillHints.email,
+                        AutofillHints.username,
                       ],
-                      const SizedBox(height: AppSpacing.toButton),
-                      FilledButton(
-                        onPressed: (auth.busy || locked) ? null : _submit,
-                        child: buttonChild,
+                      decoration: const InputDecoration(
+                        labelText: 'E-posta',
+                        prefixIcon: Icon(Icons.email_outlined),
                       ),
-                      const SizedBox(height: AppSpacing.buttonGap),
-                      TextButton(
-                        onPressed: auth.busy ? null : _forgotPassword,
-                        child: const Text('Şifremi unuttum'),
+                      validator: validateEmail,
+                      onChanged: (_) => auth.clearError(),
+                      onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                    ),
+                    const SizedBox(height: AppSpacing.fieldGap),
+                    TextFormField(
+                      key: _passwordKey,
+                      autovalidateMode: _autovalidate,
+                      controller: _password,
+                      focusNode: _passwordFocus,
+                      enabled: !auth.busy,
+                      obscureText: _obscure,
+                      textInputAction: TextInputAction.done,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      autofillHints: const [AutofillHints.password],
+                      decoration: InputDecoration(
+                        labelText: 'Şifre',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: _obscure
+                              ? 'Şifreyi göster'
+                              : 'Şifreyi gizle',
+                          icon: Icon(
+                            _obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                          onPressed: () => setState(() => _obscure = !_obscure),
+                        ),
                       ),
-                      TextButton(
-                        onPressed: auth.busy ? null : _openRegister,
-                        child: const Text('Hesabın yok mu? Kayıt ol'),
-                      ),
+                      validator: validatePassword,
+                      onChanged: (_) => auth.clearError(),
+                      onFieldSubmitted: (_) => _submit(),
+                    ),
+                    if (auth.error != null) ...[
+                      const SizedBox(height: AppSpacing.toBanner),
+                      ErrorBanner(message: auth.error!),
                     ],
-                  ),
+                    const SizedBox(height: AppSpacing.toButton),
+                    FilledButton(
+                      onPressed: (auth.busy || locked) ? null : _submit,
+                      child: buttonChild,
+                    ),
+                    const SizedBox(height: AppSpacing.buttonGap),
+                    TextButton(
+                      onPressed: auth.busy ? null : _forgotPassword,
+                      child: const Text('Şifremi unuttum'),
+                    ),
+                    TextButton(
+                      onPressed: auth.busy ? null : _openRegister,
+                      child: const Text('Hesabın yok mu? Kayıt ol'),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
+      ),
     );
     // Misafir kabuğundan açıldıysa geri dönüş düğmesi (docs/prompts/guest-access.md §4.4).
     return BrandScaffold(

@@ -128,3 +128,4 @@ Her yeni modül, kendi sekmesinin yer tutucusunu gerçek ekranla değiştirir ve
 | 2026-12-20 | Alt çubuk `FloatingNavBar`'a taşındı ve yeniden tasarlandı; sekme geçişine yumuşak solma eklendi (`motion-navigation.md`). Sekme tablosu ve davranış aynı, mevcut D-/N- testleri aynen geçti. Cihazda **gözle denenmedi**. |
 | 2026-12-20 | Ana sayfa yeniden tasarlandı (`home-redesign.md`): hero + arama hapı, istatistik şeridi, son ilanlar, "Nasıl çalışır?". D-1…D-9 geçti; 4 testin yalnız pencere boyu büyütüldü. Cihazda **gözle denenmedi**. |
 | 2026-12-20 | Misafir (oturumsuz) kabuğu alt çubuksuz ve Profil'siz; İlanlar ayrı sayfa (`guest-access.md` §4.5). Oturumlu roller ve `RoleAccess` tablosu değişmedi. |
+| 2026-12-21 | `user` ana sayfa: "Kayıp ilanı ver" / "Bulunan eşya ilanı ver" kartları artık doğru türle önceden seçili form sayfası açar (`user-role.md` Adım 1). |

@@ -55,7 +55,12 @@ class BrandBackground extends StatelessWidget {
     final dark = s.brightness == Brightness.dark;
     return ColoredBox(
       color: dark ? s.surface : s.surfaceContainerLowest,
-      child: Stack(children: [const BrandCorner(), Positioned.fill(child: child)]),
+      child: Stack(
+        children: [
+          const BrandCorner(),
+          Positioned.fill(child: child),
+        ],
+      ),
     );
   }
 }
@@ -73,9 +78,13 @@ class BrandPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) =>
-      inner.buildTransitions(route, context, animation, secondaryAnimation,
-          BrandBackground(child: child));
+  ) => inner.buildTransitions(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    BrandBackground(child: child),
+  );
 }
 
 /// Açılış ve giriş ekranlarının zemini: sistem temasından bağımsız (açık tema).
@@ -91,10 +100,12 @@ class BrandScaffold extends StatelessWidget {
       data: theme,
       child: Scaffold(
         backgroundColor: theme.colorScheme.surfaceContainerLowest,
-        body: Stack(children: [
-          const BrandCorner(),
-          Positioned.fill(child: body),
-        ]),
+        body: Stack(
+          children: [
+            const BrandCorner(),
+            Positioned.fill(child: body),
+          ],
+        ),
       ),
     );
   }

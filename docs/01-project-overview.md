@@ -28,11 +28,13 @@ Ekranlar Firebase'e doğrudan erişmez; yalnızca provider üzerinden. Ayrıntı
 ## Durum
 - [x] Firebase bağlantısı (Android/iOS), Firestore oluşturuldu
 - [x] Kimlik doğrulama: giriş, kayıt, şifre sıfırlama (kod + 59 test; gerçek cihazda elle test bekliyor) – `docs/prompts/`
-- [x] Gereksinimler, veri tasarımı (18 koleksiyon), ekran envanteri (30), mimari: **taslak v2** (`02`–`05`)
+- [x] Gereksinimler, veri tasarımı (19 koleksiyon), ekran envanteri (30), mimari: **taslak v2** (`02`–`05`)
 - [x] Rol bazlı gezinti ve ana sayfa – `docs/modules/navigation-dashboard.md` (kod + test; cihazda denenmedi)
 - [x] Referans veriler (kod + 148 test): `docs/modules/reference-data.md`. kurallar yayında, test edilmedi
 - [x] İlanlar (kod + 242 test): `docs/modules/items.md`. Kurallar ve dizinler 2026-12-19'da yayınlandı; cihazda uçtan uca denenmedi
 - [x] Eşleşme, talep, teslim (`claims-handover`): kod + 360 test (toplam, önceki 242 dahil): `docs/modules/claims-handover.md`. **Kurallar ve 7 dizin yazıldı, derlendi, YAYINLANMADI; emülatör ve cihazda denenmedi**
-- [ ] Veri modeli kodu (9/18 koleksiyon kodlandı)
+- [x] Konum (`location`): kodlandı, 37 test geçti (toplam 512); **kurallar yayınlanmadı, cihazda denenmedi** — `docs/modules/location.md`, `docs/prompts/location.md`
+- [ ] Veri modeli kodu (9/19 koleksiyon kodlandı)
 - [ ] Ekranlar (20/28 kodlandı)
-- [ ] Fotoğraf/ses depolama yöntemi: Storage erişimi teyit bekliyor
+- [x] Fotoğraf: kamera/galeri → Firestore base64 (`item_photos`, ≤ 3) kodlandı, 22 test geçti (toplam 534); **kurallar yayınlanmadı, cihazda denenmedi** — `docs/modules/photos.md`
+- [ ] Ses depolama yöntemi: Storage erişimi teyit bekliyor

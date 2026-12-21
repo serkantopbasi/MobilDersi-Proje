@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>İlanınıza fotoğraf eklemek için kamerayı kullanırız.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>İlanınıza fotoğraf eklemek için galerinizden seçtiğiniz fotoğrafı kullanırız.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Yakınınızdaki ilanları göstermek, ilanınıza yaklaşık konum eklemek ve teslimde karşı tarafla süreli konum paylaşmak için konumunuzu kullanırız.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

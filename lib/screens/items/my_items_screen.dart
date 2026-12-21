@@ -5,10 +5,14 @@ import '../../core/app_theme.dart';
 import '../../core/item_validators.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
+import '../../models/item.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
+import '../../widgets/stat_tiles.dart';
+import 'item_form_screen.dart';
 import 'item_detail_screen.dart';
 
 /// İlanlarım (S-11): tüm durumlar, durum rozetiyle.
@@ -38,25 +42,105 @@ class MyItemsScreen extends StatelessWidget {
         ),
       );
     } else if (items.myItems.isEmpty) {
-      body = const EmptyState(
+      body = EmptyState(
         icon: Icons.inventory_2_outlined,
         title: 'Henüz ilan vermediniz.',
         message: 'İlan Ver sekmesinden ilk ilanınızı oluşturabilirsiniz.',
+        actionLabel: 'İlan ver',
+        onAction: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ItemFormScreen(initialType: ItemType.lost),
+          ),
+        ),
       );
     } else {
+      final now = DateTime.now();
+      final active = items.myItems
+          .where((i) => i.status == ItemStatus.active && !i.isExpired(now))
+          .length;
+      final pending = items.myPendingCount;
+      final other = items.myItems.length - active - pending;
+      final full = pending >= maxPendingItems;
+      final scheme = Theme.of(context).colorScheme;
       body = ListView(
         padding: const EdgeInsets.all(AppSpacing.fieldGap),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              'Onay bekleyen: ${items.myPendingCount}/$maxPendingItems',
-              style: Theme.of(context).textTheme.bodyMedium,
+          FadeSlideIn.staggered(
+            0,
+            child: StatsRow(
+              cards: [
+                StatCard(
+                  Icons.campaign_outlined,
+                  'Yayındaki',
+                  active,
+                  false,
+                  ActionTone.primary,
+                ),
+                StatCard(
+                  Icons.hourglass_empty,
+                  'Onayda',
+                  pending,
+                  false,
+                  ActionTone.accent,
+                ),
+                StatCard(
+                  Icons.inventory_2_outlined,
+                  'Diğer',
+                  other,
+                  false,
+                  ActionTone.neutral,
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: AppSpacing.toBanner),
+          FadeSlideIn.staggered(
+            1,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          'Onay bekleyen: $pending/$maxPendingItems',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        if (full)
+                          Text(
+                            'Sınıra ulaştın',
+                            style: TextStyle(
+                              color: scheme.error,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: pending / maxPendingItems,
+                        minHeight: 8,
+                        color: full ? scheme.error : scheme.tertiary,
+                        backgroundColor: scheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.fieldGap),
           for (final (n, i) in items.myItems.indexed)
             FadeSlideIn.staggered(
-              n,
+              n + 2,
               key: ValueKey(i.id),
               child: ItemCard(
                 item: i,

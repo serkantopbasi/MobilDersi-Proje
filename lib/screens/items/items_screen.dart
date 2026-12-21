@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../../core/geo.dart';
 import '../../models/item.dart';
 import '../../providers/items_provider.dart';
+import '../../providers/location_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
@@ -21,6 +23,9 @@ class ItemsScreen extends StatefulWidget {
 
 class _ItemsScreenState extends State<ItemsScreen> {
   late final TextEditingController _search;
+
+  /// "Yakınlık" sıralaması: yalnız cihazda, konum istenince (docs/prompts/location.md §8.3).
+  bool _nearby = false;
 
   @override
   void initState() {
@@ -125,6 +130,25 @@ class _ItemsScreenState extends State<ItemsScreen> {
     );
   }
 
+  Future<void> _toggleNearby(bool on) async {
+    if (!on) {
+      setState(() => _nearby = false);
+      return;
+    }
+    final loc = context.read<LocationProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await loc.locate();
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _nearby = true);
+    } else {
+      setState(() => _nearby = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(loc.failureMessage ?? 'Konum alınamadı.')),
+      );
+    }
+  }
+
   void _open(Item i) => Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => ItemDetailScreen(itemId: i.id)),
   );
@@ -149,7 +173,10 @@ class _ItemsScreenState extends State<ItemsScreen> {
         ),
       );
     }
-    final list = items.filtered(type);
+    var list = items.filtered(type);
+    final loc = context.watch<LocationProvider>();
+    final origin = _nearby ? loc.lastFix?.pos : null;
+    if (origin != null) list = sortByDistance(list, origin);
     if (list.isEmpty) {
       final filtered =
           items.query.trim().isNotEmpty || items.activeFilterCount > 0;
@@ -171,10 +198,23 @@ class _ItemsScreenState extends State<ItemsScreen> {
       itemBuilder: (_, i) => FadeSlideIn.staggered(
         i,
         key: ValueKey(list[i].id),
-        child: ItemCard(
-          item: list[i],
-          categoryIconKey: ref.categoryIconKey(list[i].categoryId),
-          onTap: () => _open(list[i]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (origin != null && list[i].location != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  '${formatDistance(distanceMeters(origin, list[i].location!))} uzaklıkta',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+            ItemCard(
+              item: list[i],
+              categoryIconKey: ref.categoryIconKey(list[i].categoryId),
+              onTap: () => _open(list[i]),
+            ),
+          ],
         ),
       ),
     );
@@ -263,6 +303,26 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         ),
                   ),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.fieldGap, 4, AppSpacing.fieldGap, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  avatar: context.watch<LocationProvider>().locating
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.near_me_outlined, size: 18),
+                  label: const Text('Yakınlık'),
+                  selected: _nearby,
+                  onSelected: context.watch<LocationProvider>().locating
+                      ? null
+                      : _toggleNearby,
+                ),
               ),
             ),
             if (filterCount > 0) _FilterChips(onEdit: _openFilters),

@@ -5,13 +5,19 @@ import 'package:mobil_ders_projesi/providers/auth_provider.dart';
 import 'package:mobil_ders_projesi/models/item.dart';
 import 'package:mobil_ders_projesi/models/claim_models.dart';
 import 'package:mobil_ders_projesi/providers/claims_provider.dart';
+import 'package:mobil_ders_projesi/core/geo.dart';
 import 'package:mobil_ders_projesi/providers/items_provider.dart';
+import 'package:mobil_ders_projesi/providers/live_share_provider.dart';
+import 'package:mobil_ders_projesi/providers/location_provider.dart';
+import 'package:mobil_ders_projesi/providers/photo_provider.dart';
 import 'package:mobil_ders_projesi/providers/reference_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'fake_auth_provider.dart';
 import 'fake_claim_repositories.dart';
 import 'fake_item_repository.dart';
+import 'fake_location.dart';
+import 'fake_photos.dart';
 import 'fake_reference_repository.dart';
 
 AppUser testUser({
@@ -70,6 +76,9 @@ Widget wrapAll(Widget home, FakeAuthProvider auth,
     {ReferenceProvider? ref,
     ItemsProvider? items,
     ClaimsProvider? claims,
+    LocationProvider? location,
+    LiveShareProvider? live,
+    PhotoProvider? photos,
     double textScale = 1}) {
   return MultiProvider(
     providers: [
@@ -82,6 +91,13 @@ Widget wrapAll(Widget home, FakeAuthProvider auth,
           value: claims ??
               ClaimsProvider(FakeClaimRepository(), FakeMatchRepository(),
                   FakeHandoverRepository())),
+      ChangeNotifierProvider<PhotoProvider>.value(
+          value: photos ?? PhotoProvider(FakePhotoRepository(), FakePhotoPicker())),
+      ChangeNotifierProvider<LocationProvider>.value(
+          value: location ?? LocationProvider(FakeLocationService())),
+      ChangeNotifierProvider<LiveShareProvider>.value(
+          value: live ??
+              LiveShareProvider(FakeLiveLocationRepository(), FakeLocationService())),
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
@@ -113,6 +129,8 @@ Item testItem({
   DateTime? expiresAt,
   DateTime? createdAt,
   String? rejectionReason,
+  GeoPos? location,
+  int photoCount = 0,
 }) =>
     Item(
       id: id,
@@ -131,6 +149,8 @@ Item testItem({
       expiresAt: expiresAt ?? DateTime.now().add(const Duration(days: 30)),
       createdAt: createdAt ?? DateTime(2026, 12, 11),
       rejectionReason: rejectionReason,
+      location: location,
+      photoCount: photoCount,
     );
 
 /// Test için hazır talep.

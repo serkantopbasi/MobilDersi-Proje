@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/geo.dart';
+
 /// İlan türü: kaybettim / buldum (rol değil, ilanın türüdür).
 enum ItemType {
   lost,
@@ -42,6 +44,11 @@ DateTime _date(Object? v) =>
 
 String _s(Object? v) => v is String ? v : '';
 
+/// Yalnız geçerli `GeoPoint` okunur; bozuk veri `null` olur.
+GeoPos? _geo(Object? v) => v is GeoPoint && isValidGeo(v.latitude, v.longitude)
+    ? GeoPos(v.latitude, v.longitude)
+    : null;
+
 /// Formdan gelen ilan içeriği (henüz kimlik/durum yok).
 class ItemDraft {
   const ItemDraft({
@@ -55,6 +62,7 @@ class ItemDraft {
     this.neighborhoodId,
     required this.eventDate,
     this.currentLocationNote,
+    this.location,
   });
 
   final ItemType type;
@@ -67,6 +75,9 @@ class ItemDraft {
   final String? neighborhoodId;
   final DateTime eventDate;
   final String? currentLocationNote;
+
+  /// İsteğe bağlı yaklaşık olay konumu (≈110 m'ye yuvarlanmış).
+  final GeoPos? location;
 }
 
 /// Firestore `items/{id}` belgesi (docs/04 §3.7).
@@ -84,6 +95,7 @@ class Item {
     this.neighborhoodId,
     required this.eventDate,
     this.currentLocationNote,
+    this.location,
     this.keywords = const [],
     this.photoCount = 0,
     this.reportCount = 0,
@@ -108,6 +120,9 @@ class Item {
   final String? neighborhoodId;
   final DateTime eventDate;
   final String? currentLocationNote;
+
+  /// Yaklaşık olay konumu; yoksa veya geçersizse `null`.
+  final GeoPos? location;
   final List<String> keywords;
   final int photoCount;
   final int reportCount;
@@ -140,6 +155,7 @@ class Item {
       neighborhoodId: opt('neighborhoodId'),
       eventDate: _date(m['eventDate']),
       currentLocationNote: opt('currentLocationNote'),
+      location: _geo(m['location']),
       keywords: m['keywords'] is List
           ? [
               for (final k in m['keywords'] as List)
@@ -173,5 +189,6 @@ class Item {
     neighborhoodId: neighborhoodId,
     eventDate: eventDate,
     currentLocationNote: currentLocationNote,
+    location: location,
   );
 }

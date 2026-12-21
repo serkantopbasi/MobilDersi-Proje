@@ -108,6 +108,7 @@ Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
 | `reportCount`* | int | şikayet sayacı (varsayılan 0) |
 | `rejectionReason` | str | ret gerekçesi (3–300); sahibi düzenleyip yeniden gönderince silinir |
 | `reviewedBy` | ref → `users` | onaylayan/reddeden moderatör |
+| `location` | geopoint | **isteğe bağlı**, olayın yaklaşık yeri (≈110 m'ye yuvarlanmış); `location` modülüyle eklendi |
 | `matchedClaimId` | str | `matched/returned` iken onaylı talebin kimliği (= `handovers` kimliği); kurallar `getAfter` ile bununla doğrular (`claims-handover` ile eklendi) |
 | `expiresAt`* | ts | `app_settings.itemValidityDays` ile |
 | `createdBy`* | ref → `users` | |
@@ -117,9 +118,9 @@ Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `itemId`* | ref → `items` | |
-| `storagePath` | str | Firebase Storage yolu (Storage açılırsa) |
-| `inlineData` | str | **Yedek yöntem:** Storage yoksa sıkıştırılmış JPEG base64 (≤ ~300 KB). `storagePath` veya `inlineData`'dan **tam biri** dolu olmalı |
-| `order`* | int | 0–2 |
+| `inlineData`* | str | **Uygulanan yöntem (D-4, 2026-12-21):** sıkıştırılmış JPEG base64 (≤ 300 KB bayt → ≤ 410 000 karakter). Storage açılırsa `storagePath` eklenir |
+| `sizeBytes`* | int | 1–307 200 |
+| `order`* | int | 0–2; **belge kimliği `itemId_order`** (ilan başına ≤ 3) |
 | `createdBy`*, `createdAt`* | ref, ts | |
 
 ### 3.9 `matches` *(eşleşme önerileri)*
@@ -240,6 +241,15 @@ Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ila
 | `reportThreshold` | int | 3 |
 | `maintenanceMode` | bool | false |
 
+### 3.19 `live_locations` *(alt koleksiyon: `handovers/{id}/live_locations/{uid}` – `location` modülü)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `uid`* | ref | belge kimliğiyle aynı; paylaşan kullanıcı |
+| `location`* | geopoint | **tam hassasiyet**; yalnız teslimin iki tarafı okur |
+| `accuracy`* | number | metre (0–10000) |
+| `startedAt`*, `expiresAt`*, `updatedAt`* | ts | `expiresAt − startedAt ≤ 60 dk`; süre dolunca yazma kapanır |
+Bütünlük: yalnız teslim `scheduled` iken yazılır; moderatör okuyamaz; sahibi silerek paylaşımı durdurur. Kurallar: `docs/prompts/location.md` §6.2.
+
 ## 4. Veri bütünlüğü ve tutarlılık
 | Kural | Nasıl sağlanır |
 |---|---|
@@ -291,6 +301,6 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 | No | Soru | Önerim |
 |---|---|---|
 | D-1 | `item_photos` ayrı koleksiyon | **Karar: ayrı koleksiyon** (K-1 onaylandı) |
-| D-4 | Storage mı, Firestore base64 mı? | Kullanıcının Storage erişimi teyidine bağlı |
+| D-4 | Storage mı, Firestore base64 mı? | **Fotoğraf için Firestore base64 uygulandı (2026-12-21)**; Storage teyitsiz/faturalandırma kapalı. Ses için karar hâlâ açık |
 | D-2 | `users.phone` tutulsun mu (KVKK)? | İsteğe bağlı + varsayılan gizli |
 | D-3 | `messages` alt koleksiyon mu, üst düzey mi? | Alt koleksiyon (konuşma bazlı kural kolaylığı) |

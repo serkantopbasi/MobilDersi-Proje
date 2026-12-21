@@ -6,16 +6,23 @@ import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/claims_provider.dart';
 import 'providers/items_provider.dart';
+import 'providers/live_share_provider.dart';
+import 'providers/location_provider.dart';
+import 'providers/photo_provider.dart';
 import 'providers/reference_provider.dart';
 import 'repositories/claim_repository.dart';
 import 'repositories/handover_repository.dart';
 import 'repositories/item_repository.dart';
+import 'repositories/live_location_repository.dart';
 import 'repositories/match_repository.dart';
+import 'repositories/photo_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/auth_service.dart';
+import 'services/location_service.dart';
+import 'services/photo_picker.dart';
 import 'widgets/claims_scope.dart';
 import 'widgets/items_scope.dart';
 import 'widgets/reference_scope.dart';
@@ -39,6 +46,21 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => ItemsProvider(FirestoreItemRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => PhotoProvider(
+            FirestorePhotoRepository(),
+            ImagePickerPhotoPicker(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => LocationProvider(const GeolocatorLocationService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => LiveShareProvider(
+            FirestoreLiveLocationRepository(),
+            const GeolocatorLocationService(),
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => ClaimsProvider(

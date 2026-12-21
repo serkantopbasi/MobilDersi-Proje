@@ -13,7 +13,6 @@ import 'package:mobil_ders_projesi/screens/auth/login_screen.dart';
 import 'package:mobil_ders_projesi/screens/auth/register_screen.dart';
 import 'package:mobil_ders_projesi/screens/home/dashboard_screen.dart';
 import 'package:mobil_ders_projesi/screens/items/item_detail_screen.dart';
-import 'package:mobil_ders_projesi/screens/profile/profile_stub_screen.dart';
 import 'package:mobil_ders_projesi/services/auth_service.dart';
 
 import 'helpers/fake_auth_provider.dart';
@@ -99,15 +98,27 @@ void main() {
     },
   );
 
-  testWidgets('G-4 misafir profil sekmesi: davet var, çıkış düğmesi yok', (
-    t,
-  ) async {
-    await t.pumpWidget(wrapAll(const ProfileStubScreen(), _guest()));
-    await t.pumpAndSettle();
-    expect(find.text('Misafir olarak geziniyorsun'), findsOneWidget);
-    expect(find.text('Giriş yap'), findsOneWidget);
-    expect(find.text('Çıkış yap'), findsNothing);
-  });
+  test(
+    'G-4 arama/filtre: "Yeniden dene" korur, oturum değişimi (stop) sıfırlar',
+    () async {
+      final p = ItemsProvider(FakeItemRepository())
+        ..start('u1', isStaff: false);
+      p.setQuery('cüzdan');
+      p.setFilters(category: 'telefon', district: 'kale');
+      p.restart();
+      expect(p.query, 'cüzdan');
+      expect(p.categoryId, 'telefon');
+      expect(p.districtId, 'kale');
+      p.stop(); // çıkış / kullanıcı değişimi
+      expect(p.query, '');
+      expect(p.activeFilterCount, 0);
+      p.startGuest();
+      p.setQuery('x');
+      p.restart();
+      expect(p.query, 'x'); // misafirde de korunur
+      p.dispose();
+    },
+  );
 
   test(
     'G-5 ItemsProvider.startGuest: yalnız active akışı, mine boş, restart çalışır',
@@ -155,6 +166,9 @@ void main() {
           ],
         ),
       )..startGuest();
+      t.view.physicalSize = const Size(800, 3200);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
       await t.pumpWidget(
         wrapAll(const ItemDetailScreen(itemId: 'i1'), _guest(), items: items),
       );

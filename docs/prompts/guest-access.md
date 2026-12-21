@@ -13,7 +13,7 @@ Sen kıdemli bir Flutter + Firebase mühendisisin. Bugüne dek oturum yoksa `Aut
 | Veri erişimi | `firestore.rules` **genel okumaya** açılır: yalnız referans veriler ve **`active`** ilanlar | Misafir yalnızca herkese açık bilgiyi görür. |
 | Yazma | Misafir **hiçbir şey yazamaz** (kurallar zaten `signedIn()` ister) | |
 | Rol / kabuk | Misafir `viewer` **kartlarını** görür ama **alt gezinme çubuğu ve Profil yoktur** (2026-12-20): tek sayfa = Ana Sayfa; İlanlar, arama alanına/kartlara dokununca **ayrı sayfa olarak** açılır (§4.5) | `navigation-dashboard.md` §4 |
-| Giriş daveti | Profil sekmesi, ana sayfa kartı ve (varsa) giriş gerektiren eylemlerde "Giriş yap / Kayıt ol" | Zorlama yok. |
+| Giriş daveti | **Tek kaynak:** AppBar "Aramıza katıl" kapsülü → logolu alt sayfa (`showGuestSheet`); ayrıca yalnız **bulunan ilan detayında** bağlamsal kart (`GuestPrompt`). Profil/ana sayfa kartı yok. | Zorlama yok. |
 
 ## 3. Güvenlik kuralları (`firestore.rules`)
 - `categories`, `districts`, `neighborhoods`, `drop_off_points`: `allow read: if true;` (yazma kuralları değişmez; hâlâ yalnız admin/moderatör).
@@ -34,8 +34,8 @@ Sen kıdemli bir Flutter + Firebase mühendisisin. Bugüne dek oturum yoksa `Aut
 - `ClaimsScope`: misafirde akış **açılmaz** (viewer gibi).
 ### 4.4 Ekranlar
 - **Kabuk:** `role = profile?.role ?? (isGuest ? viewer : null)`.
-- **Ana sayfa (misafir) — güncel:** davet bandı animasyonla sağ üst ikona dönüşür (`home-redesign.md` §2.1). Önceki hâl: karşılama kartında "Hoş geldin" + "Giriş yap" ve "Kayıt ol" düğmeleri; kartlar `viewer` kümesi (İlanlara göz at, Teslim noktaları).
-- **Profil sekmesi (misafir) — KALDIRILDI (§4.5);** önceki hâl:  avatar yerine kilit/kişi ikonu, "Misafir olarak geziniyorsun", açıklama ("Talep açmak, ilan vermek ve mesajlaşmak için giriş yap."), `FilledButton` "Giriş yap", `OutlinedButton` "Kayıt ol".
+- **Ana sayfa (misafir):** "Hoş geldin" + "Misafir" hapı, arama alanı, istatistikler, `viewer` kartları (İlanlara göz at, Teslim noktaları), son ilanlar, nasıl çalışır; davet yalnız AppBar kapsülündedir (`home-redesign.md` §2.1). Gövdede davet bandı **yoktur**.
+- **Profil (misafir):** yoktur (§4.5); misafire özel profil paneli (`_GuestProfile`) **ölü kod olduğundan silindi** (2026-12-21).
 - **İlan detayı (misafir):** yalnız okuma; eylem düğmesi yok; "Bu eşya senin mi? Talep etmek için giriş yap" bandı + "Giriş yap" düğmesi.
 - Giriş/Kayıt ekranları mevcut davranışını korur; misafir kabuğundan `Navigator.push` ile açılır ve geri tuşuyla misafire dönülür.
 
@@ -43,16 +43,27 @@ Sen kıdemli bir Flutter + Firebase mühendisisin. Bugüne dek oturum yoksa `Aut
 - Misafirde **alt gezinme çubuğu gösterilmez**, **Profil sekmesi yoktur**. Kabuk yalnız Ana Sayfa'yı gösterir; giriş/kayıt, AppBar'daki "Aramıza katıl" kapsülünden yapılır (`home-redesign.md` §2.1).
 - **İlanlar** misafirde sekme değil, **ayrı sayfadır** (`Navigator.push`, geri oku ile ana sayfaya dönülür). Açan yerler: hero'daki **arama alanı** ("Kayıp ya da bulunan eşya ara…" — dokununca gider), "İlanlara göz at" kartı, "Son ilanlar › Tümünü gör".
 - Giriş yapılınca (`isGuest` → false) kabuk normal rolle, alt çubuklu görünür; açık rotalar kapanır (mevcut davranış).
-- `RoleAccess` tablosu değişmez (oturumlu `viewer` hâlâ 3 sekme görür); yalnız **oturumsuz** kabuk farklıdır. `ProfileStubScreen`'in misafir dalı savunma amaçlı kalır, misafirden erişilemez.
+- `RoleAccess` tablosu değişmez (oturumlu `viewer` hâlâ 3 sekme görür); yalnız **oturumsuz** kabuk farklıdır. `ProfileStubScreen` misafir dalı **kaldırıldı** (erişilemez, tekrar eden ölü kod).
+
+### 4.6 İnceleme bulguları ve düzeltmeler (2026-12-21)
+Misafir akışı (animasyon, sayfalar, filtre, kabuk, sağlayıcılar, kurallar) uçtan uca gözden geçirildi:
+| # | Bulgu | Karar |
+|---|---|---|
+| 1 | `_GuestProfile` ve `ProfileStubScreen` misafir dalı artık **erişilemez** (Profil sekmesi misafirden kalktı) | **Silindi**; G-4 (eski) kaldırıldı |
+| 2 | `ItemsProvider.stop()` arama metnini ve ilçe/kategori filtresini **sıfırlamıyordu**: çıkış yapan kullanıcının filtresi sonraki misafire/kullanıcıya sızıyordu | `stop()` sıfırlar; `restart()` ("Yeniden dene") kullanıcının aramasını **korur**; yeni **G-4** |
+| 3 | `AppShell` misafir için gereksiz `viewer` rolü ve sekme tablosu hesaplıyordu | Misafir dalı en başa alındı; `UserRole` bağımlılığı kalktı |
+| 4 | Davet birden çok yerde tekrarlanıyordu (profil paneli, ana sayfa bandı, kapsül, alt sayfa) | Tek kaynak: AppBar kapsülü + alt sayfa; bağlamsal tek istisna bulunan ilan detayı (§4.4) |
+| 5 | Bu belgede ve `05`, `modules/navigation-dashboard`, `home-redesign`, `visual-design` içinde eskimiş ifadeler (3 sekme, Profil sekmesi, davet bandı) | Güncellendi |
+| — | Doğrulananlar (değişiklik gerekmedi): giriş yapınca açık rotalar kapanır; ilanlar yalnız `active`; kategori/ilçe herkese açık; kapsam akışları misafirde açılmaz; hareket azaltmada kapsül statik; İlanlar sayfası geri okuyla döner | — |
 
 ## 5. Kapsam dışı
 Anonim Auth, misafir favori/arama geçmişi saklama, "devam etmek için giriş yap" kapıları olan yeni eylemler (talep/şikayet zaten viewer'a kapalı), deep-link.
 
 ## 6. Test planı
 1. `AuthProvider.isGuest`: initializing true iken false; oturum yokken true; oturum varken false.
-2. `AuthGate`/kabuk: misafir → `AppShell` (LoginScreen yok), 3 sekme (viewer); oturumlu `user` → 5 sekme.
-3. Misafir ana sayfa: "Giriş yap" ve "Kayıt ol" düğmeleri; viewer kartları; "Giriş yap" `LoginScreen`'i açar, geri misafire döner.
-4. Misafir profil sekmesi: misafir paneli; çıkış düğmesi **yok**.
+2. `AuthGate`/kabuk: misafir → `AppShell` (LoginScreen yok), **alt çubuk ve Profil yok**; oturumlu `user` → 5 sekme.
+3. Misafir ana sayfa: viewer kartları; AppBar kapsülü → alt sayfa → "Giriş yap" `LoginScreen`'i, "Kayıt ol" `RegisterScreen`'i açar, geri misafire döner.
+4. Arama/filtre: "Yeniden dene" korur; çıkış/kullanıcı değişimi (`stop`) sıfırlar (G-4).
 5. `ItemsProvider.startGuest`: yalnız `active` akışı; `myItems` boş; `restart()` çalışır; giriş yapınca `start(uid)` ile `mine` akışı açılır.
 6. Kapsamlar: misafirde `ClaimsScope` akış açmaz.
 7. İlan detayı misafirde eylem düğmesi göstermez, giriş daveti gösterir, çökmez (`profile == null`).
@@ -76,3 +87,4 @@ Uygulama ilk açılışta (açılış ekranından sonra) login yerine ana sayfay
 | 2026-12-20 | **Ek istek (kullanıcı):** misafirde alt çubuk olmasın, Profil kaldırılsın, İlanlar arama alanına basınca açılsın. §4.5 yazıldı; kod bu şartnameden sonra. |
 | 2026-12-20 | Kod: `AppShell` misafirde (`profile == null && isGuest`) çubuksuz tek sayfa kurar; `openGuest(items)` İlanlar'ı `Navigator.push` ile açar (geri oku otomatik). `RoleAccess` ve oturumlu davranış değişmedi. |
 | 2026-12-20 | Test: G-2 (çubuk/Profil yok), **G-9** (arama alanı → İlanlar sayfası → geri), **G-9b** (kart ve "Tümünü gör"). G-4 `ProfileStubScreen` misafir dalını doğrulamaya devam eder (savunma amaçlı). Tüm testler geçti (**442**), analiz yeni sorun üretmedi. **Cihazda gözle denenmedi.** |
+| 2026-12-21 | **İnceleme (kullanıcı isteği):** misafir akışı baştan sona gözden geçirildi; §4.6'daki bulgular işlendi — ölü `_GuestProfile` silindi, filtre/arama sızıntısı düzeltildi (`stop` sıfırlar, `restart` korur), kabuk sadeleşti, belgelerdeki eskimiş ifadeler güncellendi. Test: G-4 yenilendi (eski G-4 kaldırıldı). Tüm testler geçti (**454**), analiz yeni sorun üretmedi. **Cihazda gözle denenmedi.** |

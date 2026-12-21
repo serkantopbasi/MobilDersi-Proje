@@ -106,11 +106,17 @@ service cloud.firestore {
       return id is string && exists(/databases/$(database)/documents/$(col)/$(id))
         && get(/databases/$(database)/documents/$(col)/$(id)).data.get('isActive', false) == true;
     }
+    // Türkiye'yi kaba bir kutu olarak kapsar (istemcideki inTurkey ile aynı sınırlar).
+    function validGeo(g) {
+      return g is latlng
+        && g.latitude >= 35.8 && g.latitude <= 42.2
+        && g.longitude >= 25.6 && g.longitude <= 44.9;
+    }
     function validItemKeys(d) {
       return d.keys().hasOnly(['type', 'status', 'title', 'description', 'categoryId', 'categoryName',
           'districtId', 'districtName', 'neighborhoodId', 'eventDate', 'currentLocationNote', 'keywords',
           'photoCount', 'reportCount', 'rejectionReason', 'expiresAt', 'reviewedBy', 'createdBy',
-          'createdAt', 'updatedAt'])
+          'createdAt', 'updatedAt', 'location'])
         && d.keys().hasAll(['type', 'status', 'title', 'description', 'categoryId', 'categoryName',
           'districtId', 'districtName', 'eventDate', 'keywords', 'photoCount', 'reportCount',
           'expiresAt', 'createdBy', 'createdAt', 'updatedAt']);
@@ -123,6 +129,7 @@ service cloud.firestore {
         && (!('neighborhoodId' in d.keys())
             || exists(/databases/$(database)/documents/neighborhoods/$(d.neighborhoodId)))
         && (!('currentLocationNote' in d.keys()) || isStr(d.currentLocationNote, 0, 200))
+        && (!('location' in d.keys()) || validGeo(d.location))
         && d.eventDate is timestamp && d.eventDate <= request.time
         && d.eventDate >= request.time - duration.value(365, 'd')
         && d.keywords is list && d.keywords.size() <= 30
@@ -140,7 +147,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'title', 'description', 'categoryId', 'categoryName', 'districtId', 'districtName',
             'neighborhoodId', 'eventDate', 'currentLocationNote', 'keywords', 'expiresAt',
-            'status', 'updatedAt', 'rejectionReason'])
+            'status', 'updatedAt', 'rejectionReason', 'location', 'photoCount'])
         && request.resource.data.updatedAt == request.time
         && validItemKeys(request.resource.data) && validItemContent(request.resource.data);
     }
@@ -215,6 +222,31 @@ service cloud.firestore {
         && resource.data.status in ['pending', 'rejected'];
     }
 
+
+    // ---- İlan fotoğrafları (docs/prompts/photos.md §5) ----
+    function photoItem(pid) { return itemDoc(pid.split('_')[0]); }
+    function validPhoto(d, pid) {
+      return d.keys().hasOnly(['itemId', 'order', 'inlineData', 'sizeBytes', 'createdBy', 'createdAt'])
+        && d.keys().hasAll(['itemId', 'order', 'inlineData', 'sizeBytes', 'createdBy', 'createdAt'])
+        && d.itemId is string && d.order is int && d.order >= 0 && d.order <= 2
+        && pid == d.itemId + '_' + string(d.order)
+        && d.inlineData is string && d.inlineData.size() > 0 && d.inlineData.size() <= 410000
+        && d.sizeBytes is int && d.sizeBytes >= 1 && d.sizeBytes <= 307200
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+    match /item_photos/{pid} {
+      allow read: if photoItem(pid).status == 'active'
+        || (signedIn() && (photoItem(pid).createdBy == request.auth.uid || isModerator()));
+      allow create, update: if signedIn() && notBlocked()
+        && photoItem(pid).createdBy == request.auth.uid
+        && photoItem(pid).status in ['pending', 'rejected']
+        && validPhoto(request.resource.data, pid);
+      allow delete: if signedIn() && notBlocked()
+        && ((photoItem(pid).createdBy == request.auth.uid
+              && photoItem(pid).status in ['pending', 'rejected'])
+            || isModerator());
+    }
 
     // ---- Eşleşme, talep ve teslim (docs/prompts/claims-handover.md §4.1) ----
     // `viewer` bu koleksiyonların hiçbirini okuyamaz/yazamaz.
@@ -410,6 +442,40 @@ service cloud.firestore {
         && (participantPlans() || participantConfirms() || staffApprovesDirect()
             || staffCompletesHandover() || staffCancelsHandover());
       allow delete: if false;
+
+      // Teslimde süreli canlı konum (docs/prompts/location.md §6.2).
+      // Yalnız teslimin iki tarafı okur; moderatör/yönetici okuyamaz.
+      function isHandoverParticipant(hid) {
+        return request.auth.uid in get(/databases/$(database)/documents/handovers/$(hid)).data.participants;
+      }
+      function handoverScheduled(hid) {
+        return get(/databases/$(database)/documents/handovers/$(hid)).data.status == 'scheduled';
+      }
+      match /live_locations/{uid} {
+        allow read: if signedIn() && isHandoverParticipant(id);
+        allow create: if signedIn() && notBlocked() && request.auth.uid == uid
+          && isHandoverParticipant(id) && handoverScheduled(id)
+          && request.resource.data.keys().hasOnly(['uid', 'location', 'accuracy', 'startedAt', 'expiresAt', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['uid', 'location', 'accuracy', 'startedAt', 'expiresAt', 'updatedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.startedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.expiresAt is timestamp
+          && request.resource.data.expiresAt > request.time
+          && request.resource.data.expiresAt <= request.time + duration.value(60, 'm')
+          && validGeo(request.resource.data.location)
+          && request.resource.data.accuracy is number
+          && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 10000;
+        allow update: if signedIn() && notBlocked() && request.auth.uid == uid
+          && isHandoverParticipant(id) && handoverScheduled(id)
+          && resource.data.expiresAt > request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['location', 'accuracy', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && validGeo(request.resource.data.location)
+          && request.resource.data.accuracy is number
+          && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 10000;
+        allow delete: if signedIn() && request.auth.uid == uid && isHandoverParticipant(id);
+      }
     }
 
     // Varsayılan: açıkça izin verilmeyen her şey kapalı.
