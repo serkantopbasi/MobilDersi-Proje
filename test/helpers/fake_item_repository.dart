@@ -9,11 +9,13 @@ class FakeItemRepository implements ItemRepository {
     this.active = const [],
     this.mine = const [],
     this.pending = const [],
+    this.underReview = const [],
   });
 
   List<Item> active;
   List<Item> mine;
   List<Item> pending;
+  List<Item> underReview;
 
   bool streamError = false;
   Object? writeError;
@@ -44,6 +46,8 @@ class FakeItemRepository implements ItemRepository {
   Stream<List<Item>> watchActive() => _s(() => active);
   @override
   Stream<List<Item>> watchMine(String uid) => _s(() => mine);
+  @override
+  Stream<List<Item>> watchUnderReview() => _s(() => underReview);
   @override
   Stream<List<Item>> watchPending() => _s(() => pending);
 

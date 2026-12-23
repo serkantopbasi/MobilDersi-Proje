@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/items_provider.dart';
+import '../providers/reports_provider.dart';
 
 /// Giriş yapmış kullanıcı için ilan akışlarını açar; kullanıcı/yetki değişirse
 /// yeniden başlatır, ağaçtan kalkınca kapatır.
@@ -18,11 +19,13 @@ class ItemsScope extends StatefulWidget {
 
 class _ItemsScopeState extends State<ItemsScope> {
   late final ItemsProvider _items;
+  ReportsProvider? _reports;
 
   @override
   void initState() {
     super.initState();
     _items = context.read<ItemsProvider>();
+    _reports = context.read<ReportsProvider?>();
   }
 
   @override
@@ -31,6 +34,7 @@ class _ItemsScopeState extends State<ItemsScope> {
     final auth = context.watch<AuthProvider>();
     final profile = auth.profile;
     if (profile == null) {
+      _reports?.stop();
       // Misafir: yalnız yayındaki ilanlar. Giriş yapılıyorsa profil gelene dek bekle.
       if (auth.isGuest) _items.startGuest();
       return;
@@ -40,11 +44,13 @@ class _ItemsScopeState extends State<ItemsScope> {
     // Build sırasında bildirim göndermemek için start içinde notify yok; akışlar
     // ilk veriyi geldiğinde bildirir.
     _items.start(profile.uid, isStaff: staff);
+    _reports?.start(profile.uid, isStaff: staff);
   }
 
   @override
   void dispose() {
     _items.stop();
+    _reports?.stop();
     super.dispose();
   }
 

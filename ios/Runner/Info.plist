@@ -72,5 +72,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Sesli mesaj kaydedip talep sahibine gönderebilmek için mikrofon kullanılır.</string>
 </dict>
 </plist>

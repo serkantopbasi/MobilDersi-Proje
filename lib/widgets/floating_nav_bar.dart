@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 import '../core/role_access.dart';
+import 'notifications_source.dart';
 
 /// Yüzen, cam efektli alt gezinme çubuğu. Şartname:
 /// `docs/prompts/motion-navigation.md` §6.
@@ -90,10 +91,13 @@ class FloatingNavBar extends StatelessWidget {
                       NavigationDestination(
                         icon: t.id == AppTab.create
                             ? const _CreateIcon(bounce: false)
-                            : _NavIcon(t.icon, bounce: false),
+                            : _badged(t.id, _NavIcon(t.icon, bounce: false)),
                         selectedIcon: t.id == AppTab.create
                             ? const _CreateIcon(bounce: true)
-                            : _NavIcon(t.selectedIcon, bounce: true),
+                            : _badged(
+                                t.id,
+                                _NavIcon(t.selectedIcon, bounce: true),
+                              ),
                         label: t.label,
                       ),
                   ],
@@ -106,6 +110,9 @@ class FloatingNavBar extends StatelessWidget {
     );
   }
 }
+
+Widget _badged(AppTab tab, Widget icon) =>
+    tab == AppTab.notifications ? NotificationsBadge(child: icon) : icon;
 
 /// Seçilince 0.75 → 1 ölçeğinde sıçrayarak beliren ikon.
 class _Bounce extends StatelessWidget {

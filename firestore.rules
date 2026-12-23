@@ -200,6 +200,67 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/handovers/$(resource.data.matchedClaimId)).data.status == 'cancelled')
         );
     }
+    // ---- Şikayet (docs/modules/moderation.md) ----
+    function reportPath(itemId) {
+      return /databases/$(database)/documents/reports/$(itemId + '_' + request.auth.uid);
+    }
+    // Şikayet eden yalnız sayacı bir artırır; eşikte ilan incelemeye alınır.
+    function reporterFlagsItem(id) {
+      return canCreateItem()
+        && resource.data.status == 'active' && resource.data.createdBy != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reportCount', 'updatedAt'])
+        && request.resource.data.reportCount == resource.data.reportCount + 1
+        && request.resource.data.status
+            == (request.resource.data.reportCount >= 3 ? 'under_review' : 'active')
+        && request.resource.data.updatedAt == request.time
+        && !exists(reportPath(id)) && existsAfter(reportPath(id));
+    }
+    function staffResolvesReports() {
+      return isModerator() && resource.data.status in ['active', 'under_review']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.reviewedBy == request.auth.uid
+        && (
+          (request.resource.data.status == 'removed'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'reviewedBy', 'updatedAt']))
+          ||
+          (request.resource.data.status == 'active'
+            && request.resource.data.reportCount == 0
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'reportCount', 'reviewedBy', 'updatedAt']))
+        );
+    }
+    function validReportCreate(d, rid) {
+      return d.keys().hasOnly(['itemId', 'itemTitle', 'reason', 'details', 'status', 'createdBy', 'createdAt'])
+        && d.keys().hasAll(['itemId', 'itemTitle', 'reason', 'status', 'createdBy', 'createdAt'])
+        && rid == d.itemId + '_' + request.auth.uid
+        && d.createdBy == request.auth.uid
+        && d.status == 'open'
+        && d.createdAt == request.time
+        && d.reason in ['spam', 'fake', 'inappropriate', 'personal_data', 'other']
+        && (!('details' in d.keys()) || isStr(d.details, 1, 300))
+        && itemDoc(d.itemId).status == 'active'
+        && itemDoc(d.itemId).createdBy != request.auth.uid
+        && d.itemTitle == itemDoc(d.itemId).title
+        && getAfter(/databases/$(database)/documents/items/$(d.itemId)).data.reportCount
+            == itemDoc(d.itemId).reportCount + 1;
+    }
+    match /reports/{rid} {
+      // Kullanıcı yalnız kendi şikayet kimliğine bakabilir (yoksa da).
+      allow get: if signedIn()
+        && (isModerator() || rid.split('_')[1] == request.auth.uid);
+      allow list: if isModerator();
+      allow create: if canCreateItem() && validReportCreate(request.resource.data, rid);
+      allow update: if canWriteStaff() && resource.data.status == 'open'
+        && request.resource.data.status in ['upheld', 'dismissed']
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reviewedBy', 'updatedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /items/{id} {
       // Girişsiz (misafir) yalnız `active` ilanı okur; diğer durumlar sahibine ve ekibe.
       allow read: if resource.data.status == 'active'
@@ -216,7 +277,8 @@ service cloud.firestore {
         && !('reviewedBy' in request.resource.data.keys());
       allow update: if signedIn() && notBlocked()
         && (ownerEditsItem() || ownerClosesItem() || staffReviewsItem()
-          || staffMatchesItem(id) || staffClosesDelivery());
+          || staffMatchesItem(id) || staffClosesDelivery()
+          || reporterFlagsItem(id) || staffResolvesReports());
       allow delete: if signedIn() && notBlocked()
         && resource.data.createdBy == request.auth.uid
         && resource.data.status in ['pending', 'rejected'];
@@ -476,6 +538,108 @@ service cloud.firestore {
           && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 10000;
         allow delete: if signedIn() && request.auth.uid == uid && isHandoverParticipant(id);
       }
+    }
+
+    // ---- Mesajlaşma (docs/modules/messaging-notifications.md) ----
+    // Yalnız talebin iki tarafı okur; yazma yalnız onaylı ve teslimi açık talepte.
+    function claimPath(id) { return /databases/$(database)/documents/claims/$(id); }
+    function chatParty(id) {
+      return signedIn() && exists(claimPath(id))
+        && (get(claimPath(id)).data.claimantId == request.auth.uid
+          || get(claimPath(id)).data.itemOwnerId == request.auth.uid);
+    }
+    function chatOpen(id) {
+      return get(claimPath(id)).data.status == 'approved'
+        && (!exists(/databases/$(database)/documents/handovers/$(id))
+          || get(/databases/$(database)/documents/handovers/$(id)).data.status
+              in ['planning', 'scheduled']);
+    }
+    function chatPeer(id) {
+      return get(claimPath(id)).data.claimantId == request.auth.uid
+        ? get(claimPath(id)).data.itemOwnerId : get(claimPath(id)).data.claimantId;
+    }
+    function validConversationCreate(d, id) {
+      return d.keys().hasOnly(['claimId', 'itemId', 'itemTitle', 'participantIds', 'lastMessage',
+            'lastMessageAt', 'lastSenderId', 'unreadCount', 'readAt', 'createdAt'])
+        && d.keys().hasAll(['claimId', 'itemId', 'itemTitle', 'participantIds', 'lastMessage',
+            'lastMessageAt', 'lastSenderId', 'unreadCount', 'readAt', 'createdAt'])
+        && d.claimId == id
+        && d.itemId == get(claimPath(id)).data.itemId
+        && d.itemTitle == get(claimPath(id)).data.itemTitle
+        && d.participantIds == [get(claimPath(id)).data.itemOwnerId, get(claimPath(id)).data.claimantId]
+        && isStr(d.lastMessage, 1, 120)
+        && d.lastSenderId == request.auth.uid
+        && d.lastMessageAt == request.time && d.createdAt == request.time
+        && d.unreadCount.keys().hasOnly(d.participantIds)
+        && d.unreadCount[request.auth.uid] == 0 && d.unreadCount[chatPeer(id)] == 1
+        && d.readAt.keys().hasOnly([request.auth.uid])
+        && d.readAt[request.auth.uid] == request.time;
+    }
+    // Yeni mesaj: önizleme güncellenir, karşı tarafın sayacı 1 artar.
+    function conversationOnSend(id) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'unreadCount', 'readAt'])
+        && chatOpen(id)
+        && isStr(request.resource.data.lastMessage, 1, 120)
+        && request.resource.data.lastSenderId == request.auth.uid
+        && request.resource.data.lastMessageAt == request.time
+        && request.resource.data.unreadCount[request.auth.uid] == 0
+        && request.resource.data.unreadCount[chatPeer(id)]
+            == resource.data.unreadCount.get(chatPeer(id), 0) + 1
+        && request.resource.data.readAt.diff(resource.data.readAt).affectedKeys()
+            .hasOnly([request.auth.uid]);
+    }
+    // Okundu: yalnız kendi sayacı ve zamanı (salt okunur konuşmada da).
+    function conversationOnRead() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCount', 'readAt'])
+        && request.resource.data.unreadCount[request.auth.uid] == 0
+        && request.resource.data.unreadCount.diff(resource.data.unreadCount).affectedKeys()
+            .hasOnly([request.auth.uid])
+        && request.resource.data.readAt.diff(resource.data.readAt).affectedKeys()
+            .hasOnly([request.auth.uid])
+        && request.resource.data.readAt[request.auth.uid] == request.time;
+    }
+    // Yazı ya da sesli mesaj (base64, ≤ 60 sn).
+    function validMessageContent(d) {
+      return (d.type == 'text'
+          && d.keys().hasOnly(['senderId', 'type', 'text', 'createdAt'])
+          && d.keys().hasAll(['senderId', 'type', 'text', 'createdAt'])
+          && isStr(d.text, 1, 1000))
+        || (d.type == 'voice'
+          && d.keys().hasOnly(['senderId', 'type', 'inlineAudio', 'durationSec', 'createdAt'])
+          && d.keys().hasAll(['senderId', 'type', 'inlineAudio', 'durationSec', 'createdAt'])
+          && isStr(d.inlineAudio, 1, 450000)
+          && d.durationSec is int && d.durationSec >= 1 && d.durationSec <= 60);
+    }
+    match /conversations/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if chatParty(id) && notBlocked() && chatOpen(id)
+        && validConversationCreate(request.resource.data, id);
+      allow update: if chatParty(id) && notBlocked()
+        && (conversationOnSend(id) || conversationOnRead());
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if chatParty(id);
+        allow create: if chatParty(id) && notBlocked() && chatOpen(id)
+          && validMessageContent(request.resource.data)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/conversations/$(id)).data.lastSenderId
+              == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Okunan bildirim kimlikleri (messaging-notifications §7); yalnız sahibi.
+    match /notification_state/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && notBlocked()
+        && request.resource.data.keys().hasOnly(['readIds', 'updatedAt'])
+        && request.resource.data.readIds is list
+        && request.resource.data.readIds.size() <= 500
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
     }
 
     // Varsayılan: açıkça izin verilmeyen her şey kapalı.

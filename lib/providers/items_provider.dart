@@ -22,6 +22,7 @@ class ItemsProvider extends ChangeNotifier {
   List<Item> _active = const [];
   List<Item> myItems = const [];
   List<Item> _pending = const [];
+  List<Item> _underReview = const [];
 
   bool busy = false;
   String? error;
@@ -40,7 +41,7 @@ class ItemsProvider extends ChangeNotifier {
   // ----------------------------------------------------------------- yaşam döngüsü
 
   bool get loading =>
-      _started && _received.length < (_isStaff ? 3 : (_guest ? 1 : 2));
+      _started && _received.length < (_isStaff ? 4 : (_guest ? 1 : 2));
 
   /// Aynı parametrelerle tekrar çağrılırsa bir şey yapmaz; değişirse yeniden başlar.
   void start(String uid, {required bool isStaff}) {
@@ -52,6 +53,7 @@ class ItemsProvider extends ChangeNotifier {
     _listen('active', _repo.watchActive(), (l) => _active = l);
     _listen('mine', _repo.watchMine(uid), (l) => myItems = l);
     if (isStaff) {
+      _listen('review', _repo.watchUnderReview(), (l) => _underReview = l);
       _listen('pending', _repo.watchPending(), (l) {
         _pending = [...l]
           ..sort(
@@ -106,6 +108,7 @@ class ItemsProvider extends ChangeNotifier {
     _active = const [];
     myItems = const [];
     _pending = const [];
+    _underReview = const [];
     error = null;
     // Kullanıcı/oturum değişince önceki aramanın ve filtrelerin sızmaması için.
     query = '';
@@ -166,7 +169,7 @@ class ItemsProvider extends ChangeNotifier {
       myItems.where((i) => i.status == ItemStatus.pending).length;
 
   Item? byId(String id) {
-    for (final list in [myItems, _active, _pending]) {
+    for (final list in [myItems, _active, _pending, _underReview]) {
       for (final i in list) {
         if (i.id == id) return i;
       }

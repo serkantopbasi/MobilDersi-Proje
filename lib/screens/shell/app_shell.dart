@@ -4,16 +4,14 @@ import 'package:provider/provider.dart';
 import '../../core/role_access.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/app_theme.dart';
-import '../../widgets/coming_soon_screen.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/floating_nav_bar.dart';
 import '../admin/admin_hub_screen.dart';
-import '../claims/claims_screen.dart';
-import '../claims/match_suggestions_screen.dart';
 import '../home/dashboard_screen.dart';
 import '../items/item_form_screen.dart';
 import '../items/items_screen.dart';
 import '../moderation/moderation_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/profile_stub_screen.dart';
 
 /// Giriş sonrası kabuk: role göre alt gezinme çubuğu + sekme sayfaları.
@@ -51,24 +49,7 @@ class _AppShellState extends State<AppShell> {
         AppTab.profile => const ProfileStubScreen(),
         AppTab.items => const ItemsScreen(),
         AppTab.create => const ItemFormScreen(),
-        AppTab.notifications => ComingSoonScreen(
-          title: 'Bildirimler',
-          description: 'Bildirimler yakında',
-          icon: Icons.notifications_none_outlined,
-          hint: 'Talep kararları ve eşleşme önerileri burada anında görünecek.',
-          shortcuts: [
-            ComingSoonShortcut(
-              icon: Icons.assignment_outlined,
-              label: 'Talepler',
-              builder: (_) => const ClaimsScreen(),
-            ),
-            ComingSoonShortcut(
-              icon: Icons.link,
-              label: 'Eşleşme önerileri',
-              builder: (_) => const MatchSuggestionsScreen(),
-            ),
-          ],
-        ),
+        AppTab.notifications => const NotificationsScreen(),
         AppTab.moderation => const ModerationScreen(),
         AppTab.admin => const AdminHubScreen(),
       };

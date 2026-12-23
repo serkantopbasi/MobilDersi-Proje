@@ -8,11 +8,14 @@ import '../../providers/auth_provider.dart';
 import '../../providers/claims_provider.dart';
 import '../../providers/live_share_provider.dart';
 import '../../providers/reference_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/live_location_card.dart';
+import '../../widgets/review_card.dart';
 
 /// Teslim planı (S-16): yöntem, teslim noktası, zaman ve iki taraf onayı.
 class HandoverScreen extends StatefulWidget {
@@ -170,9 +173,7 @@ class _HandoverScreenState extends State<HandoverScreen>
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
-              Text(h.itemTitle, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 8),
-              HandoverStatusChip(h.status),
+              FadeSlideIn.staggered(0, child: _Header(h: h)),
               const SizedBox(height: AppSpacing.fieldGap),
               _StepStrip(status: h.status),
               if (claims.error != null) ...[
@@ -180,139 +181,165 @@ class _HandoverScreenState extends State<HandoverScreen>
                 ErrorBanner(message: claims.error!),
               ],
               const SizedBox(height: AppSpacing.fieldGap),
-              if (editable) ...[
-                SegmentedButton<HandoverMethod>(
-                  segments: [
-                    for (final m in HandoverMethod.values)
-                      ButtonSegment(
-                        value: m,
-                        label: Text(m.label, textAlign: TextAlign.center),
-                      ),
-                  ],
-                  selected: {_method},
-                  onSelectionChanged: busy
-                      ? null
-                      : (s) => setState(() => _method = s.first),
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                if (_method == HandoverMethod.dropOff) ...[
-                  DropdownButtonFormField<String?>(
-                    isExpanded: true,
-                    initialValue: _districtId,
-                    decoration: const InputDecoration(labelText: 'İlçe'),
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Tüm ilçeler'),
-                      ),
-                      for (final d in ref.districts.where((d) => d.isActive))
-                        DropdownMenuItem(value: d.id, child: Text(d.name)),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() => _districtId = v),
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: visiblePoints.any((p) => p.id == _pointId)
-                        ? _pointId
-                        : null,
-                    decoration: const InputDecoration(
-                      labelText: 'Teslim noktası',
+              ReviewCard(
+                icon: Icons.route_outlined,
+                title: 'Plan',
+                children: [
+                  if (editable) ...[
+                    SegmentedButton<HandoverMethod>(
+                      segments: [
+                        for (final m in HandoverMethod.values)
+                          ButtonSegment(
+                            value: m,
+                            label: Text(m.label, textAlign: TextAlign.center),
+                          ),
+                      ],
+                      selected: {_method},
+                      onSelectionChanged: busy
+                          ? null
+                          : (s) => setState(() => _method = s.first),
                     ),
-                    items: [
-                      for (final p in visiblePoints)
-                        DropdownMenuItem(
-                          value: p.id,
-                          child: Text(p.name, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: AppSpacing.fieldGap),
+                    if (_method == HandoverMethod.dropOff) ...[
+                      DropdownButtonFormField<String?>(
+                        isExpanded: true,
+                        initialValue: _districtId,
+                        decoration: const InputDecoration(labelText: 'İlçe'),
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Tüm ilçeler'),
+                          ),
+                          for (final d in ref.districts.where(
+                            (d) => d.isActive,
+                          ))
+                            DropdownMenuItem(value: d.id, child: Text(d.name)),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (v) => setState(() => _districtId = v),
+                      ),
+                      const SizedBox(height: AppSpacing.fieldGap),
+                      DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: visiblePoints.any((p) => p.id == _pointId)
+                            ? _pointId
+                            : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Teslim noktası',
                         ),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() => _pointId = v),
-                  ),
-                  if (visiblePoints.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        'Seçilebilir teslim noktası yok.',
-                        style: theme.textTheme.bodySmall,
+                        items: [
+                          for (final p in visiblePoints)
+                            DropdownMenuItem(
+                              value: p.id,
+                              child: Text(
+                                p.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (v) => setState(() => _pointId = v),
+                      ),
+                      for (final p in points)
+                        if (p.id == _pointId) _PointInfo(p),
+                      if (visiblePoints.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'Seçilebilir teslim noktası yok.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                    ] else
+                      const Text(
+                        'Doğrudan buluşma moderatör onayı gerektirir.',
+                      ),
+                    const SizedBox(height: AppSpacing.fieldGap),
+                    OutlinedButton.icon(
+                      onPressed: busy ? null : _pickWhen,
+                      icon: const Icon(Icons.event_outlined),
+                      label: Text(
+                        _when == null
+                            ? 'Tarih ve saat seç'
+                            : '${formatDate(_when!)} ${_two(_when!.hour)}:${_two(_when!.minute)}',
                       ),
                     ),
-                ] else
-                  const Text('Doğrudan buluşma moderatör onayı gerektirir.'),
-                const SizedBox(height: AppSpacing.fieldGap),
-                OutlinedButton.icon(
-                  onPressed: busy ? null : _pickWhen,
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(
-                    _when == null
-                        ? 'Tarih ve saat seç'
-                        : '${formatDate(_when!)} ${_two(_when!.hour)}:${_two(_when!.minute)}',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.toButton),
-                FilledButton(
-                  onPressed: busy ? null : () => _save(h, points),
-                  child: const Text('Planı kaydet'),
-                ),
-              ] else
-                _PlanSummary(h: h),
+                    const SizedBox(height: AppSpacing.toButton),
+                    FilledButton(
+                      onPressed: busy ? null : () => _save(h, points),
+                      child: const Text('Planı kaydet'),
+                    ),
+                  ] else ...[
+                    _PlanSummary(h: h),
+                    for (final p in points)
+                      if (p.id == h.dropOffPointId) _PointInfo(p),
+                  ],
+                ],
+              ),
               if (isParticipant && h.status == HandoverStatus.scheduled) ...[
                 const SizedBox(height: AppSpacing.fieldGap),
                 LiveLocationCard(handover: h),
               ],
-              const Divider(height: 32),
-              Text('Teslim onayları', style: theme.textTheme.titleMedium),
-              if (h.status == HandoverStatus.planning)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    'Onay için önce planı kaydedin.',
-                    style: theme.textTheme.bodySmall,
+              const SizedBox(height: AppSpacing.fieldGap),
+              ReviewCard(
+                icon: Icons.how_to_reg_outlined,
+                tone: ActionTone.accent,
+                title: 'Teslim onayları',
+                children: [
+                  if (h.status == HandoverStatus.planning)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Onay için önce planı kaydedin.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  _ConfirmTile(
+                    label: 'Bulan: eşyayı teslim ettim',
+                    value: h.finderConfirmed,
+                    enabled:
+                        !busy &&
+                        uid == h.finderId &&
+                        h.status == HandoverStatus.scheduled &&
+                        !h.finderConfirmed,
+                    onChanged: () =>
+                        context.read<ClaimsProvider>().confirmMine(h),
                   ),
-                ),
-              _ConfirmTile(
-                label: 'Bulan: eşyayı teslim ettim',
-                value: h.finderConfirmed,
-                enabled:
-                    !busy &&
-                    uid == h.finderId &&
-                    h.status == HandoverStatus.scheduled &&
-                    !h.finderConfirmed,
-                onChanged: () => context.read<ClaimsProvider>().confirmMine(h),
+                  _ConfirmTile(
+                    label: 'Sahibi: eşyayı teslim aldım',
+                    value: h.ownerConfirmed,
+                    enabled:
+                        !busy &&
+                        uid == h.ownerId &&
+                        h.status == HandoverStatus.scheduled &&
+                        !h.ownerConfirmed,
+                    onChanged: () =>
+                        context.read<ClaimsProvider>().confirmMine(h),
+                  ),
+                  if (h.method == HandoverMethod.direct &&
+                      h.status != HandoverStatus.cancelled)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        h.directApproved
+                            ? Icons.verified_outlined
+                            : Icons.hourglass_empty,
+                      ),
+                      title: Text(
+                        h.directApproved
+                            ? 'Buluşma moderatörce onaylandı'
+                            : 'Buluşma moderatör onayı bekliyor',
+                      ),
+                    ),
+                  if (h.status == HandoverStatus.completed)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Text('Teslim tamamlandı.'),
+                    ),
+                ],
               ),
-              _ConfirmTile(
-                label: 'Sahibi: eşyayı teslim aldım',
-                value: h.ownerConfirmed,
-                enabled:
-                    !busy &&
-                    uid == h.ownerId &&
-                    h.status == HandoverStatus.scheduled &&
-                    !h.ownerConfirmed,
-                onChanged: () => context.read<ClaimsProvider>().confirmMine(h),
-              ),
-              if (h.method == HandoverMethod.direct &&
-                  h.status != HandoverStatus.cancelled)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    h.directApproved
-                        ? Icons.verified_outlined
-                        : Icons.hourglass_empty,
-                  ),
-                  title: Text(
-                    h.directApproved
-                        ? 'Buluşma moderatörce onaylandı'
-                        : 'Buluşma moderatör onayı bekliyor',
-                  ),
-                ),
-              if (h.status == HandoverStatus.completed)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Text('Teslim tamamlandı.'),
-                ),
             ],
           ),
         ),
@@ -331,16 +358,20 @@ class _PlanSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (h.method == null) {
-      return const Text('Henüz plan yapılmadı.');
+      return const InfoRow(Icons.hourglass_empty, 'Henüz plan yapılmadı.');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Yöntem: ${h.method!.label}'),
+        InfoRow(Icons.swap_horiz, 'Yöntem: ${h.method!.label}'),
         if (h.dropOffPointName != null)
-          Text('Teslim noktası: ${h.dropOffPointName}'),
+          InfoRow(
+            Icons.place_outlined,
+            'Teslim noktası: ${h.dropOffPointName}',
+          ),
         if (h.scheduledAt != null)
-          Text(
+          InfoRow(
+            Icons.event_outlined,
             'Zaman: ${formatDate(h.scheduledAt!)} ${_two(h.scheduledAt!.hour)}:${_two(h.scheduledAt!.minute)}',
           ),
       ],
@@ -371,6 +402,74 @@ class _ConfirmTile extends StatelessWidget {
   );
 }
 
+/// Eşya adı ve durum: renkli başlık kartı.
+class _Header extends StatelessWidget {
+  const _Header({required this.h});
+
+  final Handover h;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            base,
+            Color.alphaBlend(Colors.black.withValues(alpha: 0.22), base),
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: base.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            h.itemTitle,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          HandoverStatusChip(h.status),
+        ],
+      ),
+    );
+  }
+}
+
+/// Teslim noktasının kayıtlı konum bilgisi.
+class _PointInfo extends StatelessWidget {
+  const _PointInfo(this.point);
+
+  final DropOffPoint point;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      children: [
+        InfoRow(Icons.map_outlined, point.address),
+        if (point.workingHours?.isNotEmpty ?? false)
+          InfoRow(Icons.schedule, point.workingHours!),
+        if (point.phone?.isNotEmpty ?? false)
+          InfoRow(Icons.call_outlined, point.phone!),
+      ],
+    ),
+  );
+}
+
 /// Planlanıyor → Planlandı → Tamamlandı şeridi (iptal ayrı rozetle gösterilir).
 class _StepStrip extends StatelessWidget {
   const _StepStrip({required this.status});
@@ -392,11 +491,20 @@ class _StepStrip extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                Icon(
-                  i <= current
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked,
-                  color: i <= current ? scheme.primary : scheme.outline,
+                // Adımlar arasındaki çizgi, ikonun iki yanında.
+                Row(
+                  children: [
+                    Expanded(child: _line(scheme, i > 0, i <= current)),
+                    Icon(
+                      i <= current
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: i <= current ? scheme.primary : scheme.outline,
+                    ),
+                    Expanded(
+                      child: _line(scheme, i < steps.length - 1, i < current),
+                    ),
+                  ],
                 ),
                 Text(
                   steps[i].label,
@@ -410,4 +518,13 @@ class _StepStrip extends StatelessWidget {
       ],
     );
   }
+
+  Widget _line(ColorScheme s, bool visible, bool done) => Container(
+    height: 3,
+    color: !visible
+        ? Colors.transparent
+        : done
+        ? s.primary
+        : s.outlineVariant,
+  );
 }

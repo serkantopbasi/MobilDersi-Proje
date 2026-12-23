@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/messages_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/section_header.dart';
 import '../claims/claims_screen.dart';
 import '../items/my_items_screen.dart';
+import '../messages/conversations_screen.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
 /// avatar, ad, e-posta, rol ve çıkış.
@@ -19,6 +21,7 @@ class ProfileStubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final profile = auth.profile;
+    final unread = context.watch<MessagesProvider?>()?.totalUnread ?? 0;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Scaffold(
@@ -141,6 +144,22 @@ class ProfileStubScreen extends StatelessWidget {
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) => const MyItemsScreen(),
+                                  ),
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: Icon(
+                                  Icons.forum_outlined,
+                                  color: scheme.primary,
+                                ),
+                                title: const Text('Mesajlar'),
+                                trailing: unread > 0
+                                    ? Badge.count(count: unread)
+                                    : const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const ConversationsScreen(),
                                   ),
                                 ),
                               ),

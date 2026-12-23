@@ -64,7 +64,9 @@ class LiveLocationCard extends StatelessWidget {
               children: [
                 Icon(Icons.share_location, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text('Canlı konum', style: theme.textTheme.titleMedium),
+                Flexible(
+                  child: Text('Canlı konum', style: theme.textTheme.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 8),

@@ -195,7 +195,11 @@ Belge kimliği = `claimId` (talep başına bir konuşma).
 | `createdAt`* | ts | |
 İçerik değiştirilemez/silinemez; **tek izinli güncelleme** `readBy`'a kendi uid'ini eklemektir (okundu bilgisi).
 
+*Uygulama notu (2026-12-23, M-1):* `conversations` alanları `itemTitle`, `lastSenderId`, `readAt{uid:ts}` ile genişledi; `isArchived` ve `messages.readBy` kullanılmıyor; `type` `text` veya (M-3) `voice`; ses `inlineAudio` base64 (≤ 450 000 karakter), `voicePath` kullanılmıyor. Ayrıntı: `modules/messaging-notifications.md` §2–3.
+
 ### 3.14 `notifications`
+*Uygulama notu (2026-12-23, M-2):* bu koleksiyon **kullanılmıyor**; bildirimler istemcide mevcut kayıtlardan üretilir, yalnız okunan kimlikler `notification_state/{uid}` içinde tutulur (`modules/messaging-notifications.md` §7).
+
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `userId`* | ref | alıcı |
@@ -216,10 +220,11 @@ Belge kimliği `"{userId}_{itemId}"`.
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `itemId`* | ref | |
+| `itemTitle`* | str | kuyrukta göstermek için kopya (kuralda ilanla eşitlenir) |
 | `reason`* | str | `spam` \| `fake` \| `inappropriate` \| `personal_data` \| `other` |
 | `details` | str | ≤ 300 |
 | `status`* | str | `open` \| `upheld` \| `dismissed` |
-| `reviewedBy`, `reviewNote` | ref, str | |
+| `reviewedBy`, `updatedAt` | ref, ts | karar verilince |
 | `createdBy`*, `createdAt`* | ref, ts | |
 Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ilanı **bir kez** şikayet eder (sayaç şişirilemez).
 

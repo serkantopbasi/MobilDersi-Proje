@@ -181,8 +181,8 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 2 | `navigation-dashboard.md` | rol bazlı menü, ana sayfa |
 | 3 | `reference-data.md` | kategori, ilçe, mahalle, teslim noktası (okuma + yönetici yönetimi), `role_permissions` |
 | 4 | `items.md` | US-10…15 |
-| 5 | `claims-handover.md` ✔ (kod + test; kurallar yayınlanmadı) | US-20…24 |
-| 6 | `messaging-notifications.md` | US-25, US-30 |
+| 5 | `claims-handover.md` ✔ (kod + test; kurallar yayınlandı) | US-20…24 |
+| 6 | `messaging-notifications.md` — M-1 yazılı mesaj ✔ (kurallar yayınlandı) | US-25, US-26, US-27, US-30 ✔ (US-26 cihazda denenmedi) |
 | 7 | `moderation.md` | US-40…43 |
 | 8 | `admin.md` | US-50…55 |
 | 9 | `profile-settings.md` | US-04, ayarlar |

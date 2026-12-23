@@ -45,7 +45,7 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 | S-05 | Ana sayfa / panel (hero + arama, canlı istatistik şeridi, role göre hızlı işlemler, son ilanlar, nasıl çalışır; ayrıntı `prompts/home-redesign.md`) | U V M A | items, claims, notifications | navigation-dashboard | geçici ✔ |
 | S-06 | İlan listesi (hap Kayıp/Bulunan sekmeleri, arama, filtre çipleri; canlı tür renkleri — `prompts/items-redesign.md`) ✔ | U V M A | items, categories, districts | items | ✔ |
 | S-07 | İlan detayı (durum, bilgiler; sahip/moderatör eylemleri ✔; talep/şikayet/favori sonra) | U V M A | items, claims, matches | items | ✔ |
-| S-08 | Bildirimler | U V M A | notifications | messaging-notifications | — |
+| S-08 ✔ | Bildirimler (okunmamış, tümünü okundu, alt çubuk rozeti) | U M A | mevcut kayıtlar + notification_state | messaging-notifications |
 | S-09 | Profil ve ayarlar (ad, ilçe, telefon izni, çıkış) | U V M A | users | profile-settings | — |
 
 ### Kullanıcı (`user`, ve üst roller)

@@ -9,14 +9,20 @@ import 'package:mobil_ders_projesi/core/geo.dart';
 import 'package:mobil_ders_projesi/providers/items_provider.dart';
 import 'package:mobil_ders_projesi/providers/live_share_provider.dart';
 import 'package:mobil_ders_projesi/providers/location_provider.dart';
+import 'package:mobil_ders_projesi/providers/messages_provider.dart';
+import 'package:mobil_ders_projesi/providers/notifications_provider.dart';
 import 'package:mobil_ders_projesi/providers/photo_provider.dart';
 import 'package:mobil_ders_projesi/providers/reference_provider.dart';
+import 'package:mobil_ders_projesi/providers/reports_provider.dart';
+import 'package:mobil_ders_projesi/services/voice_service.dart';
 import 'package:provider/provider.dart';
 
 import 'fake_auth_provider.dart';
+import 'fake_chat_repository.dart';
 import 'fake_claim_repositories.dart';
 import 'fake_item_repository.dart';
 import 'fake_location.dart';
+import 'fake_notification_repository.dart';
 import 'fake_photos.dart';
 import 'fake_reference_repository.dart';
 
@@ -73,16 +79,28 @@ Widget wrapRef(Widget home, FakeAuthProvider auth, ReferenceProvider ref,
 /// Üç sağlayıcıyla da sarar (oturum, referans veri, ilan). Verilmeyenler boş sahtelerdir;
 /// akışlar `start()` çağrılmadıkça açılmaz.
 Widget wrapAll(Widget home, FakeAuthProvider auth,
-    {ReferenceProvider? ref,
+    {ReportsProvider? reports,
+    ReferenceProvider? ref,
     ItemsProvider? items,
     ClaimsProvider? claims,
     LocationProvider? location,
     LiveShareProvider? live,
     PhotoProvider? photos,
+    MessagesProvider? messages,
+    VoiceRecorder? recorder,
+    VoicePlayer? player,
+    NotificationsProvider? notifications,
     double textScale = 1}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<AuthProvider>.value(value: auth),
+      Provider<VoiceRecorder?>.value(value: recorder),
+      ChangeNotifierProvider<VoicePlayer?>.value(value: player),
+      ChangeNotifierProvider<NotificationsProvider>.value(
+          value: notifications ??
+              NotificationsProvider(FakeNotificationRepository())),
+      ChangeNotifierProvider<MessagesProvider>.value(
+          value: messages ?? MessagesProvider(FakeChatRepository())),
       ChangeNotifierProvider<ReferenceProvider>.value(
           value: ref ?? ReferenceProvider(FakeReferenceRepository())),
       ChangeNotifierProvider<ItemsProvider>.value(
@@ -91,6 +109,8 @@ Widget wrapAll(Widget home, FakeAuthProvider auth,
           value: claims ??
               ClaimsProvider(FakeClaimRepository(), FakeMatchRepository(),
                   FakeHandoverRepository())),
+      if (reports != null)
+        ChangeNotifierProvider<ReportsProvider>.value(value: reports),
       ChangeNotifierProvider<PhotoProvider>.value(
           value: photos ?? PhotoProvider(FakePhotoRepository(), FakePhotoPicker())),
       ChangeNotifierProvider<LocationProvider>.value(

@@ -13,6 +13,7 @@ import '../claims/claim_form_screen.dart';
 import '../claims/claims_screen.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
+import '../../providers/reports_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
@@ -22,6 +23,7 @@ import '../../widgets/item_location_block.dart';
 import '../../widgets/item_photo_gallery.dart';
 import '../../widgets/status_chip.dart';
 import 'item_form_screen.dart';
+import 'report_dialog.dart';
 
 /// İlan detayı (S-07). Eylemler role ve duruma göre gösterilir;
 /// gerçek yetki `firestore.rules` içindedir.
@@ -68,6 +70,14 @@ class ItemDetailScreen extends StatelessWidget {
         item.status == ItemStatus.active &&
         !expired &&
         myClaim == null;
+
+    final reports = context.read<ReportsProvider?>();
+    final canReport =
+        reports != null &&
+        profile != null &&
+        profile.role != UserRole.viewer &&
+        !isOwner &&
+        item.status == ItemStatus.active;
 
     final actions = <Widget>[
       if (guest &&
@@ -153,6 +163,12 @@ class ItemDetailScreen extends StatelessWidget {
           label: const Text('Reddet'),
         ),
       ],
+      if (canReport)
+        TextButton.icon(
+          onPressed: () => showReportDialog(context, reports, item.id),
+          icon: const Icon(Icons.flag_outlined),
+          label: const Text('Şikayet et'),
+        ),
     ];
 
     return Scaffold(
@@ -262,10 +278,12 @@ class ItemDetailScreen extends StatelessWidget {
                               color: theme.colorScheme.primary,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Açıklama',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
+                            Flexible(
+                              child: Text(
+                                'Açıklama',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ],

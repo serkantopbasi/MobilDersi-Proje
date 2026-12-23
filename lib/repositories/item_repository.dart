@@ -8,6 +8,9 @@ abstract class ItemRepository {
   Stream<List<Item>> watchMine(String uid);
   Stream<List<Item>> watchPending();
 
+  /// Şikayet eşiğine ulaşıp incelemeye alınanlar (yalnız ekip).
+  Stream<List<Item>> watchUnderReview();
+
   /// Yeni ilanın kimliğini döndürür. Durum her zaman `pending`.
   Future<String> create(
     ItemDraft d,
@@ -55,6 +58,10 @@ class FirestoreItemRepository implements ItemRepository {
         .where('createdBy', isEqualTo: uid)
         .orderBy('createdAt', descending: true),
   );
+
+  @override
+  Stream<List<Item>> watchUnderReview() =>
+      _map(_col.where('status', isEqualTo: ItemStatus.underReview.value));
 
   @override
   Stream<List<Item>> watchPending() => _map(

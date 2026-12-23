@@ -6,12 +6,15 @@ import '../../models/app_user.dart';
 import '../../providers/claims_provider.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
+import '../../providers/reports_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/role_guard.dart';
 import '../items/item_detail_screen.dart';
 import 'claim_review_tabs.dart';
+import 'report_review_tab.dart';
 
 /// Moderasyon: İlanlar (S-21, en eski önce) · Talepler · Eşleşmeler · Teslimler (S-22/S-23).
 class ModerationScreen extends StatelessWidget {
@@ -40,9 +43,10 @@ class _Hub extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = context.watch<ItemsProvider>();
     final claims = context.watch<ClaimsProvider>();
+    final reports = context.watch<ReportsProvider?>();
     String label(String t, int n) => n > 0 ? '$t ($n)' : t;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text('Moderasyon (${items.pendingItems.length})'),
@@ -53,6 +57,7 @@ class _Hub extends StatelessWidget {
               Tab(text: label('Talepler', claims.pendingClaims.length)),
               Tab(text: label('Eşleşmeler', claims.suggestedMatches.length)),
               Tab(text: label('Teslimler', claims.openHandovers.length)),
+              Tab(text: label('Şikayetler', reports?.grouped.length ?? 0)),
             ],
           ),
         ),
@@ -62,6 +67,7 @@ class _Hub extends StatelessWidget {
             ClaimReviewTab(),
             MatchReviewTab(),
             HandoverReviewTab(),
+            ReportReviewTab(),
           ],
         ),
       ),
@@ -103,14 +109,18 @@ class _Queue extends StatelessWidget {
       body = ListView(
         padding: const EdgeInsets.all(AppSpacing.fieldGap),
         children: [
-          for (final i in items.pendingItems)
-            ItemCard(
-              item: i,
-              showStatus: true,
-              categoryIconKey: ref.categoryIconKey(i.categoryId),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ItemDetailScreen(itemId: i.id),
+          for (final (n, i) in items.pendingItems.indexed)
+            FadeSlideIn.staggered(
+              n,
+              key: ValueKey(i.id),
+              child: ItemCard(
+                item: i,
+                showStatus: true,
+                categoryIconKey: ref.categoryIconKey(i.categoryId),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ItemDetailScreen(itemId: i.id),
+                  ),
                 ),
               ),
             ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mobil_ders_projesi/widgets/coming_soon_screen.dart';
 import 'package:mobil_ders_projesi/screens/profile/profile_stub_screen.dart';
 import 'helpers/fake_claim_repositories.dart';
 import 'package:mobil_ders_projesi/widgets/action_tile.dart';
@@ -736,90 +735,6 @@ void main() {
     ]) {
       testWidgets('U-27 taşma yok $size ×$scale', (t) async {
         await pumpProfile(t, UserRole.admin, scale: scale, size: size);
-        expect(t.takeException(), isNull);
-      });
-    }
-  });
-
-  group('Adım 7 — Bildirimler (yer tutucu)', () {
-    Future<void> pumpSoon(
-      WidgetTester t,
-      Widget w, {
-      double scale = 1,
-      Size size = const Size(800, 2400),
-    }) async {
-      t.view.physicalSize = size;
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      final claims = ClaimsProvider(
-        FakeClaimRepository(),
-        FakeMatchRepository(),
-        FakeHandoverRepository(),
-      )..start('u2', isStaff: false);
-      await t.pumpWidget(
-        wrapAll(
-          w,
-          FakeAuthProvider()
-            ..profile = testUser(role: UserRole.user, uid: 'u2'),
-          claims: claims,
-          textScale: scale,
-        ),
-      );
-      await t.pumpAndSettle();
-    }
-
-    ComingSoonScreen notif() => ComingSoonScreen(
-      title: 'Bildirimler',
-      description: 'Bildirimler yakında',
-      icon: Icons.notifications_none_outlined,
-      hint: 'İpucu metni.',
-      shortcuts: [
-        ComingSoonShortcut(
-          icon: Icons.assignment_outlined,
-          label: 'Talepler',
-          builder: (_) => const ClaimsScreen(),
-        ),
-        ComingSoonShortcut(
-          icon: Icons.link,
-          label: 'Eşleşme önerileri',
-          builder: (_) => const MatchSuggestionsScreen(),
-        ),
-      ],
-    );
-
-    testWidgets('U-28 sabit metinler, ikon ve ipucu', (t) async {
-      await pumpSoon(t, notif());
-      expect(find.text('Bildirimler yakında'), findsOneWidget);
-      expect(
-        find.text('Bu bölüm bir sonraki sürümde eklenecek.'),
-        findsOneWidget,
-      );
-      expect(find.text('İpucu metni.'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_none_outlined), findsOneWidget);
-    });
-
-    testWidgets('U-29 kısayol ilgili sayfayı açar', (t) async {
-      await pumpSoon(t, notif());
-      await t.tap(find.text('Eşleşme önerileri'));
-      await t.pumpAndSettle();
-      expect(find.byType(MatchSuggestionsScreen), findsOneWidget);
-    });
-
-    testWidgets('U-30 kısayolsuz kullanımda kısayol bölümü yok', (t) async {
-      await pumpSoon(
-        t,
-        const ComingSoonScreen(title: 'X', description: 'X yakında'),
-      );
-      expect(find.text('Şimdilik buradan takip edebilirsin'), findsNothing);
-      expect(find.text('X yakında'), findsOneWidget);
-    });
-
-    for (final (size, scale) in [
-      (const Size(320, 568), 1.0),
-      (const Size(360, 640), 2.0),
-    ]) {
-      testWidgets('U-31 taşma yok $size ×$scale', (t) async {
-        await pumpSoon(t, notif(), scale: scale, size: size);
         expect(t.takeException(), isNull);
       });
     }

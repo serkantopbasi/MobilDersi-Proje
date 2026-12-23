@@ -8,23 +8,31 @@ import 'providers/claims_provider.dart';
 import 'providers/items_provider.dart';
 import 'providers/live_share_provider.dart';
 import 'providers/location_provider.dart';
+import 'providers/messages_provider.dart';
+import 'providers/notifications_provider.dart';
 import 'providers/photo_provider.dart';
 import 'providers/reference_provider.dart';
+import 'providers/reports_provider.dart';
+import 'repositories/chat_repository.dart';
 import 'repositories/claim_repository.dart';
 import 'repositories/handover_repository.dart';
 import 'repositories/item_repository.dart';
 import 'repositories/live_location_repository.dart';
 import 'repositories/match_repository.dart';
+import 'repositories/notification_repository.dart';
 import 'repositories/photo_repository.dart';
 import 'repositories/reference_repository.dart';
+import 'repositories/report_repository.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'services/location_service.dart';
 import 'services/photo_picker.dart';
+import 'services/voice_service.dart';
 import 'widgets/claims_scope.dart';
 import 'widgets/items_scope.dart';
+import 'widgets/messages_scope.dart';
 import 'widgets/reference_scope.dart';
 
 Future<void> main() async {
@@ -48,6 +56,9 @@ class MyApp extends StatelessWidget {
           create: (_) => ItemsProvider(FirestoreItemRepository()),
         ),
         ChangeNotifierProvider(
+          create: (_) => ReportsProvider(FirestoreReportRepository()),
+        ),
+        ChangeNotifierProvider(
           create: (_) => PhotoProvider(
             FirestorePhotoRepository(),
             ImagePickerPhotoPicker(),
@@ -61,6 +72,15 @@ class MyApp extends StatelessWidget {
             FirestoreLiveLocationRepository(),
             const GeolocatorLocationService(),
           ),
+        ),
+        Provider<VoiceRecorder>(create: (_) => RecordVoiceRecorder()),
+        ChangeNotifierProvider<VoicePlayer>(create: (_) => AudioVoicePlayer()),
+        ChangeNotifierProvider(
+          create: (_) => MessagesProvider(FirestoreChatRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              NotificationsProvider(FirestoreNotificationRepository()),
         ),
         ChangeNotifierProvider(
           create: (_) => ClaimsProvider(
@@ -110,7 +130,9 @@ class _StartupGateState extends State<StartupGate> {
       duration: const Duration(milliseconds: 300),
       child: _splashDone
           ? KeyedSubtree(
-              key: const ValueKey('home'), child: widget.homeBuilder(context))
+              key: const ValueKey('home'),
+              child: widget.homeBuilder(context),
+            )
           : SplashScreen(
               key: const ValueKey('splash'),
               duration: widget.splashDuration,
@@ -159,7 +181,9 @@ class _AuthGateState extends State<AuthGate> {
     // Misafir ve oturumlu kullanıcı aynı ağaç yapısını paylaşır: kapsamların
     // durumu giriş/çıkışta korunur, yalnız akışlar yeniden kurulur.
     return const ReferenceScope(
-      child: ItemsScope(child: ClaimsScope(child: AppShell())),
+      child: ItemsScope(
+        child: ClaimsScope(child: MessagesScope(child: AppShell())),
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
+import '../messages/chat_screen.dart';
 import 'handover_screen.dart';
 
 /// Taleplerim ve gelen talepler (S-15).
@@ -221,6 +222,16 @@ class _ClaimCard extends StatelessWidget {
                   OutlinedButton(
                     onPressed: busy ? null : () => _note(context),
                     child: const Text('Not yaz'),
+                  ),
+                if (claim.status == ClaimStatus.approved)
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatScreen(claimId: claim.id),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: const Text('Mesaj'),
                   ),
                 if (claim.status == ClaimStatus.approved)
                   FilledButton(
