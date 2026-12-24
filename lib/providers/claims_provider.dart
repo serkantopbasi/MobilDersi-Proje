@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../core/claim_validators.dart';
 import '../core/data_errors.dart';
 import '../core/match_scoring.dart';
+import '../models/app_settings.dart';
 import '../models/claim_models.dart';
 import '../models/item.dart';
 import '../models/reference_models.dart';
@@ -22,7 +23,11 @@ class ClaimsProvider extends ChangeNotifier {
     this._matches,
     this._handovers, {
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    AppSettings Function()? settings,
+  }) : _now = now ?? DateTime.now,
+       _settings = settings ?? AppSettings.new;
+
+  final AppSettings Function() _settings;
 
   final ClaimRepository _claims;
   final MatchRepository _matches;
@@ -400,7 +405,7 @@ class ClaimsProvider extends ChangeNotifier {
         final lost = approved.type == ItemType.lost ? approved : other;
         final found = approved.type == ItemType.found ? approved : other;
         final score = scoreMatch(lost, found);
-        if (score >= matchThreshold) {
+        if (score >= _settings()[SettingKey.matchMinScore]) {
           out.add(
             MatchSuggestion(
               lost: lost,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
-import '../../core/item_validators.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../models/item.dart';
@@ -60,7 +59,8 @@ class MyItemsScreen extends StatelessWidget {
           .length;
       final pending = items.myPendingCount;
       final other = items.myItems.length - active - pending;
-      final full = pending >= maxPendingItems;
+      final limit = items.maxPending;
+      final full = pending >= limit;
       final scheme = Theme.of(context).colorScheme;
       body = ListView(
         padding: const EdgeInsets.all(AppSpacing.fieldGap),
@@ -109,7 +109,7 @@ class MyItemsScreen extends StatelessWidget {
                       runSpacing: 2,
                       children: [
                         Text(
-                          'Onay bekleyen: $pending/$maxPendingItems',
+                          'Onay bekleyen: $pending/$limit',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         if (full)
@@ -126,7 +126,7 @@ class MyItemsScreen extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
-                        value: pending / maxPendingItems,
+                        value: (pending / limit).clamp(0, 1),
                         minHeight: 8,
                         color: full ? scheme.error : scheme.tertiary,
                         backgroundColor: scheme.surfaceContainerHighest,

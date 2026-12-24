@@ -5,6 +5,9 @@ import '../models/app_user.dart';
 /// Alt gezinme çubuğundaki sekme kimlikleri.
 enum AppTab { home, items, create, notifications, profile, moderation, admin }
 
+/// Yöneticinin rol bazında kapatabildiği menüler; diğerleri hep açıktır.
+const optionalTabs = {AppTab.create, AppTab.notifications, AppTab.moderation};
+
 /// Bir sekmenin görünümü (etiket + ikonlar).
 class AppDestination {
   const AppDestination(this.id, this.label, this.icon, this.selectedIcon);

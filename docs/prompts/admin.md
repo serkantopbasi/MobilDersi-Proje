@@ -15,3 +15,9 @@ Kullanıcı: "Kaldığımız yerden devam edelim şimdi" (modül planında sıra
 | 2026-12-24 | **A-1 kuralı yayınlandı:** kullanıcı onayıyla (`users` güncelleme, `audit_logs`); canlıda rol değiştirme ve engelleme denenmedi. |
 | 2026-12-24 | **A-2 (kullanıcı: "A-2'ye geç"):** `AuditLog` modeli, depo, sağlayıcı ve İşlem günlüğü ekranı; kural değişikliği yok. |
 | 2026-12-24 | **Test:** `test/audit_log_test.dart` (A-T8…T11); tüm testler 605 geçti. |
+| 2026-12-24 | **A-3 (kullanıcı: "A-3'e geç"):** `AppSettings`, depo, sağlayıcı, Ayarlar ekranı; süre/sınır/puan/eşik koddaki sabitler yerine ayardan okunur; `app_settings` kuralı ve şikayet eşiği kurala bağlandı. |
+| 2026-12-24 | **Test:** `test/settings_test.dart` (A-T12…T17). Kurallar yalnız derlendi, yayınlanmadı. |
+| 2026-12-24 | **A-3 kuralı yayınlandı:** kullanıcı onayıyla (`app_settings`, şikayet eşiği, günlükte `settings.update`); canlıda denenmedi. |
+| 2026-12-24 | **A-4 (kullanıcı: "A-4'e geç"):** rol bazında menü görünürlüğü (`role_permissions`), yetki özeti, `role.update` günlüğü; `06` güncellendi. |
+| 2026-12-24 | **Test:** `test/roles_test.dart` (A-T18…T21). Kurallar yalnız derlendi, yayınlanmadı. |
+| 2026-12-24 | **A-4 kuralı yayınlandı:** kullanıcı onayıyla (`role_permissions`, günlükte `role.update`); canlıda denenmedi. |

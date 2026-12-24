@@ -130,6 +130,8 @@ class _LogCard extends StatelessWidget {
       icon: switch (entry.action) {
         'user.block' => Icons.block,
         'user.unblock' => Icons.lock_open_outlined,
+        'settings.update' => Icons.settings_outlined,
+        'role.update' => Icons.admin_panel_settings_outlined,
         _ => Icons.badge_outlined,
       },
       tone: entry.action == 'user.block'
@@ -140,7 +142,8 @@ class _LogCard extends StatelessWidget {
           ? 'Kaydediliyor…'
           : '${formatDate(at)} ${clockOf(at)}',
       children: [
-        InfoRow(Icons.person_outline, 'Hesap: ${log.nameOf(entry.targetId)}'),
+        if (entry.action.startsWith('user.'))
+          InfoRow(Icons.person_outline, 'Hesap: ${log.nameOf(entry.targetId)}'),
         if (entry.change != null) InfoRow(Icons.swap_horiz, entry.change!),
         InfoRow(
           Icons.admin_panel_settings_outlined,

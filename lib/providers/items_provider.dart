@@ -6,14 +6,26 @@ import '../core/data_errors.dart';
 import '../core/item_validators.dart';
 import '../core/keywords.dart';
 import '../core/turkish.dart';
+import '../models/app_settings.dart';
 import '../models/item.dart';
 import '../repositories/item_repository.dart';
 
 /// İlan listeleri, filtre durumu ve ilan işlemleri.
 /// Şartname: docs/prompts/items.md §5.
 class ItemsProvider extends ChangeNotifier {
-  ItemsProvider(this._repo, {DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  ItemsProvider(
+    this._repo, {
+    DateTime Function()? now,
+    AppSettings Function()? settings,
+  }) : _now = now ?? DateTime.now,
+       _settings = settings ?? AppSettings.new;
+
+  final AppSettings Function() _settings;
+
+  /// Yönetici ayarından gelen sınır ve süre.
+  int get maxPending => _settings()[SettingKey.maxPendingItems];
+  Duration get _validity =>
+      Duration(days: _settings()[SettingKey.itemValidityDays]);
 
   final ItemRepository _repo;
   final DateTime Function() _now;
@@ -261,9 +273,9 @@ class ItemsProvider extends ChangeNotifier {
     if (busy) return false;
     final problem = _checkDraft(d);
     if (problem != null) return _fail(problem);
-    if (myPendingCount >= maxPendingItems) {
+    if (myPendingCount >= maxPending) {
       return _fail(
-        'En fazla $maxPendingItems onay bekleyen ilanınız olabilir.',
+        'En fazla $maxPending onay bekleyen ilanınız olabilir.',
       );
     }
     lastCreatedId = null;
@@ -272,7 +284,7 @@ class ItemsProvider extends ChangeNotifier {
         d,
         uid,
         keywords: buildKeywords(d.title, d.description),
-        expiresAt: _now().add(const Duration(days: itemValidityDays)),
+        expiresAt: _now().add(_validity),
       );
     });
   }
@@ -286,7 +298,7 @@ class ItemsProvider extends ChangeNotifier {
         id,
         d,
         keywords: buildKeywords(d.title, d.description),
-        expiresAt: _now().add(const Duration(days: itemValidityDays)),
+        expiresAt: _now().add(_validity),
       ),
     );
   }
@@ -298,7 +310,7 @@ class ItemsProvider extends ChangeNotifier {
     () => _repo.approve(
       id,
       reviewerUid,
-      _now().add(const Duration(days: itemValidityDays)),
+      _now().add(_validity),
     ),
   );
 

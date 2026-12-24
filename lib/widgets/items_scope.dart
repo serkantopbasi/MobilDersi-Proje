@@ -5,6 +5,8 @@ import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/items_provider.dart';
 import '../providers/reports_provider.dart';
+import '../providers/role_permissions_provider.dart';
+import '../providers/settings_provider.dart';
 
 /// Giriş yapmış kullanıcı için ilan akışlarını açar; kullanıcı/yetki değişirse
 /// yeniden başlatır, ağaçtan kalkınca kapatır.
@@ -20,12 +22,16 @@ class ItemsScope extends StatefulWidget {
 class _ItemsScopeState extends State<ItemsScope> {
   late final ItemsProvider _items;
   ReportsProvider? _reports;
+  SettingsProvider? _settings;
+  RolePermissionsProvider? _roles;
 
   @override
   void initState() {
     super.initState();
     _items = context.read<ItemsProvider>();
     _reports = context.read<ReportsProvider?>();
+    _settings = context.read<SettingsProvider?>();
+    _roles = context.read<RolePermissionsProvider?>();
   }
 
   @override
@@ -35,6 +41,8 @@ class _ItemsScopeState extends State<ItemsScope> {
     final profile = auth.profile;
     if (profile == null) {
       _reports?.stop();
+      _settings?.stop();
+      _roles?.stop();
       // Misafir: yalnız yayındaki ilanlar. Giriş yapılıyorsa profil gelene dek bekle.
       if (auth.isGuest) _items.startGuest();
       return;
@@ -45,12 +53,16 @@ class _ItemsScopeState extends State<ItemsScope> {
     // ilk veriyi geldiğinde bildirir.
     _items.start(profile.uid, isStaff: staff);
     _reports?.start(profile.uid, isStaff: staff);
+    _settings?.start();
+    _roles?.start();
   }
 
   @override
   void dispose() {
     _items.stop();
     _reports?.stop();
+    _settings?.stop();
+    _roles?.stop();
     super.dispose();
   }
 

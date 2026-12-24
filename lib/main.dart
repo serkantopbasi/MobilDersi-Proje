@@ -13,6 +13,8 @@ import 'providers/notifications_provider.dart';
 import 'providers/photo_provider.dart';
 import 'providers/reference_provider.dart';
 import 'providers/reports_provider.dart';
+import 'providers/role_permissions_provider.dart';
+import 'providers/settings_provider.dart';
 import 'repositories/admin_user_repository.dart';
 import 'repositories/audit_log_repository.dart';
 import 'repositories/chat_repository.dart';
@@ -25,6 +27,8 @@ import 'repositories/notification_repository.dart';
 import 'repositories/photo_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/report_repository.dart';
+import 'repositories/role_permissions_repository.dart';
+import 'repositories/settings_repository.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/splash/splash_screen.dart';
@@ -55,7 +59,17 @@ class MyApp extends StatelessWidget {
           create: (_) => ReferenceProvider(FirestoreReferenceRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ItemsProvider(FirestoreItemRepository()),
+          create: (_) => SettingsProvider(FirestoreSettingsRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              RolePermissionsProvider(FirestoreRolePermissionsRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (c) => ItemsProvider(
+            FirestoreItemRepository(),
+            settings: () => c.read<SettingsProvider>().value,
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => ReportsProvider(FirestoreReportRepository()),
@@ -91,10 +105,11 @@ class MyApp extends StatelessWidget {
               NotificationsProvider(FirestoreNotificationRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => ClaimsProvider(
+          create: (c) => ClaimsProvider(
             FirestoreClaimRepository(),
             FirestoreMatchRepository(),
             FirestoreHandoverRepository(),
+            settings: () => c.read<SettingsProvider>().value,
           ),
         ),
       ],

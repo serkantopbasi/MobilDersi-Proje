@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'app_settings.dart';
 import 'app_user.dart';
 
 /// İşlem günlüğü kaydı (`audit_logs`, docs/04 §3.17).
@@ -28,15 +29,41 @@ class AuditLog {
     'user.role_change': 'Rol değişikliği',
     'user.block': 'Engelleme',
     'user.unblock': 'Engel kaldırma',
+    'settings.update': 'Ayar değişikliği',
+    'role.update': 'Rol menüsü değişikliği',
   };
 
   String get label => actions[action] ?? action;
 
-  /// Rol değişikliğinde "Kullanıcı → Moderatör", diğerlerinde null.
-  String? get change => action == 'user.role_change'
-      ? '${UserRole.fromString(before['role']).label} → '
-            '${UserRole.fromString(after['role']).label}'
-      : null;
+  String _screens(Map<String, dynamic> m) => (m['screens'] as List? ?? const [])
+      .map((v) => _screenNames[v] ?? v)
+      .join(', ');
+
+  static const _screenNames = {
+    'home': 'Ana Sayfa',
+    'items': 'İlanlar',
+    'create': 'İlan Ver',
+    'notifications': 'Bildirimler',
+    'profile': 'Profil',
+    'moderation': 'Moderasyon',
+    'admin': 'Yönetim',
+  };
+
+  /// Rol, ayar ve menü değişikliğinde eski → yeni, diğerlerinde null.
+  String? get change => switch (action) {
+    'user.role_change' =>
+      '${UserRole.fromString(before['role']).label} → '
+          '${UserRole.fromString(after['role']).label}',
+    'settings.update' => [
+      for (final k in SettingKey.values)
+        if (after.containsKey(k.field))
+          '${k.label}: ${before[k.field]} → ${after[k.field]}',
+    ].join('\n'),
+    'role.update' =>
+      '${UserRole.fromString(targetId).label}\n'
+          'Önce: ${_screens(before)}\nSonra: ${_screens(after)}',
+    _ => null,
+  };
 
   factory AuditLog.fromMap(String id, Map<String, dynamic> d) => AuditLog(
     id: id,

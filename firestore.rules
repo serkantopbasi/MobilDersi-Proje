@@ -57,8 +57,13 @@ service cloud.firestore {
           'before', 'after', 'createdAt'])
         && d.actorId == request.auth.uid
         && d.actorRole == roleOf(request.auth.uid)
-        && d.action in ['user.role_change', 'user.block', 'user.unblock']
-        && d.targetCollection == 'users' && isStr(d.targetId, 1, 128)
+        && ((d.action in ['user.role_change', 'user.block', 'user.unblock']
+              && d.targetCollection == 'users' && isStr(d.targetId, 1, 128))
+            || (d.action == 'settings.update'
+              && d.targetCollection == 'app_settings' && d.targetId == 'global')
+            || (d.action == 'role.update'
+              && d.targetCollection == 'role_permissions'
+              && d.targetId in ['admin', 'moderator', 'user', 'viewer']))
         && d.before is map && d.after is map
         && d.createdAt == request.time;
     }
@@ -66,6 +71,44 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if canWriteAdmin() && validAuditLog(request.resource.data);
       allow update, delete: if false;
+    }
+
+    // ---- Uygulama ayarları (docs/modules/admin.md §5) ----
+    function inRange(v, min, max) { return v is int && v >= min && v <= max; }
+    function validSettings(d) {
+      return d.keys().hasOnly(['itemValidityDays', 'maxPendingItemsPerUser', 'matchMinScore',
+          'reportThreshold', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['itemValidityDays', 'maxPendingItemsPerUser', 'matchMinScore',
+          'reportThreshold', 'updatedBy', 'updatedAt'])
+        && inRange(d.itemValidityDays, 7, 360) && inRange(d.maxPendingItemsPerUser, 1, 20)
+        && inRange(d.matchMinScore, 40, 100) && inRange(d.reportThreshold, 2, 10)
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+    match /app_settings/{id} {
+      allow read: if signedIn();
+      allow create, update: if id == 'global' && canWriteAdmin() && validSettings(request.resource.data);
+      allow delete: if false;
+    }
+    function reportLimit() {
+      return exists(/databases/$(database)/documents/app_settings/global)
+        ? get(/databases/$(database)/documents/app_settings/global).data.reportThreshold
+        : 3;
+    }
+
+    // ---- Rol menüleri (docs/modules/admin.md §6). Yalnız görünürlük; yetki bu dosyadadır. ----
+    function validRoleDoc(d) {
+      return d.keys().hasOnly(['screens', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['screens', 'updatedBy', 'updatedAt'])
+        && d.screens is list
+        && d.screens.hasOnly(['home', 'items', 'create', 'notifications', 'profile',
+            'moderation', 'admin'])
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+    match /role_permissions/{role} {
+      allow read: if signedIn();
+      allow create, update: if canWriteAdmin() && role in ['admin', 'moderator', 'user', 'viewer']
+        && validRoleDoc(request.resource.data);
+      allow delete: if false;
     }
 
     // ---- Referans veriler (docs/prompts/reference-data.md §4.1) ----
@@ -238,7 +281,7 @@ service cloud.firestore {
             .hasOnly(['status', 'reportCount', 'updatedAt'])
         && request.resource.data.reportCount == resource.data.reportCount + 1
         && request.resource.data.status
-            == (request.resource.data.reportCount >= 3 ? 'under_review' : 'active')
+            == (request.resource.data.reportCount >= reportLimit() ? 'under_review' : 'active')
         && request.resource.data.updatedAt == request.time
         && !exists(reportPath(id)) && existsAfter(reportPath(id));
     }

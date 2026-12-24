@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/action_tile.dart';
 import '../../models/item.dart';
 import '../../providers/items_provider.dart';
+import '../../providers/role_permissions_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/guest_invite.dart';
@@ -160,6 +161,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? ''
         : profile!.displayName.trim().split(RegExp(r'\s+')).first;
     final staff = role == UserRole.moderator || role == UserRole.admin;
+    // Kapatılan menüye giden kartlar da gizlenir (admin.md §6).
+    final permissions = context.watch<RolePermissionsProvider?>();
+    final cards = [
+      for (final c in DashboardScreen._cards[role]!)
+        if (permissions?.isVisible(
+              role,
+              c.title == DashboardScreen._lostFormTitle ||
+                      c.title == DashboardScreen._foundFormTitle
+                  ? AppTab.create
+                  : c.tab ?? AppTab.home,
+            ) ??
+            true)
+          c,
+    ];
 
     void open(_DashboardCard card) {
       if (card.tab != null) {
@@ -267,7 +282,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               ActionGrid(
                 children: [
-                  for (final (i, card) in DashboardScreen._cards[role]!.indexed)
+                  for (final (i, card) in cards.indexed)
                     FadeSlideIn.staggered(
                       i + 4,
                       child: ActionCard(

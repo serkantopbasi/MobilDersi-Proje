@@ -49,6 +49,7 @@ role_permissions · app_settings           (bağımsız yapılandırma)
 
 ### 3.2 `role_permissions` *(merkezi rol-yetki yapılandırması)*
 Belge kimliği: `admin` / `moderator` / `user` / `viewer`.
+Uygulama durumu: yalnız `screens`, `updatedBy`, `updatedAt` yazılır (`docs/modules/admin.md` §6).
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `label`* | str | Türkçe rol adı |
@@ -239,6 +240,7 @@ Uygulama durumu: kullanıcı işlemleri (`user.role_change`, `user.block`, `user
 | `createdAt`* | ts | |
 
 ### 3.18 `app_settings` *(tek belge: `global`)*
+Uygulama durumu: ilk dört alan ve `updatedBy`, `updatedAt` kullanılır; `maintenanceMode` kodlanmadı (`docs/modules/admin.md` §5).
 | Alan | Tip | Varsayılan |
 |---|---|---|
 | `itemValidityDays` | int | 60 |

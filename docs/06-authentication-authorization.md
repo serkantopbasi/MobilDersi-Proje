@@ -27,8 +27,10 @@ Kaynak: `firestore.rules`. Arayüzde buton gizlemek tek başına yetki sayılmaz
 |---|---|---|
 | read | kendisi, moderatör, yönetici | — |
 | create | yalnızca kendisi | alanlar yalnızca `email, displayName, role, createdAt`; `role == 'user'`; `email` token e-postasıyla aynı |
-| update | yönetici (her şeyi); kullanıcı (kendi profilini) | kullanıcı yalnızca `displayName` alanını değiştirebilir (rol, e-posta, tarih değişmez) |
-| delete | yönetici | — |
+| update | yönetici (başkasının `role`, `isBlocked`); kullanıcı (kendi `displayName`) | engelsiz; yönetici kendi rolünü/engelini değiştiremez |
+| delete | yönetici | kendisi hariç |
+
+Yönetim koleksiyonları (`audit_logs`, `app_settings`, `role_permissions`): `docs/modules/admin.md`.
 
 ### Referans veriler (`categories`, `districts`, `neighborhoods`, `drop_off_points`) — *yayında (2026-12-17)*
 | İşlem | Kim | Koşul |
@@ -52,7 +54,7 @@ Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if
 ## Bilinen sınırlar / yapılacaklar
 - `users` kuralları yayınlandı (2026-12-09); referans veri kuralları da 2026-12-17'de yayınlandı (canlı kural geri okunup doğrulandı); hiçbiri emülatörle veya Rules Playground'da test edilmedi.
 - `isBlocked` kontrolü yalnız referans veri yazmalarında uygulanıyor; `users` kurallarında ve ileride gelecek koleksiyonlarda eklenecek.
-- Rol atama ekranı (yönetici) henüz yok. Şimdilik ilk yönetici Firebase konsolundan elle atanır.
+- Rol atama Yönetim → Kullanıcılar ekranındadır; ilk yönetici Firebase konsolundan elle atanır.
 - E-posta doğrulama henüz yok. (Şifre sıfırlama eklendi, cihazda denenmedi.)
 
 > **Misafir erişimi (2026-12-20):** referans veri ve `active` ilan okuması girişsiz açıldı (`prompts/guest-access.md` §3). `users`, `claims`, `matches`, `handovers` ve varsayılan "hepsi kapalı" kuralı değişmedi. Kural dosyası `mobilders-app` projesine **yayınlandı** (`firebase deploy --only firestore:rules`; derleme hatasız). Emülatör/Rules Playground testi yapılmadı; canlı doğrulama için misafir listesinin cihazda denenmesi gerekir.

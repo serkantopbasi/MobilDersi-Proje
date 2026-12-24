@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/app_settings.dart';
 import '../models/item.dart';
 import '../models/report.dart';
 
@@ -52,6 +53,10 @@ class FirestoreReportRepository implements ReportRepository {
     if ((await tx.get(report)).exists) throw AlreadyReported();
     final data = (await tx.get(item)).data()!;
     final count = (data['reportCount'] as int? ?? 0) + 1;
+    // Kurallar da aynı belgeyi okur; eşik işlem içinde alınır.
+    final settings = AppSettings.fromMap(
+      (await tx.get(_db.collection('app_settings').doc('global'))).data(),
+    );
     tx.set(report, {
       'itemId': itemId,
       'itemTitle': data['title'],
@@ -63,7 +68,7 @@ class FirestoreReportRepository implements ReportRepository {
     });
     tx.update(item, {
       'reportCount': count,
-      if (count >= reportThreshold) 'status': ItemStatus.underReview.value,
+      if (count >= settings[SettingKey.reportThreshold]) 'status': ItemStatus.underReview.value,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   });

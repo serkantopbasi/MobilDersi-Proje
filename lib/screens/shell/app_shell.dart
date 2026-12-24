@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/role_access.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/role_permissions_provider.dart';
 import '../../core/app_theme.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/floating_nav_bar.dart';
@@ -73,7 +74,11 @@ class _AppShellState extends State<AppShell> {
       return Scaffold(body: build(AppTab.home, openGuest));
     }
     final role = profile.role;
-    final tabs = widget.access.tabsFor(role);
+    final permissions = context.watch<RolePermissionsProvider?>();
+    final tabs = [
+      for (final t in widget.access.tabsFor(role))
+        if (permissions?.isVisible(role, t.id) ?? true) t,
+    ];
     // Seçili sekme yeni rolde yoksa ilk sekmeye dön.
     var index = tabs.indexWhere((t) => t.id == _selected);
     if (index < 0) index = 0;
