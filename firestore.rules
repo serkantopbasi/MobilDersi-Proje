@@ -32,14 +32,40 @@ service cloud.firestore {
         && request.resource.data.role == 'user'
         && request.resource.data.email == request.auth.token.email;
 
-      // Güncelleme: kullanıcı rolünü değiştiremez; rolü yalnızca yönetici değiştirir.
-      allow update: if signedIn() && (
-        isAdmin() ||
+      // Güncelleme: yönetici başkasının yalnız rolünü/engelini, kullanıcı yalnız kendi adını
+      // değiştirir (docs/modules/admin.md §2). Yönetici kendi rolünü/engelini değiştiremez.
+      allow update: if signedIn() && notBlocked() && (
+        (isAdmin() && request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['role', 'isBlocked', 'updatedAt'])
+          && request.resource.data.role in ['admin', 'moderator', 'user', 'viewer']
+          && request.resource.data.get('isBlocked', false) is bool
+          && request.resource.data.updatedAt == request.time)
+        ||
         (request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']))
       );
 
-      allow delete: if isAdmin();
+      allow delete: if canWriteAdmin() && request.auth.uid != uid;
+    }
+
+    // İşlem günlüğü: eklenir, değiştirilemez ve silinemez.
+    function validAuditLog(d) {
+      return d.keys().hasOnly(['actorId', 'actorRole', 'action', 'targetCollection', 'targetId',
+          'before', 'after', 'createdAt'])
+        && d.keys().hasAll(['actorId', 'actorRole', 'action', 'targetCollection', 'targetId',
+          'before', 'after', 'createdAt'])
+        && d.actorId == request.auth.uid
+        && d.actorRole == roleOf(request.auth.uid)
+        && d.action in ['user.role_change', 'user.block', 'user.unblock']
+        && d.targetCollection == 'users' && isStr(d.targetId, 1, 128)
+        && d.before is map && d.after is map
+        && d.createdAt == request.time;
+    }
+    match /audit_logs/{id} {
+      allow read: if isAdmin();
+      allow create: if canWriteAdmin() && validAuditLog(request.resource.data);
+      allow update, delete: if false;
     }
 
     // ---- Referans veriler (docs/prompts/reference-data.md §4.1) ----

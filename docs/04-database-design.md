@@ -229,6 +229,7 @@ Belge kimliği `"{userId}_{itemId}"`.
 Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ilanı **bir kez** şikayet eder (sayaç şişirilemez).
 
 ### 3.17 `audit_logs` *(işlem günlüğü – değiştirilemez)*
+Uygulama durumu: kullanıcı işlemleri (`user.role_change`, `user.block`, `user.unblock`) yazılır (`docs/modules/admin.md` A-1).
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `actorId`*, `actorRole`* | ref, str | |
