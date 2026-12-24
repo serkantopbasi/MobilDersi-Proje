@@ -124,7 +124,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(28),
       borderSide: BorderSide(
-        color: focused ? s.primary : Colors.transparent,
+        color: focused ? s.primary : s.outlineVariant,
         width: focused ? 2 : 1,
       ),
     );
@@ -230,13 +230,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            'İlanlar',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          title: const Text('İlanlar'),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(68),
             child: Padding(
@@ -306,7 +300,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.fieldGap, 4, AppSpacing.fieldGap, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.fieldGap,
+                4,
+                AppSpacing.fieldGap,
+                0,
+              ),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FilterChip(

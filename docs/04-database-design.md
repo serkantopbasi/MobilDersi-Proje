@@ -299,7 +299,7 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 ## 7. Uygulama durumu
 | Koleksiyon | Durum |
 |---|---|
-| `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). Ek alanlar (`phone`, `districtId`, `isBlocked`…) henüz yok; eklenince `firestore.rules` `users` create/update kuralı **genişletilmelidir** (şu an create yalnız 4 alana izin verir) |
+| `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). `phone`, `phoneVisible`, `districtId` profil düzenlemede, `isBlocked` yönetimde yazılır; create yine yalnız 4 alana izin verir |
 | `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
 | `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı ve **2026-12-19'da `mobilders-app`'e yayınlandı** (emülatörle test edilmedi). `reviewedBy` alanı eklendi |
 | `matches`, `claims`, `handovers` | **Kodlandı** (`lib/models/claim_models.dart`, 3 repository, `ClaimsProvider`). Kurallar ve 7 dizin yazıldı, `firebase deploy --dry-run` ile derlendi; **yayınlanmadı**, emülatörle test edilmedi. `items` kurallarına `matched`/`returned` geçişleri ve `matchedClaimId` eklendi |

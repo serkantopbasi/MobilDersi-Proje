@@ -6,7 +6,9 @@ import '../../core/reference_validators.dart';
 import '../../core/validators.dart';
 import '../../models/reference_models.dart';
 import '../../providers/reference_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/review_card.dart';
 
 /// Teslim noktası ekle/düzenle formu (docs/prompts/reference-data.md §6.2).
 class DropOffPointFormScreen extends StatefulWidget {
@@ -153,126 +155,148 @@ class _DropOffPointFormScreenState extends State<DropOffPointFormScreen> {
             ),
             child: Form(
               key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                children: [
-                  if (ref.error != null) ...[
-                    ErrorBanner(message: ref.error!),
-                    const SizedBox(height: AppSpacing.toBanner),
-                  ],
-                  TextFormField(
-                    controller: _name,
-                    focusNode: _nameFocus,
-                    enabled: !busy,
-                    autovalidateMode: auto,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Ad'),
-                    validator: (v) => validateRefName(v, min: 3, max: 80),
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  DropdownButtonFormField<DropOffType>(
-                    isExpanded: true,
-                    initialValue: _type,
-                    decoration: const InputDecoration(labelText: 'Tür'),
-                    items: [
-                      for (final t in DropOffType.values)
-                        DropdownMenuItem(value: t, child: Text(t.label)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (ref.error != null) ...[
+                      ErrorBanner(message: ref.error!),
+                      const SizedBox(height: AppSpacing.toBanner),
                     ],
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() {
-                            _type = v!;
-                            _dirty = true;
-                          }),
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: _districtId,
-                    decoration: InputDecoration(
-                      labelText: 'İlçe',
-                      errorText: _districtError ? 'İlçe seçin.' : null,
-                    ),
-                    items: [
-                      for (final d in options)
-                        DropdownMenuItem(
-                          value: d.id,
-                          child: Text(
-                            d.isActive ? d.name : '${d.name} (pasif)',
-                          ),
+                    ReviewCard(
+                      icon: Icons.storefront_outlined,
+                      title: 'Nokta',
+                      children: [
+                        TextFormField(
+                          controller: _name,
+                          focusNode: _nameFocus,
+                          enabled: !busy,
+                          autovalidateMode: auto,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(labelText: 'Ad'),
+                          validator: (v) => validateRefName(v, min: 3, max: 80),
                         ),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() {
-                            _districtId = v;
-                            _districtError = false;
-                            _dirty = true;
-                          }),
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  TextFormField(
-                    controller: _address,
-                    focusNode: _addressFocus,
-                    enabled: !busy,
-                    autovalidateMode: auto,
-                    maxLines: 3,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Adres'),
-                    validator: validateAddress,
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  TextFormField(
-                    controller: _hours,
-                    focusNode: _hoursFocus,
-                    enabled: !busy,
-                    autovalidateMode: auto,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Çalışma saatleri (isteğe bağlı)',
+                        const SizedBox(height: AppSpacing.fieldGap),
+                        DropdownButtonFormField<DropOffType>(
+                          isExpanded: true,
+                          initialValue: _type,
+                          decoration: const InputDecoration(labelText: 'Tür'),
+                          items: [
+                            for (final t in DropOffType.values)
+                              DropdownMenuItem(value: t, child: Text(t.label)),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (v) => setState(() {
+                                  _type = v!;
+                                  _dirty = true;
+                                }),
+                        ),
+                      ],
                     ),
-                    validator: validateWorkingHours,
-                  ),
-                  const SizedBox(height: AppSpacing.fieldGap),
-                  TextFormField(
-                    controller: _phone,
-                    focusNode: _phoneFocus,
-                    enabled: !busy,
-                    autovalidateMode: auto,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.done,
-                    decoration: const InputDecoration(
-                      labelText: 'Telefon (isteğe bağlı)',
+                    ReviewCard(
+                      icon: Icons.place_outlined,
+                      title: 'Konum',
+                      tone: ActionTone.accent,
+                      children: [
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: _districtId,
+                          decoration: InputDecoration(
+                            labelText: 'İlçe',
+                            errorText: _districtError ? 'İlçe seçin.' : null,
+                          ),
+                          items: [
+                            for (final d in options)
+                              DropdownMenuItem(
+                                value: d.id,
+                                child: Text(
+                                  d.isActive ? d.name : '${d.name} (pasif)',
+                                ),
+                              ),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (v) => setState(() {
+                                  _districtId = v;
+                                  _districtError = false;
+                                  _dirty = true;
+                                }),
+                        ),
+                        const SizedBox(height: AppSpacing.fieldGap),
+                        TextFormField(
+                          controller: _address,
+                          focusNode: _addressFocus,
+                          enabled: !busy,
+                          autovalidateMode: auto,
+                          maxLines: 3,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(labelText: 'Adres'),
+                          validator: validateAddress,
+                        ),
+                      ],
                     ),
-                    validator: validatePhone,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Aktif'),
-                    value: _isActive,
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() {
-                            _isActive = v;
-                            _dirty = true;
-                          }),
-                  ),
-                  const SizedBox(height: AppSpacing.toButton),
-                  SizedBox(
-                    height: AppSpacing.buttonHeight,
-                    child: FilledButton(
-                      onPressed: busy ? null : _submit,
-                      child: busy
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Kaydet'),
+                    ReviewCard(
+                      icon: Icons.schedule,
+                      title: 'İletişim ve durum',
+                      children: [
+                        TextFormField(
+                          controller: _hours,
+                          focusNode: _hoursFocus,
+                          enabled: !busy,
+                          autovalidateMode: auto,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Çalışma saatleri (isteğe bağlı)',
+                          ),
+                          validator: validateWorkingHours,
+                        ),
+                        const SizedBox(height: AppSpacing.fieldGap),
+                        TextFormField(
+                          controller: _phone,
+                          focusNode: _phoneFocus,
+                          enabled: !busy,
+                          autovalidateMode: auto,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.done,
+                          decoration: const InputDecoration(
+                            labelText: 'Telefon (isteğe bağlı)',
+                          ),
+                          validator: validatePhone,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Aktif'),
+                          value: _isActive,
+                          onChanged: busy
+                              ? null
+                              : (v) => setState(() {
+                                  _isActive = v;
+                                  _dirty = true;
+                                }),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.fieldGap),
+                    SizedBox(
+                      height: AppSpacing.buttonHeight,
+                      child: FilledButton(
+                        onPressed: busy ? null : _submit,
+                        child: busy
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Kaydet'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

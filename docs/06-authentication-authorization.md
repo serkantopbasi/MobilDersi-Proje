@@ -27,7 +27,7 @@ Kaynak: `firestore.rules`. Arayüzde buton gizlemek tek başına yetki sayılmaz
 |---|---|---|
 | read | kendisi, moderatör, yönetici | — |
 | create | yalnızca kendisi | alanlar yalnızca `email, displayName, role, createdAt`; `role == 'user'`; `email` token e-postasıyla aynı |
-| update | yönetici (başkasının `role`, `isBlocked`); kullanıcı (kendi `displayName`) | engelsiz; yönetici kendi rolünü/engelini değiştiremez |
+| update | yönetici (başkasının `role`, `isBlocked`); kullanıcı (kendi `displayName`, `phone`, `phoneVisible`, `districtId`; `viewer` hariç) | engelsiz; yönetici kendi rolünü/engelini değiştiremez |
 | delete | yönetici | kendisi hariç |
 
 Yönetim koleksiyonları (`audit_logs`, `app_settings`, `role_permissions`): `docs/modules/admin.md`.

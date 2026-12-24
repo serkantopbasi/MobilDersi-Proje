@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/auth_shell.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/password_strength_meter.dart';
 
@@ -86,176 +87,140 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final theme = Theme.of(context);
-
     return PopScope(
       canPop: !auth.busy, // kayıt sürerken geri tuşu engellenir
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Kayıt ol')),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.contentMaxWidth,
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: AuthShell(
+            title: 'Hesap oluştur',
+            subtitle: 'Bilgilerini gir',
+            card: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _name,
+                  focusNode: _nameFocus,
+                  autovalidateMode: _autovalidate,
+                  enabled: !auth.busy,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.name],
+                  decoration: const InputDecoration(
+                    labelText: 'Ad soyad',
+                    prefixIcon: Icon(Icons.person_outline),
+                  ),
+                  validator: validateName,
+                  onChanged: (_) => auth.clearError(),
+                  onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                 ),
-                child: AutofillGroup(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Hesap oluştur',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Bilgilerini gir',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.titleToForm),
-                        TextFormField(
-                          controller: _name,
-                          focusNode: _nameFocus,
-                          autovalidateMode: _autovalidate,
-                          enabled: !auth.busy,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          autofillHints: const [AutofillHints.name],
-                          decoration: const InputDecoration(
-                            labelText: 'Ad soyad',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: validateName,
-                          onChanged: (_) => auth.clearError(),
-                          onFieldSubmitted: (_) => _emailFocus.requestFocus(),
-                        ),
-                        const SizedBox(height: AppSpacing.fieldGap),
-                        TextFormField(
-                          controller: _email,
-                          focusNode: _emailFocus,
-                          autovalidateMode: _autovalidate,
-                          enabled: !auth.busy,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'E-posta',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
-                          validator: validateEmail,
-                          onChanged: (_) => auth.clearError(),
-                          onFieldSubmitted: (_) =>
-                              _passwordFocus.requestFocus(),
-                        ),
-                        const SizedBox(height: AppSpacing.fieldGap),
-                        TextFormField(
-                          controller: _password,
-                          focusNode: _passwordFocus,
-                          autovalidateMode: _autovalidate,
-                          enabled: !auth.busy,
-                          obscureText: _obscure,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          autofillHints: const [AutofillHints.newPassword],
-                          decoration: InputDecoration(
-                            labelText: 'Şifre',
-                            helperText:
-                                'En az 8 karakter, en az bir harf ve bir rakam.',
-                            helperMaxLines: 2,
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              tooltip: _obscure
-                                  ? 'Şifreyi göster'
-                                  : 'Şifreyi gizle',
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _obscure = !_obscure),
-                            ),
-                          ),
-                          validator: validateNewPassword,
-                          onChanged: (_) {
-                            auth.clearError();
-                            setState(() {}); // şifre gücü göstergesi
-                            // Çapraz doğrulama: dolu tekrar alanı yeniden doğrulanır.
-                            if (_confirm.text.isNotEmpty) {
-                              _confirmKey.currentState?.validate();
-                            }
-                          },
-                          onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
-                        ),
-                        PasswordStrengthMeter(password: _password.text),
-                        const SizedBox(height: AppSpacing.fieldGap),
-                        TextFormField(
-                          key: _confirmKey,
-                          controller: _confirm,
-                          focusNode: _confirmFocus,
-                          autovalidateMode: _autovalidate,
-                          enabled: !auth.busy,
-                          obscureText: _obscure,
-                          textInputAction: TextInputAction.done,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          autofillHints: const [AutofillHints.newPassword],
-                          decoration: const InputDecoration(
-                            labelText: 'Şifre tekrar',
-                            prefixIcon: Icon(Icons.lock_outline),
-                          ),
-                          validator: (v) => v != _password.text
-                              ? 'Şifreler eşleşmiyor.'
-                              : null,
-                          onChanged: (_) => auth.clearError(),
-                          onFieldSubmitted: (_) => _submit(),
-                        ),
-                        if (auth.error != null) ...[
-                          const SizedBox(height: AppSpacing.toBanner),
-                          ErrorBanner(message: auth.error!),
-                        ],
-                        const SizedBox(height: AppSpacing.toButton),
-                        FilledButton(
-                          onPressed: auth.busy ? null : _submit,
-                          child: auth.busy
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Text('Kayıt ol'),
-                        ),
-                        const SizedBox(height: AppSpacing.buttonGap),
-                        TextButton(
-                          onPressed: auth.busy
-                              ? null
-                              : () => Navigator.of(context).maybePop(),
-                          child: const Text('Zaten hesabın var mı? Giriş yap'),
-                        ),
-                      ],
+                const SizedBox(height: AppSpacing.fieldGap),
+                TextFormField(
+                  controller: _email,
+                  focusNode: _emailFocus,
+                  autovalidateMode: _autovalidate,
+                  enabled: !auth.busy,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: const InputDecoration(
+                    labelText: 'E-posta',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: validateEmail,
+                  onChanged: (_) => auth.clearError(),
+                  onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                ),
+                const SizedBox(height: AppSpacing.fieldGap),
+                TextFormField(
+                  controller: _password,
+                  focusNode: _passwordFocus,
+                  autovalidateMode: _autovalidate,
+                  enabled: !auth.busy,
+                  obscureText: _obscure,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: InputDecoration(
+                    labelText: 'Şifre',
+                    helperText:
+                        'En az 8 karakter, en az bir harf ve bir rakam.',
+                    helperMaxLines: 2,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Şifreyi göster' : 'Şifreyi gizle',
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
+                  validator: validateNewPassword,
+                  onChanged: (_) {
+                    auth.clearError();
+                    setState(() {}); // şifre gücü göstergesi
+                    // Çapraz doğrulama: dolu tekrar alanı yeniden doğrulanır.
+                    if (_confirm.text.isNotEmpty) {
+                      _confirmKey.currentState?.validate();
+                    }
+                  },
+                  onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
                 ),
-              ),
+                PasswordStrengthMeter(password: _password.text),
+                const SizedBox(height: AppSpacing.fieldGap),
+                TextFormField(
+                  key: _confirmKey,
+                  controller: _confirm,
+                  focusNode: _confirmFocus,
+                  autovalidateMode: _autovalidate,
+                  enabled: !auth.busy,
+                  obscureText: _obscure,
+                  textInputAction: TextInputAction.done,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: const InputDecoration(
+                    labelText: 'Şifre tekrar',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) =>
+                      v != _password.text ? 'Şifreler eşleşmiyor.' : null,
+                  onChanged: (_) => auth.clearError(),
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                if (auth.error != null) ...[
+                  const SizedBox(height: AppSpacing.toBanner),
+                  ErrorBanner(message: auth.error!),
+                ],
+                const SizedBox(height: AppSpacing.toButton),
+                FilledButton(
+                  onPressed: auth.busy ? null : _submit,
+                  child: auth.busy
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Kayıt ol'),
+                ),
+              ],
             ),
+            footer: [
+              TextButton(
+                onPressed: auth.busy
+                    ? null
+                    : () => Navigator.of(context).maybePop(),
+                child: const Text('Zaten hesabın var mı? Giriş yap'),
+              ),
+            ],
           ),
         ),
       ),

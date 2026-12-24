@@ -5,12 +5,14 @@ import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/messages_provider.dart';
+import '../../providers/reference_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/section_header.dart';
 import '../claims/claims_screen.dart';
 import '../items/my_items_screen.dart';
 import '../messages/conversations_screen.dart';
+import 'profile_edit_screen.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
 /// avatar, ad, e-posta, rol ve çıkış.
@@ -182,33 +184,58 @@ class ProfileStubScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.sectionGap),
-                    FadeSlideIn.staggered(
-                      2,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SectionHeader('Hesap'),
-                          Card(
-                            child: Column(
-                              children: [
-                                _InfoRow(
-                                  Icons.badge_outlined,
-                                  'Ad',
-                                  profile.displayName,
-                                ),
-                                const Divider(),
-                                _InfoRow(
-                                  Icons.email_outlined,
-                                  'E-posta',
-                                  profile.email,
-                                ),
-                              ],
+                    // Ad ve e-posta üst kartta; burada yalnız ek bilgiler gösterilir.
+                    if (profile.districtId != null ||
+                        profile.phone.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sectionGap),
+                      FadeSlideIn.staggered(
+                        2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SectionHeader('Hesap'),
+                            Card(
+                              child: Column(
+                                children: [
+                                  if (profile.districtId != null)
+                                    _InfoRow(
+                                      Icons.place_outlined,
+                                      'İlçe',
+                                      context
+                                              .watch<ReferenceProvider?>()
+                                              ?.districtName(
+                                                profile.districtId!,
+                                              ) ??
+                                          '—',
+                                    ),
+                                  if (profile.districtId != null &&
+                                      profile.phone.isNotEmpty)
+                                    const Divider(),
+                                  if (profile.phone.isNotEmpty)
+                                    _InfoRow(
+                                      Icons.phone_outlined,
+                                      'Telefon',
+                                      profile.phone,
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
+                    if (profile.role != UserRole.viewer) ...[
+                      const SizedBox(height: AppSpacing.fieldGap),
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProfileEditScreen(profile: profile),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Profili düzenle'),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.sectionGap),
                     OutlinedButton.icon(
                       onPressed: auth.signOut,

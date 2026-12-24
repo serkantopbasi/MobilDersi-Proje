@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 
@@ -98,13 +99,17 @@ class BrandScaffold extends StatelessWidget {
     final theme = AppTheme.light();
     return Theme(
       data: theme,
-      child: Scaffold(
-        backgroundColor: theme.colorScheme.surfaceContainerLowest,
-        body: Stack(
-          children: [
-            const BrandCorner(),
-            Positioned.fill(child: body),
-          ],
+      // Üst çubuğu olmayan ekranlarda da durum çubuğu koyu yazılır.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          backgroundColor: theme.colorScheme.surfaceContainerLowest,
+          body: Stack(
+            children: [
+              const BrandCorner(),
+              Positioned.fill(child: body),
+            ],
+          ),
         ),
       ),
     );

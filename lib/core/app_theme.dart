@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../widgets/brand_scaffold.dart';
 
@@ -130,6 +131,10 @@ class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
+        // Şeffaf üst çubukta Flutter zemini koyu sayıp saati beyaz çiziyordu.
+        systemOverlayStyle: dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

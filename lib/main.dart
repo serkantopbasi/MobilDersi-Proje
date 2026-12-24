@@ -25,6 +25,7 @@ import 'repositories/live_location_repository.dart';
 import 'repositories/match_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/photo_repository.dart';
+import 'repositories/profile_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/report_repository.dart';
 import 'repositories/role_permissions_repository.dart';
@@ -94,6 +95,9 @@ class MyApp extends StatelessWidget {
         ),
         Provider<AuditLogRepository>(
           create: (_) => FirestoreAuditLogRepository(),
+        ),
+        Provider<ProfileRepository>(
+          create: (_) => FirestoreProfileRepository(),
         ),
         Provider<VoiceRecorder>(create: (_) => RecordVoiceRecorder()),
         ChangeNotifierProvider<VoicePlayer>(create: (_) => AudioVoicePlayer()),

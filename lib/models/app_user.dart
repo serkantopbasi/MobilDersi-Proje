@@ -29,6 +29,9 @@ class AppUser {
     required this.role,
     this.createdAt,
     this.isBlocked = false,
+    this.phone = '',
+    this.phoneVisible = false,
+    this.districtId,
   });
 
   final String uid;
@@ -40,6 +43,11 @@ class AppUser {
   /// Yönetici tarafından engellenmişse true; alan yoksa false (yalnızca okunur).
   final bool isBlocked;
 
+  /// İsteğe bağlı profil bilgileri (docs/modules/profile-settings.md).
+  final String phone;
+  final bool phoneVisible;
+  final String? districtId;
+
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) => AppUser(
     uid: uid,
     email: data['email'] as String? ?? '',
@@ -47,5 +55,8 @@ class AppUser {
     role: UserRole.fromString(data['role']),
     createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
     isBlocked: data['isBlocked'] == true,
+    phone: data['phone'] as String? ?? '',
+    phoneVisible: data['phoneVisible'] == true,
+    districtId: data['districtId'] as String?,
   );
 }

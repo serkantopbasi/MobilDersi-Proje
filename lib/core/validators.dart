@@ -24,6 +24,21 @@ String? validateName(String? v) {
   return null;
 }
 
+/// Boşluk, tire, parantez ve +90 önekini atıp `05XXXXXXXXX` biçimine getirir.
+String normalizeMobile(String v) {
+  var p = v.replaceAll(RegExp(r'[\s\-()]'), '');
+  if (p.startsWith('+90')) p = '0${p.substring(3)}';
+  if (p.length == 10 && p.startsWith('5')) p = '0$p';
+  return p;
+}
+
+/// İsteğe bağlı cep telefonu.
+String? validateMobile(String? v) {
+  final p = normalizeMobile(v ?? '');
+  if (p.isEmpty || RegExp(r'^05\d{9}$').hasMatch(p)) return null;
+  return 'Geçerli bir cep numarası girin (05XX XXX XX XX).';
+}
+
 String? validateEmail(String? v) {
   if (v == null || v.trim().isEmpty) return 'E-posta gerekli.';
   final email = v.trim();

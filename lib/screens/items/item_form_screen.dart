@@ -55,6 +55,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   bool _categoryError = false;
   bool _districtError = false;
   int _formEpoch = 0; // başarıdan sonra açılır listeleri sıfırlamak için
+  bool _homeApplied = false; // profildeki ilçe bir kez önerilir
 
   bool get _editing => widget.existing != null;
   bool get _asPage => widget.initialType != null;
@@ -217,6 +218,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     setState(() {
       _categoryId = null;
       _districtId = null;
+      _homeApplied = false;
       _neighborhoodId = null;
       _location = null;
       _photos = _newDraft();
@@ -254,6 +256,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   Widget build(BuildContext context) {
     final items = context.watch<ItemsProvider>();
     final ref = context.watch<ReferenceProvider>();
+    // Yeni ilanda profildeki ilçe önerilir; kullanıcı değiştirebilir.
+    final home = context.watch<AuthProvider>().profile?.districtId;
+    if (!_editing &&
+        !_homeApplied &&
+        _districtId == null &&
+        ref.activeDistricts.any((d) => d.id == home)) {
+      _districtId = home;
+      _homeApplied = true;
+    }
     final busy = items.busy;
     final auto = AutovalidateMode.onUserInteraction;
     final noRef =
@@ -415,7 +426,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     children: [
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        key: ValueKey('dist$_formEpoch'),
+                        key: ValueKey('dist$_formEpoch$_homeApplied'),
                         initialValue: _districtId,
                         decoration: InputDecoration(
                           labelText: 'İlçe',

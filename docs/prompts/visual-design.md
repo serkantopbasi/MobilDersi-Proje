@@ -81,6 +81,18 @@ Logo yüksekliği 120 kalır; başlık w700; form alanları yeni `InputDecoratio
 - `BrandScaffold` (açılış/giriş): içeriği ayrıca `Theme(AppTheme.light())` ile sarar, yani bu iki ekran sistem koyu temasında da açık görünür; uygulama içi sayfalar da artık sabit açık temadadır (aşağıdaki karar).
 - Kayıt ekranı da rota olduğu için süsü otomatik alır. Renkler yalnız temadan gelir (yeni sabit renk yok).
 
+### 5.8 Giriş, kayıt ve engellendi: ortak düzen (2026-12-24; §5.5'in yerini alır)
+- **`AuthShell`:** beyaz marka zemini (§5.7); gölgeli yuvarlak zeminde logo, büyük birincil renkli başlık, alt başlık; form yumuşak gölgeli kartta; ikincil eylemler kartın altında; parçalar sırayla gelir.
+- **Giriş:** "Şifremi unuttum" şifre alanının altında sağda; "Hesabın yok mu? Kayıt ol" çerçeveli düğme.
+- **Kayıt:** artık aynı zemin ve logo; üst çubuk yerine sol üstte geri düğmesi (kayıt sürerken çalışmaz).
+- **Engellendi:** logo yerine kilit simgesi, başlık, açıklama, "Çıkış yap".
+- **Değişmeyen:** doğrulama, kilitleme, odak, otomatik doldurma ve mevcut metinler. Yeni tek metin: "Hesabın yönetici tarafından durduruldu."
+
+### 5.9 Tanımlar ve teslim noktası formu (2026-12-24)
+- **Tanımlar:** her sekmede "N kayıt · M aktif" özeti; kayıtlar kart: ikon rozeti, ad, alt bilgi, "Pasif" etiketi (pasif rozet soluk), aktiflik anahtarı, düzenle. Kartlar sırayla gelir.
+- **Teslim noktası formu:** alanlar "Nokta", "Konum", "İletişim ve durum" bölüm kartlarında.
+- Davranış, doğrulama ve diyaloglar değişmez.
+
 ## 6. Erişilebilirlik
 Renk tek başına bilgi taşımaz (tür etiketi ve durum rozeti ikon + metin içerir). Tüm dokunulabilir kartlar `Semantics(button: true)` ve ≥ 48 dp. Süs ikonları `ExcludeSemantics`. Açık ve koyu temada kontrast korunur. Metin ölçeği 2.0'da taşma hatası yok.
 
@@ -120,3 +132,7 @@ Mevcut testler geçmelidir (davranış değişmedi; tek istisna: `H-1` testi, ka
 | 2026-12-20 | İlanlar sayfası + `ItemCard` `items-redesign.md` ile yeniden tasarlandı (canlı tür renkleri, hap sekme, filtre çipleri). |
 | 2026-12-20 | AppBar başlığı 28 sp / w800, `toolbarHeight` 68 (tüm sayfalar). "Aramıza katıl" alt sayfası logolu yeniden tasarlandı (`home-redesign.md` §2.1). |
 | 2026-12-20 | Teslim noktaları sayfası `dropoff-redesign.md` ile yeniden tasarlandı. |
+| 2026-12-24 | **Kimlik ekranları (kullanıcı: "Giriş ve kayıttan başla"):** §5.8, ortak `AuthShell`; tüm testler 620 geçti, **cihazda gözle denenmedi**. |
+| 2026-12-24 | **Tanımlar (kullanıcı: "Tanımlar ekranına geç"):** §5.9; tüm testler 620 geçti, **cihazda gözle denenmedi**. |
+| 2026-12-24 | **Simulatörde bulunan hatalar:** durum çubuğu (saat, pil) beyaz zeminde beyazdı → koyu yapıldı. Cihazdaki uygulama adı ilk şablondan kalma "Abone Cep"/"abone_cep" idi → "Bulan Var" (K-7). Giriş ve kayıt iPhone 17 simulatöründe görüldü. |
+| 2026-12-24 | **Görünüm düzeltmeleri (kullanıcı: "Önce görünümü düzelt"):** "İlanlar" başlığı diğer sayfalarla aynı renk; arama alanına ince çerçeve; profilde ad/e-posta tekrarı kaldırıldı ("Hesap" yalnız ilçe/telefon varsa). 620 test geçti; İlanlar ve Profil iPhone 17 simulatöründe görüldü. |

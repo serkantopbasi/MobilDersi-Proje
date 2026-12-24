@@ -185,7 +185,7 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 6 | `messaging-notifications.md` — M-1 yazılı mesaj ✔ (kurallar yayınlandı) | US-25, US-26, US-27, US-30 ✔ (US-26 cihazda denenmedi) |
 | 7 | `moderation.md` | US-40…43 |
 | 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı) | US-50…55 |
-| 9 | `profile-settings.md` | US-04, ayarlar |
+| 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
 | 10 | `reports-statistics.md` | US-53, `audit_logs` ekranı |
 
 ## 9. Kararlar

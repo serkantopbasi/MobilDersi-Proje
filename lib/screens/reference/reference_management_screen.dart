@@ -8,8 +8,10 @@ import '../../core/validators.dart';
 import '../../models/app_user.dart';
 import '../../models/reference_models.dart';
 import '../../providers/reference_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/role_guard.dart';
 
 /// Tanım yönetimi (S-26): kategori, ilçe, mahalle. Yalnızca yönetici.
@@ -133,35 +135,25 @@ class _CategoriesTab extends StatelessWidget {
               title: 'Henüz kategori yok.',
               message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.',
             )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 88),
+          : _RefList(
+              total: ref.categories.length,
+              active: ref.categories.where((c) => c.isActive).length,
               children: [
                 for (final c in ref.categories)
-                  ListTile(
-                    leading: Icon(categoryIcon(c.icon)),
-                    title: Text(c.name),
-                    subtitle: Text('Sıra: ${c.order}'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Switch(
-                          value: c.isActive,
-                          onChanged: (v) async {
-                            final ok = await ref.saveCategory(
-                              c.copyWith(isActive: v),
-                            );
-                            if (!ok && context.mounted) _toast(context, ref);
-                          },
-                        ),
-                        IconButton(
-                          tooltip: 'Düzenle',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => _EditDialog.category(existing: c),
-                          ),
-                        ),
-                      ],
+                  _RefCard(
+                    icon: categoryIcon(c.icon),
+                    title: c.name,
+                    subtitle: 'Sıra: ${c.order}',
+                    active: c.isActive,
+                    onActive: (v) async {
+                      final ok = await ref.saveCategory(
+                        c.copyWith(isActive: v),
+                      );
+                      if (!ok && context.mounted) _toast(context, ref);
+                    },
+                    onEdit: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => _EditDialog.category(existing: c),
                     ),
                   ),
               ],
@@ -193,33 +185,24 @@ class _DistrictsTab extends StatelessWidget {
               title: 'Henüz ilçe yok.',
               message: 'Sağ üstteki menüden varsayılanları yükleyebilirsiniz.',
             )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 88),
+          : _RefList(
+              total: ref.districts.length,
+              active: ref.districts.where((d) => d.isActive).length,
               children: [
                 for (final d in ref.districts)
-                  ListTile(
-                    title: Text(d.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Switch(
-                          value: d.isActive,
-                          onChanged: (v) async {
-                            final ok = await ref.saveDistrict(
-                              d.copyWith(isActive: v),
-                            );
-                            if (!ok && context.mounted) _toast(context, ref);
-                          },
-                        ),
-                        IconButton(
-                          tooltip: 'Düzenle',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => _EditDialog.district(existing: d),
-                          ),
-                        ),
-                      ],
+                  _RefCard(
+                    icon: Icons.location_city_outlined,
+                    title: d.name,
+                    active: d.isActive,
+                    onActive: (v) async {
+                      final ok = await ref.saveDistrict(
+                        d.copyWith(isActive: v),
+                      );
+                      if (!ok && context.mounted) _toast(context, ref);
+                    },
+                    onEdit: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => _EditDialog.district(existing: d),
                     ),
                   ),
               ],
@@ -279,42 +262,132 @@ class _NeighborhoodsTabState extends State<_NeighborhoodsTab> {
                     title: 'Henüz mahalle yok.',
                     message: 'Mahalleleri ilçe seçerek siz eklersiniz.',
                   )
-                : ListView(
-                    padding: const EdgeInsets.only(bottom: 88),
+                : _RefList(
+                    total: list.length,
+                    active: list.where((n) => n.isActive).length,
                     children: [
                       for (final n in list)
-                        ListTile(
-                          title: Text(n.name),
-                          subtitle: Text(ref.districtName(n.districtId)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Switch(
-                                value: n.isActive,
-                                onChanged: (v) async {
-                                  final ok = await ref.saveNeighborhood(
-                                    n.copyWith(isActive: v),
-                                  );
-                                  if (!ok && context.mounted)
-                                    _toast(context, ref);
-                                },
-                              ),
-                              IconButton(
-                                tooltip: 'Düzenle',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      _EditDialog.neighborhood(existing: n),
-                                ),
-                              ),
-                            ],
+                        _RefCard(
+                          icon: Icons.holiday_village_outlined,
+                          title: n.name,
+                          subtitle: ref.districtName(n.districtId),
+                          active: n.isActive,
+                          onActive: (v) async {
+                            final ok = await ref.saveNeighborhood(
+                              n.copyWith(isActive: v),
+                            );
+                            if (!ok && context.mounted) _toast(context, ref);
+                          },
+                          onEdit: () => showDialog<void>(
+                            context: context,
+                            builder: (_) =>
+                                _EditDialog.neighborhood(existing: n),
                           ),
                         ),
                     ],
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------------- Liste parçaları
+
+class _RefList extends StatelessWidget {
+  const _RefList({
+    required this.total,
+    required this.active,
+    required this.children,
+  });
+
+  final int total;
+  final int active;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              '$total kayıt · $active aktif',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          for (final (i, child) in children.indexed)
+            FadeSlideIn.staggered(i, child: child),
+        ],
+      ),
+    ),
+  );
+}
+
+/// İkon, ad (+ alt bilgi), aktiflik anahtarı ve düzenle düğmesi.
+class _RefCard extends StatelessWidget {
+  const _RefCard({
+    required this.icon,
+    required this.title,
+    required this.active,
+    required this.onActive,
+    required this.onEdit,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool active;
+  final ValueChanged<bool> onActive;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.listGap),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        child: Row(
+          children: [
+            IconBadge(
+              icon,
+              tone: active ? ActionTone.primary : ActionTone.neutral,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (subtitle != null) Text(subtitle!, style: muted),
+                  if (!active) Text('Pasif', style: muted),
+                ],
+              ),
+            ),
+            Switch(value: active, onChanged: onActive),
+            IconButton(
+              tooltip: 'Düzenle',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: onEdit,
+            ),
+          ],
+        ),
       ),
     );
   }
