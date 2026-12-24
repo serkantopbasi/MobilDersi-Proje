@@ -5,6 +5,7 @@ import '../../widgets/action_tile.dart';
 import '../../widgets/section_header.dart';
 import '../moderation/moderation_screen.dart';
 import '../reference/reference_management_screen.dart';
+import 'audit_log_screen.dart';
 import 'users_screen.dart';
 
 /// Yönetim ana ekranı (admin sekmesi). Hazır olmayan bölümler "yakında" gösterir.
@@ -14,7 +15,6 @@ class AdminHubScreen extends StatelessWidget {
   static const _soon = [
     (Icons.admin_panel_settings_outlined, 'Roller ve yetkiler'),
     (Icons.bar_chart, 'Raporlar'),
-    (Icons.history, 'İşlem günlüğü'),
     (Icons.settings_outlined, 'Ayarlar'),
   ];
 
@@ -48,6 +48,17 @@ class AdminHubScreen extends StatelessWidget {
                 subtitle: 'Rol atama, engelleme',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const UsersScreen()),
+                ),
+              ),
+              gap,
+              ActionTile(
+                icon: Icons.history,
+                title: 'İşlem günlüğü',
+                subtitle: 'Kim, neyi, ne zaman yaptı',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AuditLogScreen(),
+                  ),
                 ),
               ),
               gap,

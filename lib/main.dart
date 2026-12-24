@@ -14,6 +14,7 @@ import 'providers/photo_provider.dart';
 import 'providers/reference_provider.dart';
 import 'providers/reports_provider.dart';
 import 'repositories/admin_user_repository.dart';
+import 'repositories/audit_log_repository.dart';
 import 'repositories/chat_repository.dart';
 import 'repositories/claim_repository.dart';
 import 'repositories/handover_repository.dart';
@@ -76,6 +77,9 @@ class MyApp extends StatelessWidget {
         ),
         Provider<AdminUserRepository>(
           create: (_) => FirestoreAdminUserRepository(),
+        ),
+        Provider<AuditLogRepository>(
+          create: (_) => FirestoreAuditLogRepository(),
         ),
         Provider<VoiceRecorder>(create: (_) => RecordVoiceRecorder()),
         ChangeNotifierProvider<VoicePlayer>(create: (_) => AudioVoicePlayer()),
