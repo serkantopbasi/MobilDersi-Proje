@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../items/favorites_screen.dart';
+
 import '../../core/app_theme.dart';
 import '../../core/role_access.dart';
 import '../../models/app_user.dart';
@@ -13,6 +15,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/guest_invite.dart';
 import '../../widgets/section_header.dart';
+import '../admin/statistics_screen.dart';
 import '../claims/claims_screen.dart';
 import '../claims/match_suggestions_screen.dart';
 import '../items/item_detail_screen.dart';
@@ -64,6 +67,11 @@ class DashboardScreen extends StatefulWidget {
     Icons.list_alt_outlined,
     _myItemsTitle,
   );
+  static const _favoritesTitle = 'Favorilerim';
+  static const _favorites = _DashboardCard(
+    Icons.favorite_border,
+    _favoritesTitle,
+  );
   static const _claimsTitle = 'Taleplerim';
   static const _claims = _DashboardCard(
     Icons.assignment_outlined,
@@ -71,6 +79,7 @@ class DashboardScreen extends StatefulWidget {
   );
   static const _matchesTitle = 'Eşleşme önerilerim';
   static const _matches = _DashboardCard(Icons.link, _matchesTitle);
+  static const _reportsTitle = 'Raporlar';
   static const _dropOffTitle = 'Teslim noktaları';
   static const _dropOff = _DashboardCard(Icons.place_outlined, _dropOffTitle);
 
@@ -79,6 +88,7 @@ class DashboardScreen extends StatefulWidget {
       _lostForm,
       _foundForm,
       _myItems,
+      _favorites,
       _claims,
       _matches,
       _dropOff,
@@ -112,6 +122,7 @@ class DashboardScreen extends StatefulWidget {
         ActionTone.primary,
       ),
       _myItems,
+      _favorites,
       _claims,
       _matches,
       _dropOff,
@@ -126,11 +137,12 @@ class DashboardScreen extends StatefulWidget {
       _DashboardCard(Icons.tune, 'Tanımlar', AppTab.admin, ActionTone.primary),
       _DashboardCard(
         Icons.bar_chart,
-        'Raporlar',
-        AppTab.admin,
+        _reportsTitle,
+        null,
         ActionTone.primary,
       ),
       _myItems,
+      _favorites,
       _claims,
       _matches,
       _dropOff,
@@ -193,6 +205,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const MyItemsScreen()));
+      } else if (card.title == DashboardScreen._favoritesTitle) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const FavoritesScreen()),
+        );
       } else if (card.title == DashboardScreen._claimsTitle) {
         Navigator.of(
           context,
@@ -202,6 +218,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           MaterialPageRoute<void>(
             builder: (_) => const MatchSuggestionsScreen(),
           ),
+        );
+      } else if (card.title == DashboardScreen._reportsTitle) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const StatisticsScreen()),
         );
       } else if (card.title == DashboardScreen._dropOffTitle) {
         Navigator.of(context).push(

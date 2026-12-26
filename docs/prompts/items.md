@@ -91,3 +91,11 @@ Durum rozeti yalnız renk değil metin taşır; kartlar `Semantics` etiketli; %2
 | 2026-12-21 | İlan Ver/düzenle formu görseli yenilendi (`user-role.md` §5b); alanlar, doğrulama ve gönderim davranışı değişmedi, `item_form_test` aynen geçti. |
 | 2026-12-21 | İlanlarım görseli yenilendi (özet şeridi, kota çubuğu, ret nedeni, boş durum eylemi; `user-role.md` §5c). Davranış/veri değişmedi, M-1…M-4 aynen geçti. |
 | 2026-12-21 | İlan detayı görseli yenilendi (başlık kartı, bilgi/açıklama kartları; `user-role.md` §5d). Davranış değişmedi. |
+| 2026-12-25 | **Tarih aralığı filtresi** (kullanıcı: "Do step 2, then stop: Tarih aralığı filtresi"). Eksik analizinde US-14'ün tarih kısmının kodlanmadığı görüldü. Komut: `modules/items.md` "Tarih aralığı filtresi" → sağlayıcı → filtre alt sayfası ve çip → testler → üst dokümanlar. |
+| 2026-12-25 | **Kod ve test:** `ItemsProvider.dateFrom/dateTo`, filtre alt sayfasında aralık seçici ve "Tarih" çipi, `tr_TR` yerelleştirmesi (`main.dart`, `pubspec.yaml`). DF-T1…T4; tüm testler 634 geçti. Kural/dizin değişmedi; cihazda denenmedi. |
+| 2026-12-25 | **Yenileme ve sayfalama** (kullanıcı: "Do step 4, then stop: Süresi dolan ilanı yenileme ve sayfalama"). Komut: `02` §5.1 geçiş tablosu → `modules/items.md` → kural → depo/sağlayıcı → ekran → test. Karar: yenileme yeniden onaya gider; sayfalama ekran düzeyinde (gerekçe modül dokümanında). |
+| 2026-12-25 | **Kod ve test:** `ItemsProvider.renew`, `ownerRenewsItem` kuralı, detayda "Yeniden yayınla", `PagedListView` (İlanlar, İlanlarım). YS-1…YS-5; tüm testler 645 geçti. Kural yalnız derlendi; yayın ayrı onay bekliyor. |
+| 2026-12-25 | **Yenileme kuralı yayınlandı:** kullanıcı onayıyla ("Kuralı yayınla"), `firebase deploy --only firestore:rules --project mobilders-app`; derleme hatasız. Canlıda yenileme henüz denenmedi. |
+
+## Ek (Aşama 8): favoriler ve sunucu sayfalaması
+Şartname: `docs/modules/items.md` "Favoriler" ve "Sayfalama". Dosyalar: `favorite_repository.dart`, `favorites_provider.dart`, `favorites_screen.dart`, `item_resolver.dart`; `ItemRepository.watchActive(type, limit)`, `countActive`, `fetchActive`, `watchItem`.

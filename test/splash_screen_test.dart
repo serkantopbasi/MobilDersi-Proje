@@ -20,6 +20,7 @@ void main() {
     final logo = t.getTopLeft(find.byType(Image)).dy;
     final bar = t.getTopLeft(find.byType(LinearProgressIndicator)).dy;
     expect(name < logo && logo < bar, isTrue);
+    expect(t.widget<Text>(find.text('Bulan Var')).style?.fontSize, 45);
     expect(t.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
         const Color(0xFFFFFFFF));
     await t.pumpAndSettle(const Duration(seconds: 3));
@@ -71,6 +72,8 @@ void main() {
       addTearDown(t.view.reset);
       await t.pumpWidget(_app(SplashScreen(onFinished: () {}), scale: scale));
       expect(t.takeException(), isNull);
+      final name = t.getRect(find.text('Bulan Var'));
+      expect(name.left >= 0 && name.right <= size.width, isTrue);
       await t.pumpAndSettle(const Duration(seconds: 3));
     });
   }

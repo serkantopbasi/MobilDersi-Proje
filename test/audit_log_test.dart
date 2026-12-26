@@ -98,9 +98,11 @@ void main() {
     expect(find.text('Hesap: Bilinmeyen kullanıcı'), findsOneWidget);
   });
 
-  testWidgets('A-T10 yönetici olmayan göremez', (t) async {
-    await pump(t, as: testUser(role: UserRole.moderator));
+  testWidgets('A-T10 kullanıcı göremez, moderatör görür', (t) async {
+    await pump(t, as: testUser(role: UserRole.user));
     expect(find.text('Bu sayfaya erişim izniniz yok.'), findsOneWidget);
+    await pump(t, as: testUser(role: UserRole.moderator));
+    expect(find.text('Bu sayfaya erişim izniniz yok.'), findsNothing);
   });
 
   testWidgets('A-T11 küçük ekran ×2 taşma yok', (t) async {

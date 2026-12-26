@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
@@ -16,9 +19,13 @@ import 'providers/reports_provider.dart';
 import 'providers/role_permissions_provider.dart';
 import 'providers/settings_provider.dart';
 import 'repositories/admin_user_repository.dart';
+import 'repositories/audit_entry.dart';
+import 'providers/favorites_provider.dart';
 import 'repositories/audit_log_repository.dart';
+import 'repositories/favorite_repository.dart';
 import 'repositories/chat_repository.dart';
 import 'repositories/claim_repository.dart';
+import 'repositories/contact_repository.dart';
 import 'repositories/handover_repository.dart';
 import 'repositories/item_repository.dart';
 import 'repositories/live_location_repository.dart';
@@ -30,6 +37,7 @@ import 'repositories/reference_repository.dart';
 import 'repositories/report_repository.dart';
 import 'repositories/role_permissions_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/stats_repository.dart';
 import 'screens/auth/blocked_screen.dart';
 import 'screens/shell/app_shell.dart';
 import 'screens/splash/splash_screen.dart';
@@ -45,11 +53,20 @@ import 'widgets/reference_scope.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  // Yalnız yerel deneme: --dart-define=USE_EMULATOR=true (docs/test-rules.md).
+  if (const bool.fromEnvironment('USE_EMULATOR')) {
+    await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099);
+    FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', 8080);
+  }
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  /// İşlem günlüğüne yazılacak oturum sahibi.
+  static AuditActor _actor(BuildContext c) =>
+      () => c.read<AuthProvider>().profile;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +74,8 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
         ChangeNotifierProvider(
-          create: (_) => ReferenceProvider(FirestoreReferenceRepository()),
+          create: (c) =>
+              ReferenceProvider(FirestoreReferenceRepository(_actor(c))),
         ),
         ChangeNotifierProvider(
           create: (_) => SettingsProvider(FirestoreSettingsRepository()),
@@ -68,12 +86,12 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (c) => ItemsProvider(
-            FirestoreItemRepository(),
+            FirestoreItemRepository(_actor(c)),
             settings: () => c.read<SettingsProvider>().value,
           ),
         ),
         ChangeNotifierProvider(
-          create: (_) => ReportsProvider(FirestoreReportRepository()),
+          create: (c) => ReportsProvider(FirestoreReportRepository(_actor(c))),
         ),
         ChangeNotifierProvider(
           create: (_) => PhotoProvider(
@@ -90,11 +108,18 @@ class MyApp extends StatelessWidget {
             const GeolocatorLocationService(),
           ),
         ),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesProvider(FirestoreFavoriteRepository()),
+        ),
         Provider<AdminUserRepository>(
           create: (_) => FirestoreAdminUserRepository(),
         ),
         Provider<AuditLogRepository>(
           create: (_) => FirestoreAuditLogRepository(),
+        ),
+        Provider<StatsRepository>(create: (_) => FirestoreStatsRepository()),
+        Provider<ContactRepository?>(
+          create: (_) => FirestoreContactRepository(),
         ),
         Provider<ProfileRepository>(
           create: (_) => FirestoreProfileRepository(),
@@ -110,9 +135,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (c) => ClaimsProvider(
-            FirestoreClaimRepository(),
-            FirestoreMatchRepository(),
-            FirestoreHandoverRepository(),
+            FirestoreClaimRepository(_actor(c)),
+            FirestoreMatchRepository(_actor(c)),
+            FirestoreHandoverRepository(_actor(c)),
             settings: () => c.read<SettingsProvider>().value,
           ),
         ),
@@ -120,6 +145,10 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Bulan Var',
         debugShowCheckedModeBanner: false,
+        // Uygulama yalnız Türkçedir (docs/02 §6): takvim ve sistem metinleri de.
+        locale: const Locale('tr', 'TR'),
+        supportedLocales: const [Locale('tr', 'TR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         // Şartname: uygulama her zaman beyaz zeminli açık temadadır (visual-design §5.7).

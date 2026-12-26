@@ -10,6 +10,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
+import '../../widgets/paged_list_view.dart';
 import '../../widgets/stat_tiles.dart';
 import 'item_form_screen.dart';
 import 'item_detail_screen.dart';
@@ -62,9 +63,9 @@ class MyItemsScreen extends StatelessWidget {
       final limit = items.maxPending;
       final full = pending >= limit;
       final scheme = Theme.of(context).colorScheme;
-      body = ListView(
+      body = PagedListView(
         padding: const EdgeInsets.all(AppSpacing.fieldGap),
-        children: [
+        header: [
           FadeSlideIn.staggered(
             0,
             child: StatsRow(
@@ -138,22 +139,25 @@ class MyItemsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.fieldGap),
-          for (final (n, i) in items.myItems.indexed)
-            FadeSlideIn.staggered(
-              n + 2,
-              key: ValueKey(i.id),
-              child: ItemCard(
-                item: i,
-                showStatus: true,
-                categoryIconKey: ref.categoryIconKey(i.categoryId),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ItemDetailScreen(itemId: i.id),
-                  ),
+        ],
+        itemCount: items.myItems.length,
+        itemBuilder: (context, n) {
+          final i = items.myItems[n];
+          return FadeSlideIn.staggered(
+            n + 2,
+            key: ValueKey(i.id),
+            child: ItemCard(
+              item: i,
+              showStatus: true,
+              categoryIconKey: ref.categoryIconKey(i.categoryId),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ItemDetailScreen(itemId: i.id),
                 ),
               ),
             ),
-        ],
+          );
+        },
       );
     }
     return Scaffold(

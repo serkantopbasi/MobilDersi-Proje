@@ -6,7 +6,7 @@
 ## 1. Amaç ve kapsam
 Bulunan bir eşyanın gerçek sahibine **doğrulanarak** ulaştırılması: eşleşme önerisi → sahiplik talebi (kanıtla) → bulanın incelemesi → **moderatör kararı** → teslim planı → iki taraf onayı → moderatör kapanışı.
 - **Kapsam içi:** `matches`, `claims`, `handovers` koleksiyonları ve kuralları · S-13 Eşleşme önerileri · S-14 Talep oluştur · S-15 Taleplerim / Gelen talepler · S-16 Teslim planı · S-22 Talep ve eşleşme incelemesi · S-23 Teslim doğrulama/kapatma · `items` kurallarına `active → matched → returned` geçişleri · S-07 ilan detayına "Bu benim" eylemi · gezinti ve ana sayfa kartları.
-- **Kapsam dışı (sonraki modüller):** mesajlaşma (talebe bağlı sohbet `messaging-notifications`'ta; bu modülde "Mesaj yaz" düğmesi **yok**) · bildirim yazımı (kararlar bildirim üretmez; modül gelince eklenir) · `audit_logs` (moderatör kararları şimdilik günlüğe yazılmaz) · şikayet · fotoğraf.
+- **Kapsam dışı (sonraki modüller):** mesajlaşma (talebe bağlı sohbet `messaging-notifications`'ta; bu modülde "Mesaj yaz" düğmesi **yok**) · bildirim yazımı (kararlar bildirim üretmez; modül gelince eklenir) · `audit_logs` (moderatör kararlarının günlüğü sonradan eklendi: `modules/admin.md` §7) · şikayet · fotoğraf.
 
 ## 2. Veri
 | Koleksiyon | Kimlik | Not |
@@ -58,7 +58,7 @@ Aynı ilana ikinci talep → "Bu ilana zaten talepte bulundunuz." (kimlik çakı
 - Eşleşme yazımı tek tek yapılır (batch değil): biri kural reddine takılırsa diğerleri yazılır.
 
 ## 6. İlişkiler
-Girdi: `items` (durum, tür, sahip), `reference-data` (`drop_off_points`, ilçe/kategori), `auth` (rol, `isBlocked`). Çıktı: `messaging-notifications` (talep/karar/teslim bildirimleri, talebe bağlı sohbet), `moderation` (günlük, şikayet), `reports-statistics` (çözülme oranı = `returned` / yayınlanan).
+Girdi: `items` (durum, tür, sahip), `reference-data` (`drop_off_points`, ilçe/kategori), `auth` (rol, `isBlocked`). Çıktı: `messaging-notifications` (talep/karar/teslim bildirimleri, talebe bağlı sohbet), `moderation` (günlük, şikayet), `reports-statistics` (çözülme oranı = `returned` / yayınlanan **bulunan** ilan; `modules/reports-statistics.md` K-R4).
 
 ## 7. Test özeti
 `claim_core_test` (puan, kimlik, doğrulayıcı, model; 23) · `claims_provider_test` (35) · `claims_screens_test` (talep formu, Taleplerim/Gelen, teslim planı, eşleşme önerileri, "Bu benim" matrisi; 38) · `claim_review_test` (moderasyon sekmeleri, talep/teslim kararları, onay→eşleşme; 22). Mevcut `dashboard`/`drop_off_points` testleri yeni kartlar için güncellendi. **Kurallar otomatik test EDİLMEDİ** (emülatör kurulu değil); prompt §9'daki Rules Playground listesi işaretsizdir. **Cihazda denenmedi.**

@@ -12,7 +12,7 @@
 - **Kayıt sahibi:** Her iş kaydında `createdBy` (uid) bulunur; kurallar `createdBy == request.auth.uid` zorunlu kılar.
 - **Türetilmiş (denormalize) alanlar:** Liste performansı için `items`'ta `categoryName`, `districtName` tutulur; kaynak tanım değişirse yöneticice toplu güncellenir (nadir). Kimlik alanları (`categoryId`, `districtId`) **asıl** alandır.
 - **Enum değerleri** İngilizce küçük harf string (`'active'`), arayüzde Türkçe karşılığı gösterilir.
-- **Sayfalama:** Listeler `orderBy(createdAt desc).limit(20)` + `startAfterDocument`.
+- **Sayfalama:** Listeler `orderBy(createdAt desc).limit(20)` + `startAfterDocument`. *Uygulama durumu (2026-12-25, Aşama 8): yayındaki ilanlar tür başına `limit` sorgusuyla (20'şer artar) ve `count()` sayımıyla okunur; arama/filtre/yakınlıkta tümü yüklenir (`docs/modules/items.md` "Sayfalama").*
 
 ## 2. Varlık-ilişki özeti
 ```
@@ -216,6 +216,7 @@ Belge kimliği `"{userId}_{itemId}"`.
 |---|---|---|
 | `userId`*, `itemId`* | ref | |
 | `createdAt`* | ts | |
+Okuma/ekleme/silme yalnız sahibi; yalnız yayındaki ilan eklenir (`modules/items.md` "Favoriler").
 
 ### 3.16 `reports` *(şikayetler)*
 | Alan | Tip | Açıklama |
@@ -230,7 +231,7 @@ Belge kimliği `"{userId}_{itemId}"`.
 Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ilanı **bir kez** şikayet eder (sayaç şişirilemez).
 
 ### 3.17 `audit_logs` *(işlem günlüğü – değiştirilemez)*
-Uygulama durumu: kullanıcı işlemleri (`user.role_change`, `user.block`, `user.unblock`) yazılır (`docs/modules/admin.md` A-1).
+Uygulama durumu: yönetim ve moderatör işlemleri yazılır; eylem listesi `docs/modules/admin.md` §7. Moderatör işlemlerinde `after` alanı `title` ve gerekçe (`note`) taşır.
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `actorId`*, `actorRole`* | ref, str | |
@@ -257,6 +258,13 @@ Uygulama durumu: ilk dört alan ve `updatedBy`, `updatedAt` kullanılır; `maint
 | `accuracy`* | number | metre (0–10000) |
 | `startedAt`*, `expiresAt`*, `updatedAt`* | ts | `expiresAt − startedAt ≤ 60 dk`; süre dolunca yazma kapanır |
 Bütünlük: yalnız teslim `scheduled` iken yazılır; moderatör okuyamaz; sahibi silerek paylaşımı durdurur. Kurallar: `docs/prompts/location.md` §6.2.
+
+### 3.20 `contacts` *(alt koleksiyon: `handovers/{id}/contacts/{uid}` – `profile-settings` P-2)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `phone`* | str | paylaşanın profildeki numarasıyla aynı (kural) |
+| `updatedAt`* | ts | |
+Belge kimliği = paylaşan kullanıcı. Yazma/okuma koşulları: `docs/modules/profile-settings.md` §4.
 
 ## 4. Veri bütünlüğü ve tutarlılık
 | Kural | Nasıl sağlanır |
@@ -290,6 +298,7 @@ Bütünlük: yalnız teslim `scheduled` iken yazılır; moderatör okuyamaz; sah
 | `notifications` | `userId` ↑, `isRead` ↑ | okunmamış sayısı |
 | `matches` | `status` ↑, `score` ↓ | moderatör eşleşme kuyruğu |
 | `reports` | `status` ↑, `createdAt` ↓ | şikayet kuyruğu |
+| `items` | `status` ↑ + `type` ↑ + `createdAt` ↓ ; `status` ↑ + `type` ↑ + `expiresAt` ↑ | sayfalı liste, sayım |
 | `audit_logs` | `createdAt` ↓ ; `actorId` ↑ + `createdAt` ↓ | günlük ekranı |
 Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + istemci tarafı süzme.
 

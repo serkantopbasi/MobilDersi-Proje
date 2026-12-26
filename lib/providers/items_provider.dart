@@ -27,11 +27,25 @@ class ItemsProvider extends ChangeNotifier {
   Duration get _validity =>
       Duration(days: _settings()[SettingKey.itemValidityDays]);
 
+  /// Yayın listelerinin sunucu sayfa boyu (docs/modules/items.md "Sayfalama").
+  static const pageSize = 20;
+
   final ItemRepository _repo;
   final DateTime Function() _now;
   final _subs = <StreamSubscription<Object?>>[];
 
-  List<Item> _active = const [];
+  final _active = <ItemType, List<Item>>{};
+  final _activeSubs = <ItemType, StreamSubscription<List<Item>>>{};
+  final _limits = <ItemType, int>{};
+  final _more = <ItemType>{};
+  final _counts = <ItemType, int>{};
+
+  /// Açık akışlar sınırsız mı; sınırsız verisi henüz gelmeyen türler.
+  bool _full = false;
+  final _awaitingFull = <ItemType>{};
+
+  /// Yakınlık sıralaması açık (tüm ilanlar gerekir).
+  bool nearby = false;
   List<Item> myItems = const [];
   List<Item> _pending = const [];
   List<Item> _underReview = const [];
@@ -50,10 +64,14 @@ class ItemsProvider extends ChangeNotifier {
   String? categoryId;
   String? districtId;
 
+  /// Olay tarihi aralığı (gün olarak, uçlar dahil); ikisi birlikte dolu ya da boş.
+  DateTime? dateFrom;
+  DateTime? dateTo;
+
   // ----------------------------------------------------------------- yaşam döngüsü
 
   bool get loading =>
-      _started && _received.length < (_isStaff ? 4 : (_guest ? 1 : 2));
+      _started && _received.length < (_isStaff ? 5 : (_guest ? 2 : 3));
 
   /// Aynı parametrelerle tekrar çağrılırsa bir şey yapmaz; değişirse yeniden başlar.
   void start(String uid, {required bool isStaff}) {
@@ -62,7 +80,7 @@ class ItemsProvider extends ChangeNotifier {
     _started = true;
     _uid = uid;
     _isStaff = isStaff;
-    _listen('active', _repo.watchActive(), (l) => _active = l);
+    _listenActive();
     _listen('mine', _repo.watchMine(uid), (l) => myItems = l);
     if (isStaff) {
       _listen('review', _repo.watchUnderReview(), (l) => _underReview = l);
@@ -83,7 +101,101 @@ class ItemsProvider extends ChangeNotifier {
     if (_started) stop();
     _started = true;
     _guest = true;
-    _listen('active', _repo.watchActive(), (l) => _active = l);
+    _listenActive();
+  }
+
+  void _listenActive() {
+    for (final t in ItemType.values) {
+      _listenType(t);
+    }
+  }
+
+  /// Bir türün yayın akışını geçerli sınırla (yeniden) açar. Yeni veri gelene
+  /// dek eldeki liste korunur.
+  void _listenType(ItemType type) {
+    _activeSubs.remove(type)?.cancel();
+    final limit = _full ? null : (_limits[type] ?? pageSize);
+    void done() {
+      _received.add(type.name);
+      _awaitingFull.remove(type);
+    }
+
+    _activeSubs[type] = _repo
+        .watchActive(type, limit: limit)
+        .listen(
+          (data) {
+            _active[type] = data;
+            limit != null && data.length >= limit
+                ? _more.add(type)
+                : _more.remove(type);
+            done();
+            notifyListeners();
+            if (limit != null) _refreshCount(type);
+          },
+          onError: (Object e) {
+            error = dataErrorMessage(e);
+            done();
+            notifyListeners();
+          },
+        );
+  }
+
+  Future<void> _refreshCount(ItemType type) async {
+    final uid = _uid;
+    try {
+      final n = await _repo.countActive(type);
+      // Yanıt gelene dek oturum kapanmış veya değişmiş olabilir.
+      if (!_started || _uid != uid) return;
+      _counts[type] = n;
+      notifyListeners();
+    } catch (_) {
+      // Sayım alınamazsa yüklü ilanlar sayılır.
+    }
+  }
+
+  bool get _needsAll =>
+      query.trim().isNotEmpty || activeFilterCount > 0 || nearby;
+
+  void _syncScope() {
+    if (!_started || _needsAll == _full) return;
+    _full = _needsAll;
+    _awaitingFull
+      ..clear()
+      ..addAll(_full ? ItemType.values : const []);
+    _listenActive();
+  }
+
+  /// Arama/filtre için tüm ilanlar henüz gelmedi.
+  bool get loadingAll => _awaitingFull.isNotEmpty;
+
+  /// Sunucuda yüklenmemiş [type] ilanı olabilir.
+  bool hasMore(ItemType type) => !_full && _more.contains(type);
+
+  void loadMore(ItemType type) {
+    if (!hasMore(type)) return;
+    _limits[type] = (_limits[type] ?? pageSize) + pageSize;
+    _listenType(type);
+  }
+
+  /// Sayfalamadan bağımsız tüm yayınlar (eşleşme önerisi).
+  Future<List<Item>> allActive() async {
+    try {
+      return [
+        for (final i in await _repo.fetchActive())
+          if (!i.isExpired(_now())) i,
+      ];
+    } catch (_) {
+      return activeItems;
+    }
+  }
+
+  /// Yüklü listelerde olmayan ilan için tekil okuma.
+  Stream<Item?> watchItem(String id) => _repo.watchItem(id);
+
+  void setNearby(bool value) {
+    nearby = value;
+    _syncScope();
+    notifyListeners();
   }
 
   void _listen(
@@ -112,12 +224,22 @@ class ItemsProvider extends ChangeNotifier {
       s.cancel();
     }
     _subs.clear();
+    for (final s in _activeSubs.values) {
+      s.cancel();
+    }
+    _activeSubs.clear();
     _started = false;
     _guest = false;
     _uid = null;
     _isStaff = false;
     _received.clear();
-    _active = const [];
+    _active.clear();
+    _limits.clear();
+    _more.clear();
+    _counts.clear();
+    _awaitingFull.clear();
+    _full = false;
+    nearby = false;
     myItems = const [];
     _pending = const [];
     _underReview = const [];
@@ -126,12 +248,16 @@ class ItemsProvider extends ChangeNotifier {
     query = '';
     categoryId = null;
     districtId = null;
+    dateFrom = null;
+    dateTo = null;
   }
 
   /// Hata sonrası "Yeniden dene".
   void restart() {
     // "Yeniden dene" kullanıcının arama/filtresini korur.
     final q = query, c = categoryId, d = districtId;
+    final from = dateFrom, to = dateTo;
+    final near = nearby;
     if (_guest) {
       stop();
       startGuest();
@@ -145,6 +271,10 @@ class ItemsProvider extends ChangeNotifier {
     query = q;
     categoryId = c;
     districtId = d;
+    dateFrom = from;
+    dateTo = to;
+    nearby = near;
+    _syncScope();
     notifyListeners();
   }
 
@@ -157,14 +287,21 @@ class ItemsProvider extends ChangeNotifier {
   // ------------------------------------------------------------------ türetilenler
 
   /// Yayındaki ve süresi dolmamış ilanlar.
-  List<Item> get activeItems =>
-      _active.where((i) => !i.isExpired(_now())).toList();
+  List<Item> get activeItems => [
+    for (final list in _active.values)
+      for (final i in list)
+        if (!i.isExpired(_now())) i,
+  ];
 
   /// Yayındaki ilan sayısı (ana sayfa istatistiği).
-  int get activeCount => activeItems.length;
+  int get activeCount => countOf(ItemType.lost) + countOf(ItemType.found);
 
-  /// Yayındaki ilanlardan [type] türünde olanların sayısı.
-  int countOf(ItemType type) => activeItems.where((i) => i.type == type).length;
+  /// Yayındaki [type] ilanlarının sayısı; sayfalıyken sunucu sayımı.
+  int countOf(ItemType type) {
+    final loaded = activeItems.where((i) => i.type == type).length;
+    final server = _full ? null : _counts[type];
+    return server == null || server < loaded ? loaded : server;
+  }
 
   /// En yeni [n] yayındaki ilan (`createdAt` azalan; tarihi olmayan sona).
   List<Item> recent([int n = 3]) {
@@ -181,7 +318,7 @@ class ItemsProvider extends ChangeNotifier {
       myItems.where((i) => i.status == ItemStatus.pending).length;
 
   Item? byId(String id) {
-    for (final list in [myItems, _active, _pending, _underReview]) {
+    for (final list in [myItems, ..._active.values, _pending, _underReview]) {
       for (final i in list) {
         if (i.id == id) return i;
       }
@@ -190,9 +327,20 @@ class ItemsProvider extends ChangeNotifier {
   }
 
   int get activeFilterCount =>
-      (categoryId != null ? 1 : 0) + (districtId != null ? 1 : 0);
+      (categoryId != null ? 1 : 0) +
+      (districtId != null ? 1 : 0) +
+      (dateFrom != null ? 1 : 0);
 
-  /// Tür + kategori + ilçe + metin. Metindeki her sözcük bulunmalı (Türkçe duyarsız).
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  bool _inRange(Item i) {
+    final from = dateFrom, to = dateTo;
+    if (from == null || to == null) return true;
+    final day = _day(i.eventDate);
+    return !day.isBefore(from) && !day.isAfter(to);
+  }
+
+  /// Tür + kategori + ilçe + tarih aralığı + metin. Metindeki her sözcük bulunmalı (Türkçe duyarsız).
   List<Item> filtered(ItemType type) {
     final words = nameKey(query).split(' ').where((w) => w.isNotEmpty).toList();
     return [
@@ -200,6 +348,7 @@ class ItemsProvider extends ChangeNotifier {
         if (i.type == type &&
             (categoryId == null || i.categoryId == categoryId) &&
             (districtId == null || i.districtId == districtId) &&
+            _inRange(i) &&
             _matches(i, words))
           i,
     ];
@@ -215,12 +364,23 @@ class ItemsProvider extends ChangeNotifier {
 
   void setQuery(String v) {
     query = v;
+    _syncScope();
     notifyListeners();
   }
 
-  void setFilters({String? category, String? district}) {
+  /// Verilmeyen filtre kaldırılır. Tarih için iki uç da gerekir.
+  void setFilters({
+    String? category,
+    String? district,
+    DateTime? from,
+    DateTime? to,
+  }) {
     categoryId = category;
     districtId = district;
+    final ranged = from != null && to != null;
+    dateFrom = ranged ? _day(from) : null;
+    dateTo = ranged ? _day(to) : null;
+    _syncScope();
     notifyListeners();
   }
 
@@ -228,6 +388,9 @@ class ItemsProvider extends ChangeNotifier {
     query = '';
     categoryId = null;
     districtId = null;
+    dateFrom = null;
+    dateTo = null;
+    _syncScope();
     notifyListeners();
   }
 
@@ -274,9 +437,7 @@ class ItemsProvider extends ChangeNotifier {
     final problem = _checkDraft(d);
     if (problem != null) return _fail(problem);
     if (myPendingCount >= maxPending) {
-      return _fail(
-        'En fazla $maxPending onay bekleyen ilanınız olabilir.',
-      );
+      return _fail('En fazla $maxPending onay bekleyen ilanınız olabilir.');
     }
     lastCreatedId = null;
     return _run(() async {
@@ -306,13 +467,20 @@ class ItemsProvider extends ChangeNotifier {
   Future<bool> close(String id) => _run(() => _repo.close(id));
   Future<bool> delete(String id) => _run(() => _repo.delete(id));
 
-  Future<bool> approve(String id, String reviewerUid) => _run(
-    () => _repo.approve(
-      id,
-      reviewerUid,
-      _now().add(_validity),
-    ),
-  );
+  /// Süresi dolmuş yayını yeniden onaya gönderir (docs/modules/items.md).
+  Future<bool> renew(Item item) async {
+    if (busy) return false;
+    if (item.status != ItemStatus.active || !item.isExpired(_now())) {
+      return _fail('Yalnız süresi dolan ilan yeniden yayınlanabilir.');
+    }
+    if (myPendingCount >= maxPending) {
+      return _fail('En fazla $maxPending onay bekleyen ilanınız olabilir.');
+    }
+    return _run(() => _repo.renew(item.id));
+  }
+
+  Future<bool> approve(String id, String reviewerUid) =>
+      _run(() => _repo.approve(id, reviewerUid, _now().add(_validity)));
 
   Future<bool> reject(String id, String reviewerUid, String reason) async {
     if (busy) return false;

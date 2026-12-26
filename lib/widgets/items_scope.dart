@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
+import '../providers/favorites_provider.dart';
 import '../providers/items_provider.dart';
 import '../providers/reports_provider.dart';
 import '../providers/role_permissions_provider.dart';
@@ -22,6 +23,7 @@ class ItemsScope extends StatefulWidget {
 class _ItemsScopeState extends State<ItemsScope> {
   late final ItemsProvider _items;
   ReportsProvider? _reports;
+  FavoritesProvider? _favorites;
   SettingsProvider? _settings;
   RolePermissionsProvider? _roles;
 
@@ -30,6 +32,7 @@ class _ItemsScopeState extends State<ItemsScope> {
     super.initState();
     _items = context.read<ItemsProvider>();
     _reports = context.read<ReportsProvider?>();
+    _favorites = context.read<FavoritesProvider?>();
     _settings = context.read<SettingsProvider?>();
     _roles = context.read<RolePermissionsProvider?>();
   }
@@ -41,6 +44,7 @@ class _ItemsScopeState extends State<ItemsScope> {
     final profile = auth.profile;
     if (profile == null) {
       _reports?.stop();
+      _favorites?.stop();
       _settings?.stop();
       _roles?.stop();
       // Misafir: yalnız yayındaki ilanlar. Giriş yapılıyorsa profil gelene dek bekle.
@@ -53,6 +57,9 @@ class _ItemsScopeState extends State<ItemsScope> {
     // ilk veriyi geldiğinde bildirir.
     _items.start(profile.uid, isStaff: staff);
     _reports?.start(profile.uid, isStaff: staff);
+    profile.role == UserRole.viewer
+        ? _favorites?.stop()
+        : _favorites?.start(profile.uid);
     _settings?.start();
     _roles?.start();
   }
@@ -61,6 +68,7 @@ class _ItemsScopeState extends State<ItemsScope> {
   void dispose() {
     _items.stop();
     _reports?.stop();
+    _favorites?.stop();
     _settings?.stop();
     _roles?.stop();
     super.dispose();

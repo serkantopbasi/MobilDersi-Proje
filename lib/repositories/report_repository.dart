@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/app_settings.dart';
 import '../models/item.dart';
 import '../models/report.dart';
+import 'audit_entry.dart';
 
 /// Aynı kullanıcı aynı ilanı ikinci kez şikayet etti.
 class AlreadyReported implements Exception {}
@@ -28,9 +29,10 @@ abstract class ReportRepository {
 }
 
 class FirestoreReportRepository implements ReportRepository {
-  FirestoreReportRepository([FirebaseFirestore? db])
+  FirestoreReportRepository(this._actor, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
 
+  final AuditActor _actor;
   final FirebaseFirestore _db;
 
   @override
@@ -68,7 +70,8 @@ class FirestoreReportRepository implements ReportRepository {
     });
     tx.update(item, {
       'reportCount': count,
-      if (count >= settings[SettingKey.reportThreshold]) 'status': ItemStatus.underReview.value,
+      if (count >= settings[SettingKey.reportThreshold])
+        'status': ItemStatus.underReview.value,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   });
@@ -81,7 +84,18 @@ class FirestoreReportRepository implements ReportRepository {
     required bool remove,
   }) => _db.runTransaction((tx) async {
     final item = _db.collection('items').doc(itemId);
-    final status = (await tx.get(item)).data()?['status'];
+    final data = (await tx.get(item)).data();
+    final status = data?['status'];
+    final title = data?['title'];
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: remove ? 'report.uphold' : 'report.dismiss',
+      collection: 'items',
+      targetId: itemId,
+      after: {'title': title is String ? title : ''},
+    );
+    tx.set(log, entry);
     // İlan bu arada kapandıysa yalnız şikayetler sonuçlanır.
     if (status == ItemStatus.active.value ||
         status == ItemStatus.underReview.value) {

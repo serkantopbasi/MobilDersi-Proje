@@ -15,8 +15,7 @@ bool containsSensitiveData(String text) {
     final n = d.length;
     if (n == 11 && d.startsWith('0')) return true; // 05xx... cep/sabit telefon
     if (n == 11) return true; // T.C. kimlik numarası (0 ile başlamaz)
-    if (n == 10 && d.startsWith('5'))
-      return true; // başında 0 olmayan cep telefonu
+    if (n == 10 && d.startsWith('5')) return true; // 0'sız cep telefonu
     if (n == 12 && d.startsWith('90')) return true; // +90 ile telefon
     if (n >= 13 && n <= 19) return true; // kart numarası
   }

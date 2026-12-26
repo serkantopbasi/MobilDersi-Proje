@@ -1,10 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/item.dart';
+import 'audit_entry.dart';
 
 /// İlan veri erişimi (docs/prompts/items.md §4.3).
 abstract class ItemRepository {
-  Stream<List<Item>> watchActive();
+  /// Yayındaki [type] ilanları, en yeni önce; [limit] yoksa tümü.
+  Stream<List<Item>> watchActive(ItemType type, {int? limit});
+
+  /// Süresi dolmamış yayınların sunucudaki sayısı.
+  Future<int> countActive(ItemType type);
+
+  /// Yayındaki tüm ilanlar, bir kez (eşleşme önerisi).
+  Future<List<Item>> fetchActive();
+
+  /// Tek ilan; belge yoksa `null`, okunamıyorsa hata.
+  Stream<Item?> watchItem(String id);
   Stream<List<Item>> watchMine(String uid);
   Stream<List<Item>> watchPending();
 
@@ -28,15 +39,19 @@ abstract class ItemRepository {
   });
 
   Future<void> close(String id);
+
+  /// Süresi dolan yayını yeniden onaya gönderir.
+  Future<void> renew(String id);
   Future<void> delete(String id);
   Future<void> approve(String id, String reviewerUid, DateTime expiresAt);
   Future<void> reject(String id, String reviewerUid, String reason);
 }
 
 class FirestoreItemRepository implements ItemRepository {
-  FirestoreItemRepository([FirebaseFirestore? db])
+  FirestoreItemRepository(this._actor, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
 
+  final AuditActor _actor;
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col => _db.collection('items');
 
@@ -45,12 +60,36 @@ class FirestoreItemRepository implements ItemRepository {
   );
 
   @override
-  Stream<List<Item>> watchActive() => _map(
-    _col
+  Stream<List<Item>> watchActive(ItemType type, {int? limit}) {
+    final q = _activeOf(type).orderBy('createdAt', descending: true);
+    return _map(limit == null ? q : q.limit(limit));
+  }
+
+  Query<Map<String, dynamic>> _activeOf(ItemType type) => _col
+      .where('status', isEqualTo: ItemStatus.active.value)
+      .where('type', isEqualTo: type.name);
+
+  @override
+  Future<int> countActive(ItemType type) async {
+    final snap = await _activeOf(
+      type,
+    ).where('expiresAt', isGreaterThan: Timestamp.now()).count().get();
+    return snap.count ?? 0;
+  }
+
+  @override
+  Future<List<Item>> fetchActive() async {
+    final snap = await _col
         .where('status', isEqualTo: ItemStatus.active.value)
-        .orderBy('createdAt', descending: true)
-        .limit(200),
-  );
+        .get();
+    return [for (final d in snap.docs) Item.fromMap(d.id, d.data())];
+  }
+
+  @override
+  Stream<Item?> watchItem(String id) => _col.doc(id).snapshots().map((d) {
+    final data = d.data();
+    return data == null ? null : Item.fromMap(d.id, data);
+  });
 
   @override
   Stream<List<Item>> watchMine(String uid) => _map(
@@ -82,7 +121,8 @@ class FirestoreItemRepository implements ItemRepository {
     if (d.currentLocationNote != null)
       'currentLocationNote': d.currentLocationNote,
     'keywords': keywords,
-    if (d.location != null) 'location': GeoPoint(d.location!.lat, d.location!.lng),
+    if (d.location != null)
+      'location': GeoPoint(d.location!.lat, d.location!.lng),
   };
 
   @override
@@ -134,23 +174,56 @@ class FirestoreItemRepository implements ItemRepository {
   });
 
   @override
+  Future<void> renew(String id) => _col.doc(id).update({
+    'status': ItemStatus.pending.value,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
+
+  @override
   Future<void> delete(String id) => _col.doc(id).delete();
 
   @override
   Future<void> approve(String id, String reviewerUid, DateTime expiresAt) =>
-      _col.doc(id).update({
+      _review(id, 'item.approve', {
         'status': ItemStatus.active.value,
         'expiresAt': Timestamp.fromDate(expiresAt),
         'reviewedBy': reviewerUid,
-        'updatedAt': FieldValue.serverTimestamp(),
       });
 
   @override
   Future<void> reject(String id, String reviewerUid, String reason) =>
-      _col.doc(id).update({
+      _review(id, 'item.reject', {
         'status': ItemStatus.rejected.value,
         'rejectionReason': reason,
         'reviewedBy': reviewerUid,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      }, note: reason);
+
+  /// Karar ve günlük kaydı tek toplu işlemde yazılır.
+  Future<void> _review(
+    String id,
+    String action,
+    Map<String, Object> changes, {
+    String? note,
+  }) async {
+    final title = (await _col.doc(id).get()).data()?['title'];
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: action,
+      collection: 'items',
+      targetId: id,
+      after: {
+        'title': title is String ? title : '',
+        'status': changes['status']!,
+        'note': ?note,
+      },
+    );
+    await (_db.batch()
+          ..update(_col.doc(id), {
+            ...changes,
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(log, entry))
+        .commit();
+  }
 }

@@ -127,6 +127,7 @@ pending ──onay──▶ active ──eşleşme/talep onayı──▶ matched
 | `active → closed` | ilan sahibi |
 | `active → removed` | moderatör, yönetici (şikayet veya kural ihlali) |
 | `active → expired` | istemci tarafı denetimle (bkz. §7) |
+| `active (süresi dolmuş) → pending` | ilan sahibi (yeniden yayınlama; yeniden moderatör onayı, 2026-12-25) |
 | `rejected → pending` | ilan sahibi (düzenleyip yeniden gönderir) |
 
 ### 5.2 İlan kuralları
@@ -180,13 +181,14 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 1 | `authentication.md` ✔ (giriş/kayıt yazıldı) | US-01…03 |
 | 2 | `navigation-dashboard.md` | rol bazlı menü, ana sayfa |
 | 3 | `reference-data.md` | kategori, ilçe, mahalle, teslim noktası (okuma + yönetici yönetimi), `role_permissions` |
-| 4 | `items.md` | US-10…15 |
+| 4 | `items.md` — US-14 tarih aralığı filtresi ✔, yeniden yayınlama ✔ (kural yayınlandı), 20'şerli gösterim ✔ (ekran düzeyinde); cihazda denenmedi | US-10…15 |
 | 5 | `claims-handover.md` ✔ (kod + test; kurallar yayınlandı) | US-20…24 |
 | 6 | `messaging-notifications.md` — M-1 yazılı mesaj ✔ (kurallar yayınlandı) | US-25, US-26, US-27, US-30 ✔ (US-26 cihazda denenmedi) |
 | 7 | `moderation.md` | US-40…43 |
-| 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı) | US-50…55 |
-| 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
-| 10 | `reports-statistics.md` | US-53, `audit_logs` ekranı |
+| 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı), A-5 moderatör işlem günlüğü ✔ (kod + test; kural yayınlandı, canlıda denenmedi) | US-50…55 |
+| — | Aşama 8 (2026-12-25): favoriler (US-16), moderatörün günlük okuması (§4), yayındaki ilanlarda sunucu sayfalaması (§6) ✔ kod + test; kural ve indeksler `mobilders-app`'e yayınlandı | US-16, US-54 |
+| 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı), P-2 teslimde telefon paylaşımı ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
+| 10 | `reports-statistics.md` — R-1 istatistik ekranı ✔ (kod + test; cihazda denenmedi). `audit_logs` ekranı `admin` A-2'de yapıldı | US-53 |
 
 ## 9. Kararlar
 | No | Konu | Karar (2026-12-17) |
@@ -201,4 +203,4 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 
 ## 10. Açık maddeler
 - **Storage erişimi:** Firebase konsolunda Build → Storage açılabiliyor mu? (kullanıcı teyit edecek)
-- Teslim noktası ve mahalle verisi: gerçek kurum bilgisi kullanıcıdan; yoksa açıkça "Örnek" etiketli demo kayıt.
+- Teslim noktası ve mahalle verisi (2026-12-25): mahalleler TurkiyeAPI'den (719, yalnız Malatya); teslim noktaları kurum sitelerinden, teyit edilene dek pasif (`modules/reference-data.md` "Gerçek veri").

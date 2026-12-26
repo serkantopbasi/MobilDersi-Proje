@@ -10,6 +10,7 @@ import '../../providers/live_share_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
+import '../../widgets/contact_card.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
@@ -278,6 +279,10 @@ class _HandoverScreenState extends State<HandoverScreen>
                   ],
                 ],
               ),
+              if (editable) ...[
+                const SizedBox(height: AppSpacing.fieldGap),
+                ContactCard(handover: h),
+              ],
               if (isParticipant && h.status == HandoverStatus.scheduled) ...[
                 const SizedBox(height: AppSpacing.fieldGap),
                 LiveLocationCard(handover: h),

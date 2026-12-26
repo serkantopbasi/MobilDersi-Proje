@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/claim_models.dart';
 import '../models/item.dart';
+import 'audit_entry.dart';
 
 /// Teslim kayıtları (docs/prompts/claims-handover.md §4.3).
 abstract class HandoverRepository {
@@ -27,9 +28,10 @@ abstract class HandoverRepository {
 }
 
 class FirestoreHandoverRepository implements HandoverRepository {
-  FirestoreHandoverRepository([FirebaseFirestore? db])
+  FirestoreHandoverRepository(this._actor, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
 
+  final AuditActor _actor;
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('handovers');
@@ -89,10 +91,34 @@ class FirestoreHandoverRepository implements HandoverRepository {
       });
 
   @override
-  Future<void> approveDirect(String id) => _col.doc(id).update({
-    'directApproved': true,
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+  Future<void> approveDirect(String id) async {
+    final title = (await _col.doc(id).get()).data()?['itemTitle'];
+    final batch = _db.batch()
+      ..update(_col.doc(id), {
+        'directApproved': true,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    _log(batch, 'handover.approve_direct', id, title is String ? title : '');
+    await batch.commit();
+  }
+
+  void _log(
+    WriteBatch batch,
+    String action,
+    String id,
+    String title, {
+    String? note,
+  }) {
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: action,
+      collection: 'handovers',
+      targetId: id,
+      after: {'title': title, 'note': ?note},
+    );
+    batch.set(log, entry);
+  }
 
   @override
   Future<void> complete(Handover h, String reviewerUid) {
@@ -108,6 +134,7 @@ class FirestoreHandoverRepository implements HandoverRepository {
       'status': ItemStatus.returned.value,
       'updatedAt': now,
     });
+    _log(batch, 'handover.complete', h.id, h.itemTitle);
     return batch.commit();
   }
 
@@ -129,6 +156,7 @@ class FirestoreHandoverRepository implements HandoverRepository {
       'decidedBy': reviewerUid,
       'updatedAt': now,
     });
+    _log(batch, 'handover.cancel', h.id, h.itemTitle, note: note);
     return batch.commit();
   }
 }

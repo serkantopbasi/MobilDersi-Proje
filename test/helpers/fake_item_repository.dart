@@ -43,7 +43,33 @@ class FakeItemRepository implements ItemRepository {
   }
 
   @override
-  Stream<List<Item>> watchActive() => _s(() => active);
+  Stream<List<Item>> watchActive(ItemType type, {int? limit}) {
+    activeLimits.add((type, limit));
+    return _s(() {
+      final all = [
+        for (final i in active)
+          if (i.type == type) i,
+      ];
+      return limit == null ? all : all.take(limit).toList();
+    });
+  }
+
+  final activeLimits = <(ItemType, int?)>[];
+
+  @override
+  Future<int> countActive(ItemType type) async => active
+      .where((i) => i.type == type && !i.isExpired(DateTime.now()))
+      .length;
+
+  @override
+  Future<List<Item>> fetchActive() async => active;
+
+  @override
+  Stream<Item?> watchItem(String id) => _s(() => active).map(
+    (_) => [...active, ...mine, ...pending, ...underReview]
+        .where((i) => i.id == id)
+        .firstOrNull,
+  );
   @override
   Stream<List<Item>> watchMine(String uid) => _s(() => mine);
   @override
@@ -70,6 +96,14 @@ class FakeItemRepository implements ItemRepository {
   Future<void> close(String id) async {
     await _w();
     closed.add(id);
+  }
+
+  final renewed = <String>[];
+
+  @override
+  Future<void> renew(String id) async {
+    await _w();
+    renewed.add(id);
   }
 
   @override

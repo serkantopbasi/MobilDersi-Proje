@@ -71,8 +71,10 @@ class ReferenceManagementScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Varsayılan verileri yükle'),
         content: const Text(
-          '9 kategori ve Malatya\'nın 13 ilçesi eklenecek; var olanlar değişmez.\n\n'
-          'İlçe listesini resmî kaynakla doğruladınız mı?',
+          '9 kategori, Malatya\'nın 13 ilçesi, 719 mahalle ve 4 teslim noktası '
+          'eklenecek; var olanlar değişmez.\n\n'
+          'Teslim noktaları pasif gelir. Kurumun bulunan eşya kabul ettiğini '
+          'teyit edip etkinleştirin.',
         ),
         actions: [
           TextButton(

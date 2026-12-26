@@ -63,6 +63,29 @@ service cloud.firestore {
     }
 
     // İşlem günlüğü: eklenir, değiştirilemez ve silinemez.
+    // Moderatörün de yazabildiği eylemler ve hedef koleksiyonları (docs/modules/admin.md §7).
+    function staffAction(d) {
+      return (d.action in ['item.approve', 'item.reject', 'report.uphold', 'report.dismiss']
+            && d.targetCollection == 'items')
+        || (d.action in ['claim.approve', 'claim.reject'] && d.targetCollection == 'claims')
+        || (d.action in ['match.confirm', 'match.dismiss'] && d.targetCollection == 'matches')
+        || (d.action in ['handover.approve_direct', 'handover.complete', 'handover.cancel']
+            && d.targetCollection == 'handovers')
+        || (d.action in ['drop_off_point.create', 'drop_off_point.update']
+            && d.targetCollection == 'drop_off_points');
+    }
+    function adminAction(d) {
+      return (d.action in ['user.role_change', 'user.block', 'user.unblock']
+            && d.targetCollection == 'users')
+        || (d.action == 'settings.update'
+            && d.targetCollection == 'app_settings' && d.targetId == 'global')
+        || (d.action == 'role.update' && d.targetCollection == 'role_permissions'
+            && d.targetId in ['admin', 'moderator', 'user', 'viewer'])
+        || (d.action in ['reference.create', 'reference.update']
+            && d.targetCollection in ['categories', 'districts', 'neighborhoods'])
+        || (d.action == 'reference.seed'
+            && d.targetCollection == 'reference' && d.targetId == 'defaults');
+    }
     function validAuditLog(d) {
       return d.keys().hasOnly(['actorId', 'actorRole', 'action', 'targetCollection', 'targetId',
           'before', 'after', 'createdAt'])
@@ -70,19 +93,15 @@ service cloud.firestore {
           'before', 'after', 'createdAt'])
         && d.actorId == request.auth.uid
         && d.actorRole == roleOf(request.auth.uid)
-        && ((d.action in ['user.role_change', 'user.block', 'user.unblock']
-              && d.targetCollection == 'users' && isStr(d.targetId, 1, 128))
-            || (d.action == 'settings.update'
-              && d.targetCollection == 'app_settings' && d.targetId == 'global')
-            || (d.action == 'role.update'
-              && d.targetCollection == 'role_permissions'
-              && d.targetId in ['admin', 'moderator', 'user', 'viewer']))
+        && isStr(d.targetId, 1, 200)
         && d.before is map && d.after is map
         && d.createdAt == request.time;
     }
     match /audit_logs/{id} {
-      allow read: if isAdmin();
-      allow create: if canWriteAdmin() && validAuditLog(request.resource.data);
+      allow read: if isModerator();
+      allow create: if validAuditLog(request.resource.data)
+        && ((staffAction(request.resource.data) && canWriteStaff())
+          || (adminAction(request.resource.data) && canWriteAdmin()));
       allow update, delete: if false;
     }
 
@@ -191,8 +210,8 @@ service cloud.firestore {
     // Türkiye'yi kaba bir kutu olarak kapsar (istemcideki inTurkey ile aynı sınırlar).
     function validGeo(g) {
       return g is latlng
-        && g.latitude >= 35.8 && g.latitude <= 42.2
-        && g.longitude >= 25.6 && g.longitude <= 44.9;
+        && g.latitude() >= 35.8 && g.latitude() <= 42.2
+        && g.longitude() >= 25.6 && g.longitude() <= 44.9;
     }
     function validItemKeys(d) {
       return d.keys().hasOnly(['type', 'status', 'title', 'description', 'categoryId', 'categoryName',
@@ -237,6 +256,15 @@ service cloud.firestore {
       return resource.data.createdBy == request.auth.uid
         && resource.data.status == 'active'
         && request.resource.data.status == 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+    // Süresi dolan yayın, sahibi tarafından yeniden onaya gönderilir (docs/02 §5.1).
+    function ownerRenewsItem() {
+      return resource.data.createdBy == request.auth.uid
+        && resource.data.status == 'active'
+        && resource.data.expiresAt < request.time
+        && request.resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && request.resource.data.updatedAt == request.time;
     }
@@ -358,7 +386,7 @@ service cloud.firestore {
         && !('rejectionReason' in request.resource.data.keys())
         && !('reviewedBy' in request.resource.data.keys());
       allow update: if signedIn() && notBlocked()
-        && (ownerEditsItem() || ownerClosesItem() || staffReviewsItem()
+        && (ownerEditsItem() || ownerClosesItem() || ownerRenewsItem() || staffReviewsItem()
           || staffMatchesItem(id) || staffClosesDelivery()
           || reporterFlagsItem(id) || staffResolvesReports());
       allow delete: if signedIn() && notBlocked()
@@ -390,6 +418,22 @@ service cloud.firestore {
         && ((photoItem(pid).createdBy == request.auth.uid
               && photoItem(pid).status in ['pending', 'rejected'])
             || isModerator());
+    }
+
+    // ---- Favoriler (docs/modules/items.md "Favoriler") ----
+    match /favorites/{fid} {
+      function validFavorite(d) {
+        return d.keys().hasOnly(['userId', 'itemId', 'createdAt'])
+          && d.keys().hasAll(['userId', 'itemId', 'createdAt'])
+          && d.userId == request.auth.uid
+          && d.itemId is string && fid == request.auth.uid + '_' + d.itemId
+          && d.createdAt == request.time
+          && itemDoc(d.itemId).status == 'active';
+      }
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if canClaim() && validFavorite(request.resource.data);
+      allow update: if false;
+      allow delete: if signedIn() && notBlocked() && resource.data.userId == request.auth.uid;
     }
 
     // ---- Eşleşme, talep ve teslim (docs/prompts/claims-handover.md §4.1) ----
@@ -595,6 +639,30 @@ service cloud.firestore {
       function handoverScheduled(hid) {
         return get(/databases/$(database)/documents/handovers/$(hid)).data.status == 'scheduled';
       }
+      // Teslimde telefon paylaşımı (docs/modules/profile-settings.md §4).
+      function handoverOpen(hid) {
+        return get(/databases/$(database)/documents/handovers/$(hid)).data.status
+          in ['planning', 'scheduled'];
+      }
+      function sharesPhone(uid, phone) {
+        let u = get(/databases/$(database)/documents/users/$(uid)).data;
+        return u.get('phoneVisible', false) == true && u.get('phone', '') == phone;
+      }
+      match /contacts/{uid} {
+        allow read: if signedIn() && isHandoverParticipant(id)
+          && (request.auth.uid == uid
+            || (handoverOpen(id)
+              && (resource == null || sharesPhone(uid, resource.data.phone))));
+        allow create, update: if signedIn() && notBlocked() && request.auth.uid == uid
+          && isHandoverParticipant(id) && handoverOpen(id)
+          && request.resource.data.keys().hasOnly(['phone', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['phone', 'updatedAt'])
+          && request.resource.data.phone is string && request.resource.data.phone != ''
+          && sharesPhone(uid, request.resource.data.phone)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid && isHandoverParticipant(id);
+      }
+
       match /live_locations/{uid} {
         allow read: if signedIn() && isHandoverParticipant(id);
         allow create: if signedIn() && notBlocked() && request.auth.uid == uid

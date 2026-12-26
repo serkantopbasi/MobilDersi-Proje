@@ -15,7 +15,7 @@ import '../../widgets/review_card.dart';
 import '../../widgets/role_guard.dart';
 import '../messages/chat_style.dart' show clockOf;
 
-/// İşlem günlüğü (yalnız admin, salt okunur) — docs/modules/admin.md §4.
+/// İşlem günlüğü (admin ve moderatör, salt okunur) — docs/modules/admin.md §4.
 class AuditLogScreen extends StatelessWidget {
   const AuditLogScreen({super.key});
 
@@ -23,7 +23,7 @@ class AuditLogScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('İşlem günlüğü')),
     body: RoleGuard(
-      allowed: const {UserRole.admin},
+      allowed: const {UserRole.admin, UserRole.moderator},
       child: ChangeNotifierProvider(
         create: (c) => AuditLogProvider(
           c.read<AuditLogRepository>(),
@@ -76,7 +76,7 @@ class _Body extends StatelessWidget {
                     child: TextField(
                       onChanged: log.search,
                       decoration: const InputDecoration(
-                        hintText: 'Kişi adı ara',
+                        hintText: 'Kişi veya kayıt adı ara',
                         prefixIcon: Icon(Icons.search),
                       ),
                     ),
@@ -132,7 +132,14 @@ class _LogCard extends StatelessWidget {
         'user.unblock' => Icons.lock_open_outlined,
         'settings.update' => Icons.settings_outlined,
         'role.update' => Icons.admin_panel_settings_outlined,
-        _ => Icons.badge_outlined,
+        final a when a.startsWith('user.') => Icons.badge_outlined,
+        final a when a.startsWith('item.') => Icons.list_alt_outlined,
+        final a when a.startsWith('report.') => Icons.flag_outlined,
+        final a when a.startsWith('claim.') => Icons.assignment_outlined,
+        final a when a.startsWith('match.') => Icons.link,
+        final a when a.startsWith('handover.') => Icons.handshake_outlined,
+        final a when a.startsWith('drop_off_point.') => Icons.place_outlined,
+        _ => Icons.tune,
       },
       tone: entry.action == 'user.block'
           ? ActionTone.accent
@@ -144,6 +151,10 @@ class _LogCard extends StatelessWidget {
       children: [
         if (entry.action.startsWith('user.'))
           InfoRow(Icons.person_outline, 'Hesap: ${log.nameOf(entry.targetId)}'),
+        if (entry.title != null)
+          InfoRow(Icons.description_outlined, 'Kayıt: ${entry.title}'),
+        if (entry.note != null)
+          InfoRow(Icons.notes_outlined, 'Gerekçe: ${entry.note}'),
         if (entry.change != null) InfoRow(Icons.swap_horiz, entry.change!),
         InfoRow(
           Icons.admin_panel_settings_outlined,

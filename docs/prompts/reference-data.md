@@ -36,10 +36,11 @@ Bilinen sınır: ad **benzersizliğini** kurallar zorlayamaz; istemci kontrol ed
 `abstract class ReferenceRepository`: `watchCategories/Districts/Neighborhoods/DropOffPoints() → Stream<List<…>>`; `saveCategory/District/Neighborhood/DropOffPoint(x)` (`id` boşsa yeni belge `add`, doluysa `set`); `seedDefaults() → Future<int>` (yazılan belge sayısı). `FirestoreReferenceRepository` uygular. Zaman damgası gerekmez. Sıralama istemcide yapılır (bileşik dizin gerektirmesin).
 
 ### 4.3 Varsayılan veri (`lib/core/reference_seed.dart`)
-Belge kimlikleri sabit ve ASCII (idempotent). `seedDefaults` **yalnızca olmayan** kimlikleri yazar (yöneticinin düzenlemesini ezmez), tek `WriteBatch`.
+Belge kimlikleri sabit ve ASCII (idempotent). `seedDefaults` **yalnızca olmayan** kimlikleri yazar (yöneticinin düzenlemesini ezmez); iki `WriteBatch`: önce kategori ve ilçe, sonra teslim noktası (kural ilçenin var olmasını ister).
 - **Kategoriler** (sıra, kimlik, ad, ikon anahtarı): 1 `cuzdan` Cüzdan `wallet` · 2 `telefon` Telefon `phone` · 3 `anahtar` Anahtar `key` · 4 `canta` Çanta `bag` · 5 `evrak` Kimlik ve evrak `document` · 6 `elektronik` Elektronik `devices` · 7 `giyim` Giyim ve aksesuar `clothes` · 8 `evcil` Evcil hayvan `pets` · 9 `diger` Diğer `other`.
-- **İlçeler (Malatya, 13)**: Battalgazi, Yeşilyurt, Akçadağ, Arapgir, Arguvan, Darende, Doğanşehir, Doğanyol, Hekimhan, Kale, Kuluncak, Pütürge, Yazıhan. Kimlik = küçük harf ASCII. **Güncel liste resmî kaynaktan doğrulanmalıdır** (dokümana ve ekranda yükleme onayına yaz).
-- Mahalle ve teslim noktası için tohum **yok**.
+- **İlçeler (Malatya, 13)**: Battalgazi, Yeşilyurt, Akçadağ, Arapgir, Arguvan, Darende, Doğanşehir, Doğanyol, Hekimhan, Kale, Kuluncak, Pütürge, Yazıhan. Kimlik = küçük harf ASCII. Kaynak: `docs/modules/reference-data.md` "Gerçek veri".
+- **Teslim noktası (4, hepsi pasif):** Battalgazi, Yeşilyurt, Büyükşehir belediyeleri ve MOTAŞ. Onay penceresi teyit edip etkinleştirmeyi söyler.
+- **Mahalle (719):** `lib/core/neighborhood_seed.dart` (üretilmiş), kimlik `{ilçe}-{ad}` ASCII; 400'lük toplu yazım, her parça günlüklü.
 
 ### 4.4 Kategori ikonları (`lib/core/category_icons.dart`)
 `IconData categoryIcon(String key)`: wallet→`account_balance_wallet_outlined`, phone→`smartphone`, key→`vpn_key_outlined`, bag→`work_outline`, document→`description_outlined`, devices→`devices_other`, clothes→`checkroom`, pets→`pets`, other ve bilinmeyen→`category_outlined`. `categoryIconKeys` listesi form seçicisinde kullanılır.

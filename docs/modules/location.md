@@ -58,3 +58,5 @@ Yuvarlama, mesafe (Haversine), biçimlendirme, sınır denetimi; konum sağlayı
 ## Açık maddeler
 - **A-1:** Uygulama içi harita istenirse ayrı modül (Google Maps/OSM seçimi, anahtar ve faturalandırma).
 - **A-2:** Gizlilik/aydınlatma metni (KVKK) ve konum saklama süresi.
+## Düzeltme (2026-12-25)
+Emülatör kural testi `validGeo` hatasını buldu: `g.latitude` / `g.longitude` alan olarak okunuyordu; `latlng` için `latitude()` / `longitude()` gerekir. Canlı kural konumlu ilan yazmayı ve canlı konum paylaşımını reddediyordu. `firestore.rules` düzeltildi, emülatörde doğrulandı (`../test-rules.md`). **Canlıya yayınlandı (2026-12-25); canlıda denenmedi.**

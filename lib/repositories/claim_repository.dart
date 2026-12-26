@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/claim_ids.dart';
 import '../models/claim_models.dart';
 import '../models/item.dart';
+import 'audit_entry.dart';
 
 /// Sahiplik talepleri (docs/prompts/claims-handover.md §4.3).
 abstract class ClaimRepository {
@@ -26,9 +27,10 @@ abstract class ClaimRepository {
 }
 
 class FirestoreClaimRepository implements ClaimRepository {
-  FirestoreClaimRepository([FirebaseFirestore? db])
+  FirestoreClaimRepository(this._actor, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
 
+  final AuditActor _actor;
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('claims');
@@ -120,15 +122,41 @@ class FirestoreClaimRepository implements ClaimRepository {
       'createdAt': now,
       'updatedAt': now,
     });
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: 'claim.approve',
+      collection: 'claims',
+      targetId: c.id,
+      after: {'title': c.itemTitle, 'status': 'approved', 'note': ?note},
+    );
+    batch.set(log, entry);
     return batch.commit();
   }
 
   @override
-  Future<void> reject(String id, String reviewerUid, String note) =>
-      _col.doc(id).update({
-        'status': ClaimStatus.rejected.value,
-        'decisionNote': note,
-        'decidedBy': reviewerUid,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+  Future<void> reject(String id, String reviewerUid, String note) async {
+    final title = (await _col.doc(id).get()).data()?['itemTitle'];
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: 'claim.reject',
+      collection: 'claims',
+      targetId: id,
+      after: {
+        'title': title is String ? title : '',
+        'status': 'rejected',
+        'note': note,
+      },
+    );
+    await (_db.batch()
+          ..update(_col.doc(id), {
+            'status': ClaimStatus.rejected.value,
+            'decisionNote': note,
+            'decidedBy': reviewerUid,
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(log, entry))
+        .commit();
+  }
 }

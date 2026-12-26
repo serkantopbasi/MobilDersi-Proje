@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../admin/audit_log_screen.dart';
+
 import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
 import '../../providers/claims_provider.dart';
@@ -50,6 +52,15 @@ class _Hub extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('Moderasyon (${items.pendingItems.length})'),
+          actions: [
+            IconButton(
+              tooltip: 'İşlem günlüğü',
+              icon: const Icon(Icons.history),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AuditLogScreen()),
+              ),
+            ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabs: [

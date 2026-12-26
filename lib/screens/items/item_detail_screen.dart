@@ -21,6 +21,8 @@ import '../../widgets/guest_prompt.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/item_location_block.dart';
 import '../../widgets/item_photo_gallery.dart';
+import '../../widgets/item_resolver.dart';
+import '../../providers/favorites_provider.dart';
 import '../../widgets/status_chip.dart';
 import 'item_form_screen.dart';
 import 'report_dialog.dart';
@@ -34,17 +36,27 @@ class ItemDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cached = context.watch<ItemsProvider>().byId(itemId);
+    if (cached != null) return _detail(context, cached);
+    // Sayfalı listede olmayan ilan (bildirim, favori, talep bağlantısı).
+    return ItemResolver(
+      itemId: itemId,
+      builder: (context, item, waiting) => item != null
+          ? _detail(context, item)
+          : Scaffold(
+              appBar: AppBar(title: const Text('İlan')),
+              body: waiting
+                  ? const Center(child: CircularProgressIndicator())
+                  : const EmptyState(
+                      icon: Icons.search_off,
+                      title: 'İlan bulunamadı.',
+                    ),
+            ),
+    );
+  }
+
+  Widget _detail(BuildContext context, Item item) {
     final items = context.watch<ItemsProvider>();
-    final item = items.byId(itemId);
-    if (item == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('İlan')),
-        body: const EmptyState(
-          icon: Icons.search_off,
-          title: 'İlan bulunamadı.',
-        ),
-      );
-    }
     final auth = context.watch<AuthProvider>();
     final profile = auth.profile;
     final guest = profile == null && auth.isGuest;
@@ -72,6 +84,7 @@ class ItemDetailScreen extends StatelessWidget {
         myClaim == null;
 
     final reports = context.read<ReportsProvider?>();
+    final favorites = context.watch<FavoritesProvider?>();
     final canReport =
         reports != null &&
         profile != null &&
@@ -120,6 +133,12 @@ class ItemDetailScreen extends StatelessWidget {
           ),
           icon: const Icon(Icons.move_to_inbox_outlined),
           label: Text('Gelen talepler (${incomingForItem.length})'),
+        ),
+      if (isOwner && expired)
+        FilledButton.icon(
+          onPressed: items.busy ? null : () => _renew(context, item),
+          icon: const Icon(Icons.refresh),
+          label: const Text('Yeniden yayınla'),
         ),
       if (isOwner &&
           (item.status == ItemStatus.pending ||
@@ -172,7 +191,37 @@ class ItemDetailScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text('${item.type.label} ilanı')),
+      appBar: AppBar(
+        title: Text('${item.type.label} ilanı'),
+        actions: [
+          // Yalnız yayındaki başka birinin ilanı eklenir; eklenen çıkarılabilir.
+          if (favorites != null &&
+              profile != null &&
+              profile.role != UserRole.viewer &&
+              !isOwner &&
+              (item.status == ItemStatus.active ||
+                  favorites.contains(item.id)))
+            IconButton(
+              tooltip: favorites.contains(item.id)
+                  ? 'Favorilerden çıkar'
+                  : 'Favorilere ekle',
+              icon: Icon(
+                favorites.contains(item.id)
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+              ),
+              onPressed: favorites.busy
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final error = await favorites.toggle(item.id);
+                      if (error != null) {
+                        messenger.showSnackBar(SnackBar(content: Text(error)));
+                      }
+                    },
+            ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -336,6 +385,27 @@ class ItemDetailScreen extends StatelessWidget {
     return ok == true;
   }
 
+  Future<void> _renew(BuildContext context, Item item) async {
+    final items = context.read<ItemsProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await _confirm(
+      context,
+      'İlan yeniden yayınlansın mı?',
+      'İlan moderatör onayından sonra tekrar yayına girer.',
+      'Onaya gönder',
+    )) {
+      return;
+    }
+    final ok = await items.renew(item);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'İlanınız onaya gönderildi.' : items.error ?? 'Gönderilemedi.',
+        ),
+      ),
+    );
+  }
+
   Future<void> _delete(BuildContext context, Item item) async {
     final items = context.read<ItemsProvider>();
     if (!await _confirm(
@@ -370,7 +440,7 @@ class ItemDetailScreen extends StatelessWidget {
     final ok = await items.approve(item.id, uid);
     if (ok) {
       // En iyi çaba: eşleşme yazımı başarısız olsa da onay geri alınmaz.
-      await claims.suggestFor(item, items.activeItems);
+      await claims.suggestFor(item, await items.allActive());
       messenger.showSnackBar(const SnackBar(content: Text('İlan onaylandı.')));
       if (context.mounted) Navigator.of(context).pop();
     }

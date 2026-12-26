@@ -31,6 +31,7 @@ Kaynak: `firestore.rules`. Arayüzde buton gizlemek tek başına yetki sayılmaz
 | delete | yönetici | kendisi hariç |
 
 Yönetim koleksiyonları (`audit_logs`, `app_settings`, `role_permissions`): `docs/modules/admin.md`.
+`audit_logs`: okuma moderatör ve admin; oluşturma yalnız kendi adına (moderatör: ilan/şikayet/talep/eşleşme/teslim/teslim noktası eylemleri, admin: ayrıca yönetim ve tanım eylemleri); güncelleme/silme yok. *Moderatör yazımı 2026-12-25'te eklendi ve yayınlandı; emülatörde ve canlıda denenmedi.*
 
 ### Referans veriler (`categories`, `districts`, `neighborhoods`, `drop_off_points`) — *yayında (2026-12-17)*
 | İşlem | Kim | Koşul |
@@ -46,10 +47,14 @@ Yönetim koleksiyonları (`audit_logs`, `app_settings`, `role_permissions`): `do
 | create | user, moderator, admin (viewer **hayır**), engelsiz | `createdBy == uid`, `status == pending`, `reportCount == 0`, sunucu zamanı, alan/tip/uzunluk, aktif kategori ve ilçe, tarih aralığı |
 | update (sahibi düzenler) | sahibi | `pending/rejected → pending`; yalnız içerik alanları; `type`, `createdBy`, `createdAt`, `reportCount` değişmez |
 | update (sahibi kapatır) | sahibi | `active → closed`, yalnız `status, updatedAt` |
+| update (sahibi yeniden yayınlar) | sahibi | süresi dolmuş `active → pending`, yalnız `status, updatedAt` (2026-12-25, yayınlandı) |
 | update (onay/ret) | moderatör, admin | `pending → active` (+`expiresAt`, `reviewedBy`) veya `pending → rejected` (+gerekçe 3–300, `reviewedBy`) |
 | delete | sahibi | yalnız `pending/rejected` |
 
 Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if false`). Yeni koleksiyon eklendikçe kural bu dosyaya ve bu tabloya eklenir.
+
+### Teslimde telefon (`handovers/{id}/contacts/{uid}`)
+Yazma: yalnız kendisi, katılımcı, açık teslim, profil izni açık ve numara profildekiyle aynı. Okuma: kendisi; karşı taraf yalnız teslim açık ve izin sürerken. Ayrıntı: `modules/profile-settings.md` §4. *2026-12-25'te yayınlandı; emülatörde ve canlıda denenmedi.*
 
 ## Bilinen sınırlar / yapılacaklar
 - `users` kuralları yayınlandı (2026-12-09); referans veri kuralları da 2026-12-17'de yayınlandı (canlı kural geri okunup doğrulandı); hiçbiri emülatörle veya Rules Playground'da test edilmedi.

@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 import '../../widgets/action_tile.dart';
-import '../../widgets/section_header.dart';
 import '../moderation/moderation_screen.dart';
 import '../reference/reference_management_screen.dart';
 import 'audit_log_screen.dart';
 import 'roles_screen.dart';
 import 'settings_screen.dart';
+import 'statistics_screen.dart';
 import 'users_screen.dart';
 
-/// Yönetim ana ekranı (admin sekmesi). Hazır olmayan bölümler "yakında" gösterir.
+/// Yönetim ana ekranı (admin sekmesi).
 class AdminHubScreen extends StatelessWidget {
   const AdminHubScreen({super.key});
-
-  static const _soon = [(Icons.bar_chart, 'Raporlar')];
 
   @override
   Widget build(BuildContext context) {
@@ -90,21 +88,17 @@ class AdminHubScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              const SectionHeader('Yakında'),
-              for (final (icon, title) in _soon) ...[
-                ActionTile(
-                  icon: icon,
-                  title: title,
-                  tone: ActionTone.neutral,
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Bu bölüm yakında eklenecek.'),
-                    ),
+              gap,
+              ActionTile(
+                icon: Icons.bar_chart,
+                title: 'Raporlar',
+                subtitle: 'İlan sayıları, çözülme oranı, ilçeler',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StatisticsScreen(),
                   ),
                 ),
-                gap,
-              ],
+              ),
             ],
           ),
         ),

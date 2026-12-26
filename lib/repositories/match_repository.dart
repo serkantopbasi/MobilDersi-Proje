@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/claim_ids.dart';
 import '../models/claim_models.dart';
 import '../models/item.dart';
+import 'audit_entry.dart';
 
 /// Eşleşme önerileri (docs/prompts/claims-handover.md §4.3).
 abstract class MatchRepository {
@@ -32,9 +33,10 @@ class MatchSuggestion {
 }
 
 class FirestoreMatchRepository implements MatchRepository {
-  FirestoreMatchRepository([FirebaseFirestore? db])
+  FirestoreMatchRepository(this._actor, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
 
+  final AuditActor _actor;
   final FirebaseFirestore _db;
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('matches');
@@ -84,18 +86,37 @@ class FirestoreMatchRepository implements MatchRepository {
     return written;
   }
 
-  Future<void> _decide(String id, MatchStatus st, String reviewerUid) =>
-      _col.doc(id).update({
-        'status': st.value,
-        'reviewedBy': reviewerUid,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+  /// Karar ve günlük kaydı tek toplu işlemde yazılır.
+  Future<void> _decide(
+    String id,
+    MatchStatus st,
+    String reviewerUid,
+    String action,
+  ) async {
+    final title = (await _col.doc(id).get()).data()?['foundTitle'];
+    final (log, entry) = auditEntry(
+      _db,
+      _actor,
+      action: action,
+      collection: 'matches',
+      targetId: id,
+      after: {'title': title is String ? title : '', 'status': st.value},
+    );
+    await (_db.batch()
+          ..update(_col.doc(id), {
+            'status': st.value,
+            'reviewedBy': reviewerUid,
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(log, entry))
+        .commit();
+  }
 
   @override
   Future<void> confirm(String id, String reviewerUid) =>
-      _decide(id, MatchStatus.confirmed, reviewerUid);
+      _decide(id, MatchStatus.confirmed, reviewerUid, 'match.confirm');
 
   @override
   Future<void> dismiss(String id, String reviewerUid) =>
-      _decide(id, MatchStatus.dismissed, reviewerUid);
+      _decide(id, MatchStatus.dismissed, reviewerUid, 'match.dismiss');
 }

@@ -5,7 +5,7 @@
 ## 1. Teknoloji yığını
 | Katman | Seçim | Gerekçe |
 |---|---|---|
-| UI | Flutter 3.44 / Dart, Material 3 | Hoca şartı; tek kod tabanı |
+| UI | Flutter 3.44 / Dart, Material 3; yalnız `tr_TR` yerelleştirmesi (`flutter_localizations`) | Hoca şartı; tek kod tabanı |
 | Durum yönetimi | `provider` (`ChangeNotifier`) | Basit, test edilebilir; küçük ekip |
 | Yönlendirme | İlk aşama: `AuthGate` + rol bazlı `NavigationBar` kabuğu; ihtiyaç doğarsa `go_router` | Derin bağlantı henüz gerekmiyor; gereksiz bağımlılık yok (ADR A-8) |
 | Kimlik | Firebase Auth (e-posta/şifre) | Hoca şartı; yalnız bu yöntem |
@@ -86,7 +86,7 @@ Kural: **UI'daki gizleme asla tek koruma değildir.** Her yeni koleksiyonda önc
 | Birim | Doğrulayıcılar, model `fromMap`, iş kuralı hesapları (eşleşme puanı, geçiş tablosu) | `flutter_test` |
 | Provider | Durum geçişleri, hata çevirisi (sahte repository) | `flutter_test` |
 | Widget | 4 durum (yükleniyor/boş/hata/dolu), rol görünürlüğü, form doğrulama | `flutter_test` |
-| Kural | Rol × işlem matrisi (`02` §4) | Elle kontrol listesi; emülatör kurulursa otomatik |
+| Kural | Rol × işlem matrisi (`02` §4) | Emülatörde otomatik: `test_rules/rules_test.py` (`test-rules.md`) |
 | Cihaz | Gerçek Firebase ile uçtan uca akış | Elle (her modül dokümanında kontrol listesi) |
 Dürüstlük ilkesi: doğrulanmayan her şey ilgili modül dokümanında "doğrulanmadı" diye işaretlenir.
 

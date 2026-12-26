@@ -5,6 +5,7 @@ import 'package:mobil_ders_projesi/providers/auth_provider.dart';
 import 'package:mobil_ders_projesi/models/item.dart';
 import 'package:mobil_ders_projesi/models/claim_models.dart';
 import 'package:mobil_ders_projesi/providers/claims_provider.dart';
+import 'package:mobil_ders_projesi/providers/favorites_provider.dart';
 import 'package:mobil_ders_projesi/core/geo.dart';
 import 'package:mobil_ders_projesi/providers/items_provider.dart';
 import 'package:mobil_ders_projesi/providers/live_share_provider.dart';
@@ -14,6 +15,7 @@ import 'package:mobil_ders_projesi/providers/notifications_provider.dart';
 import 'package:mobil_ders_projesi/providers/photo_provider.dart';
 import 'package:mobil_ders_projesi/providers/reference_provider.dart';
 import 'package:mobil_ders_projesi/providers/reports_provider.dart';
+import 'package:mobil_ders_projesi/repositories/contact_repository.dart';
 import 'package:mobil_ders_projesi/services/voice_service.dart';
 import 'package:provider/provider.dart';
 
@@ -90,11 +92,15 @@ Widget wrapAll(Widget home, FakeAuthProvider auth,
     VoiceRecorder? recorder,
     VoicePlayer? player,
     NotificationsProvider? notifications,
+    ContactRepository? contacts,
+    FavoritesProvider? favorites,
     double textScale = 1}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<AuthProvider>.value(value: auth),
       Provider<VoiceRecorder?>.value(value: recorder),
+      Provider<ContactRepository?>.value(value: contacts),
+      ChangeNotifierProvider<FavoritesProvider?>.value(value: favorites),
       ChangeNotifierProvider<VoicePlayer?>.value(value: player),
       ChangeNotifierProvider<NotificationsProvider>.value(
           value: notifications ??

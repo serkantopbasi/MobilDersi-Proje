@@ -132,7 +132,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Varsayılan verileri yükle'));
     await t.pumpAndSettle();
-    expect(find.textContaining('resmî kaynakla doğruladınız mı'), findsOneWidget);
+    expect(find.textContaining('teyit edip etkinleştirin'), findsOneWidget);
     await t.tap(find.text('Yükle'));
     await t.pumpAndSettle();
     expect(repo.seedCalls, 1);

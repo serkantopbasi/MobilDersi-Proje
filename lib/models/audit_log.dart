@@ -31,9 +31,36 @@ class AuditLog {
     'user.unblock': 'Engel kaldırma',
     'settings.update': 'Ayar değişikliği',
     'role.update': 'Rol menüsü değişikliği',
+    'item.approve': 'İlan onayı',
+    'item.reject': 'İlan reddi',
+    'report.uphold': 'Şikayet: ilan kaldırıldı',
+    'report.dismiss': 'Şikayet reddi',
+    'claim.approve': 'Talep onayı',
+    'claim.reject': 'Talep reddi',
+    'match.confirm': 'Eşleşme onayı',
+    'match.dismiss': 'Eşleşme yoksayma',
+    'handover.approve_direct': 'Buluşma onayı',
+    'handover.complete': 'Teslim kapanışı',
+    'handover.cancel': 'Teslim iptali',
+    'drop_off_point.create': 'Teslim noktası ekleme',
+    'drop_off_point.update': 'Teslim noktası güncelleme',
+    'reference.create': 'Tanım ekleme',
+    'reference.update': 'Tanım güncelleme',
+    'reference.seed': 'Varsayılan veri yükleme',
   };
 
   String get label => actions[action] ?? action;
+
+  /// Etkilenen kaydın adı (moderatör ve tanım işlemlerinde).
+  String? get title => _text('title');
+
+  /// Ret veya iptal gerekçesi.
+  String? get note => _text('note');
+
+  String? _text(String key) {
+    final v = after[key];
+    return v is String && v.isNotEmpty ? v : null;
+  }
 
   String _screens(Map<String, dynamic> m) => (m['screens'] as List? ?? const [])
       .map((v) => _screenNames[v] ?? v)
@@ -62,6 +89,9 @@ class AuditLog {
     'role.update' =>
       '${UserRole.fromString(targetId).label}\n'
           'Önce: ${_screens(before)}\nSonra: ${_screens(after)}',
+    'drop_off_point.update' || 'reference.update' =>
+      after['isActive'] == false ? 'Durum: pasif' : 'Durum: aktif',
+    'reference.seed' => '${after['count']} kayıt eklendi',
     _ => null,
   };
 

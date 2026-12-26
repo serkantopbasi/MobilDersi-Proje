@@ -104,6 +104,28 @@ void main() {
     test('S-1 tohum: 9 kategori, 13 ilçe, ASCII ve tekil kimlik', () {
       expect(seedCategories.length, 9);
       expect(seedDistricts.length, 13);
+      final all = seedNeighborhoods();
+      expect(all.length, 719);
+      expect(all.values.map((n) => n.districtId).toSet(), {
+        ...seedDistricts.keys,
+      });
+      for (final n in all.values) {
+        expect(n.name.length, inInclusiveRange(2, 60));
+      }
+      // Elle eklenmiş aynı ad (büyük/küçük harf farkıyla) yinelenmez.
+      final manual = Neighborhood(
+        name: 'BAĞLICA',
+        districtId: 'kale',
+        isActive: true,
+      );
+      expect(seedNeighborhoods([manual]).length, 718);
+      // Teyit edilmemiş teslim noktaları pasif ve var olan ilçeye bağlı.
+      for (final p in seedDropOffPoints.values) {
+        expect(p.isActive, isFalse);
+        expect(seedDistricts, contains(p.districtId));
+        expect(p.address.length, inInclusiveRange(5, 200));
+        expect(p.phone!.length, lessThanOrEqualTo(20));
+      }
       for (final id in [...seedCategories.keys, ...seedDistricts.keys]) {
         expect(RegExp(r'^[a-z]+$').hasMatch(id), isTrue, reason: id);
       }

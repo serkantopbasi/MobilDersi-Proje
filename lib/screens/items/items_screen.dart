@@ -11,6 +11,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
+import '../../widgets/paged_list_view.dart';
 import 'item_detail_screen.dart';
 
 /// İlanlar (S-06): Kayıp/Bulunan sekmeleri, arama ve filtre.
@@ -23,9 +24,6 @@ class ItemsScreen extends StatefulWidget {
 
 class _ItemsScreenState extends State<ItemsScreen> {
   late final TextEditingController _search;
-
-  /// "Yakınlık" sıralaması: yalnız cihazda, konum istenince (docs/prompts/location.md §8.3).
-  bool _nearby = false;
 
   @override
   void initState() {
@@ -44,12 +42,15 @@ class _ItemsScreenState extends State<ItemsScreen> {
     final ref = context.read<ReferenceProvider>();
     String? cat = items.categoryId;
     String? dist = items.districtId;
+    var range = items.dateFrom == null
+        ? null
+        : DateTimeRange(start: items.dateFrom!, end: items.dateTo!);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheet) => Padding(
+        builder: (context, setSheet) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.screenPadding,
             0,
@@ -88,6 +89,40 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 ],
                 onChanged: (v) => setSheet(() => dist = v),
               ),
+              const SizedBox(height: AppSpacing.fieldGap),
+              InkWell(
+                onTap: () async {
+                  final now = DateTime.now();
+                  final today = DateTime(now.year, now.month, now.day);
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    initialDateRange: range,
+                    firstDate: today.subtract(const Duration(days: 730)),
+                    lastDate: today,
+                    helpText: 'Olay tarihi aralığı',
+                  );
+                  if (picked != null && context.mounted) {
+                    setSheet(() => range = picked);
+                  }
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Kayıp/bulunma tarihi',
+                    suffixIcon: range == null
+                        ? const Icon(Icons.date_range_outlined)
+                        : IconButton(
+                            tooltip: 'Tarih seçimini kaldır',
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setSheet(() => range = null),
+                          ),
+                  ),
+                  child: Text(
+                    range == null
+                        ? 'Tüm tarihler'
+                        : _rangeText(range!.start, range!.end),
+                  ),
+                ),
+              ),
               const SizedBox(height: AppSpacing.toButton),
               Row(
                 children: [
@@ -104,7 +139,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   Expanded(
                     child: FilledButton(
                       onPressed: () {
-                        items.setFilters(category: cat, district: dist);
+                        items.setFilters(
+                          category: cat,
+                          district: dist,
+                          from: range?.start,
+                          to: range?.end,
+                        );
                         Navigator.pop(sheetContext);
                       },
                       child: const Text('Uygula'),
@@ -131,18 +171,18 @@ class _ItemsScreenState extends State<ItemsScreen> {
   }
 
   Future<void> _toggleNearby(bool on) async {
+    // "Yakınlık" sıralaması: yalnız cihazda, konum istenince (location.md §8.3).
+    final items = context.read<ItemsProvider>();
     if (!on) {
-      setState(() => _nearby = false);
+      items.setNearby(false);
       return;
     }
     final loc = context.read<LocationProvider>();
     final messenger = ScaffoldMessenger.of(context);
     final ok = await loc.locate();
     if (!mounted) return;
-    if (ok) {
-      setState(() => _nearby = true);
-    } else {
-      setState(() => _nearby = false);
+    items.setNearby(ok);
+    if (!ok) {
       messenger.showSnackBar(
         SnackBar(content: Text(loc.failureMessage ?? 'Konum alınamadı.')),
       );
@@ -175,9 +215,16 @@ class _ItemsScreenState extends State<ItemsScreen> {
     }
     var list = items.filtered(type);
     final loc = context.watch<LocationProvider>();
-    final origin = _nearby ? loc.lastFix?.pos : null;
+    final origin = items.nearby ? loc.lastFix?.pos : null;
     if (origin != null) list = sortByDistance(list, origin);
-    if (list.isEmpty) {
+    if (list.isEmpty && items.loadingAll) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final browsing =
+        items.query.trim().isEmpty &&
+        items.activeFilterCount == 0 &&
+        !items.nearby;
+    if (list.isEmpty && !items.hasMore(type)) {
       final filtered =
           items.query.trim().isNotEmpty || items.activeFilterCount > 0;
       return EmptyState(
@@ -192,9 +239,22 @@ class _ItemsScreenState extends State<ItemsScreen> {
             : null,
       );
     }
-    return ListView.builder(
+    return PagedListView(
+      // Arama, filtre veya sıralama değişince ilk sayfaya dön.
+      key: ValueKey((
+        type,
+        items.query,
+        items.categoryId,
+        items.districtId,
+        items.dateFrom,
+        items.dateTo,
+        origin != null,
+      )),
       padding: const EdgeInsets.all(AppSpacing.fieldGap),
       itemCount: list.length,
+      total: browsing ? items.countOf(type) : null,
+      hasMore: items.hasMore(type),
+      onLoadMore: () => items.loadMore(type),
       itemBuilder: (_, i) => FadeSlideIn.staggered(
         i,
         key: ValueKey(list[i].id),
@@ -223,8 +283,13 @@ class _ItemsScreenState extends State<ItemsScreen> {
   @override
   Widget build(BuildContext context) {
     final items = context.watch<ItemsProvider>();
-    final lost = items.loading ? 0 : items.filtered(ItemType.lost).length;
-    final found = items.loading ? 0 : items.filtered(ItemType.found).length;
+    final browsing =
+        items.query.trim().isEmpty && items.activeFilterCount == 0;
+    int count(ItemType t) => items.loading
+        ? 0
+        : (browsing ? items.countOf(t) : items.filtered(t).length);
+    final lost = count(ItemType.lost);
+    final found = count(ItemType.found);
     final filterCount = items.activeFilterCount;
     return DefaultTabController(
       length: 2,
@@ -317,7 +382,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         )
                       : const Icon(Icons.near_me_outlined, size: 18),
                   label: const Text('Yakınlık'),
-                  selected: _nearby,
+                  selected: items.nearby,
                   onSelected: context.watch<LocationProvider>().locating
                       ? null
                       : _toggleNearby,
@@ -444,7 +509,11 @@ class _FilterChips extends StatelessWidget {
                 avatar: const Icon(Icons.category_outlined, size: 16),
                 label: Text('Kategori: ${ref.categoryName(items.categoryId!)}'),
                 onPressed: onEdit,
-                onDeleted: () => items.setFilters(district: items.districtId),
+                onDeleted: () => items.setFilters(
+                  district: items.districtId,
+                  from: items.dateFrom,
+                  to: items.dateTo,
+                ),
                 deleteButtonTooltipMessage: 'Kategori filtresini kaldır',
               ),
             if (items.districtId != null)
@@ -452,8 +521,25 @@ class _FilterChips extends StatelessWidget {
                 avatar: const Icon(Icons.place_outlined, size: 16),
                 label: Text('İlçe: ${districtName(items.districtId!)}'),
                 onPressed: onEdit,
-                onDeleted: () => items.setFilters(category: items.categoryId),
+                onDeleted: () => items.setFilters(
+                  category: items.categoryId,
+                  from: items.dateFrom,
+                  to: items.dateTo,
+                ),
                 deleteButtonTooltipMessage: 'İlçe filtresini kaldır',
+              ),
+            if (items.dateFrom != null)
+              InputChip(
+                avatar: const Icon(Icons.date_range_outlined, size: 16),
+                label: Text(
+                  'Tarih: ${_rangeText(items.dateFrom!, items.dateTo!)}',
+                ),
+                onPressed: onEdit,
+                onDeleted: () => items.setFilters(
+                  category: items.categoryId,
+                  district: items.districtId,
+                ),
+                deleteButtonTooltipMessage: 'Tarih filtresini kaldır',
               ),
             TextButton(
               onPressed: items.clearFilters,
@@ -465,3 +551,6 @@ class _FilterChips extends StatelessWidget {
     );
   }
 }
+
+String _rangeText(DateTime from, DateTime to) =>
+    from == to ? formatDate(from) : '${formatDate(from)} – ${formatDate(to)}';

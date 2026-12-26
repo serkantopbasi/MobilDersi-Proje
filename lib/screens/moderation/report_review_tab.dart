@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/items_provider.dart';
 import '../../providers/reports_provider.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
@@ -16,7 +15,6 @@ class ReportReviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reports = context.watch<ReportsProvider?>();
-    final items = context.watch<ItemsProvider>();
     final groups = reports?.grouped ?? const [];
     return StateListBody(
       loading: reports?.loading ?? false,
@@ -36,8 +34,7 @@ class ReportReviewTab extends StatelessWidget {
               title: g.first.itemTitle,
               subtitle: '${g.length} şikayet',
               actions: [
-                if (items.byId(g.first.itemId) != null)
-                  TextButton(
+                TextButton(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) =>

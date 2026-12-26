@@ -96,7 +96,8 @@ class AuditLogProvider extends ChangeNotifier {
             _inPeriod(l.createdAt) &&
             (q.isEmpty ||
                 _fold(nameOf(l.actorId)).contains(q) ||
-                _fold(nameOf(l.targetId)).contains(q)))
+                _fold(nameOf(l.targetId)).contains(q) ||
+                _fold(l.title ?? '').contains(q)))
           l,
     ];
   }

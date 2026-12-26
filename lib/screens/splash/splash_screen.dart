@@ -52,11 +52,17 @@ class _SplashScreenState extends State<SplashScreen> {
                 children: [
                   FadeSlideIn(
                     offset: -16,
-                    child: Text(
-                      'Bulan Var',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w700,
+                    // Dar ekranda ya da büyük metin ölçeğinde tek satıra sığar.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Bulan Var',
+                        style: theme.textTheme.displayMedium?.copyWith(
+                          // Ham temada punto yok; verilmezse 14 px çizilir.
+                          fontSize: 45,
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
