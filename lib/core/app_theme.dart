@@ -148,13 +148,16 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: cardColor,
-        elevation: 0,
+        elevation: 2,
+        shadowColor: scheme.primary.withValues(alpha: 0.22),
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

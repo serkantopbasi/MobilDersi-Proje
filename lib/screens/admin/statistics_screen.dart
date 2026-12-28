@@ -55,7 +55,12 @@ class _Body extends StatelessWidget {
                   StatsRow(
                     cards: [
                       _card(Icons.list_alt_outlined, 'Toplam', stats.total),
-                      _card(Icons.search_off, 'Kayıp', stats.lost),
+                      _card(
+                        Icons.search_off,
+                        'Kayıp',
+                        stats.lost,
+                        ActionTone.accent,
+                      ),
                       _card(Icons.inventory_2_outlined, 'Bulunan', stats.found),
                     ],
                   ),
@@ -66,6 +71,7 @@ class _Body extends StatelessWidget {
                         Icons.pending_actions_outlined,
                         'Bekleyen',
                         stats.count(ItemStatus.pending),
+                        ActionTone.neutral,
                       ),
                       _card(
                         Icons.campaign_outlined,
@@ -76,6 +82,7 @@ class _Body extends StatelessWidget {
                         Icons.handshake_outlined,
                         'Teslim',
                         stats.count(ItemStatus.returned),
+                        ActionTone.accent,
                       ),
                     ],
                   ),
@@ -109,8 +116,12 @@ class _Body extends StatelessWidget {
     );
   }
 
-  static StatCard _card(IconData icon, String label, int value) =>
-      StatCard(icon, label, value, false, ActionTone.primary);
+  static StatCard _card(
+    IconData icon,
+    String label,
+    int value, [
+    ActionTone tone = ActionTone.primary,
+  ]) => StatCard(icon, label, value, false, tone);
 
   static List<(String, int, String?)> _groups(List<StatGroup> groups) => [
     for (final g in groups)
@@ -126,26 +137,48 @@ class _Resolution extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final rate = stats.resolutionRate;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
           children: [
-            Text(
-              rate == null ? '–' : '%${(rate * 100).round()}',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+            SizedBox.square(
+              dimension: 96,
+              child: Stack(
+                fit: StackFit.expand,
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: rate ?? 0,
+                    strokeWidth: 10,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: scheme.primaryContainer,
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: FittedBox(
+                        child: Text(
+                          rate == null ? '–' : '%${(rate * 100).round()}',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: rate ?? 0, minHeight: 8),
-            const SizedBox(height: 8),
-            Text(
-              '${stats.count(ItemStatus.returned)} / ${stats.publishedFound} '
-              'bulunan ilan sahibine teslim edildi',
-              style: theme.textTheme.bodySmall,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                '${stats.count(ItemStatus.returned)} / ${stats.publishedFound} '
+                'bulunan ilan sahibine teslim edildi',
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
           ],
         ),
@@ -190,7 +223,8 @@ class _Bars extends StatelessWidget {
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
                         value: total == 0 ? 0 : count / total,
-                        minHeight: 6,
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       if (note != null)
                         Text(note, style: theme.textTheme.labelSmall),

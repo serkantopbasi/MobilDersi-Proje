@@ -57,8 +57,8 @@ Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if
 Yazma: yalnız kendisi, katılımcı, açık teslim, profil izni açık ve numara profildekiyle aynı. Okuma: kendisi; karşı taraf yalnız teslim açık ve izin sürerken. Ayrıntı: `modules/profile-settings.md` §4. *2026-12-25'te yayınlandı; emülatörde ve canlıda denenmedi.*
 
 ## Bilinen sınırlar / yapılacaklar
-- `users` kuralları yayınlandı (2026-12-09); referans veri kuralları da 2026-12-17'de yayınlandı (canlı kural geri okunup doğrulandı); hiçbiri emülatörle veya Rules Playground'da test edilmedi.
-- `isBlocked` kontrolü yalnız referans veri yazmalarında uygulanıyor; `users` kurallarında ve ileride gelecek koleksiyonlarda eklenecek.
+- Kurallar `mobilders-app`'e yayınlandı; yerel emülatörde `test_rules/rules_test.py` ile sınanır (`test-rules.md`).
+- `isBlocked` kontrolü yazma kurallarında `notBlocked()` ile uygulanır.
 - Rol atama Yönetim → Kullanıcılar ekranındadır; ilk yönetici Firebase konsolundan elle atanır.
 - E-posta doğrulama henüz yok. (Şifre sıfırlama eklendi, cihazda denenmedi.)
 

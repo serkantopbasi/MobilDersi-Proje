@@ -33,7 +33,11 @@ class IconBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: bg,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(bg, Colors.white, 0.35)!, bg],
+          ),
           borderRadius: BorderRadius.circular(size * 0.3),
         ),
         child: Icon(icon, color: fg, size: size * 0.5),
@@ -116,12 +120,21 @@ class ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final (bg, _) = toneColors(theme.colorScheme, tone);
     return Card(
       child: Semantics(
         button: true,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [bg.withValues(alpha: 0.45), bg.withValues(alpha: 0)],
+                stops: const [0, 0.75],
+              ),
+            ),
             padding: const EdgeInsets.all(AppSpacing.fieldGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +147,7 @@ class ActionCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],

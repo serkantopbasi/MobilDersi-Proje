@@ -1,6 +1,6 @@
 # Modül: moderation
 
-> Durum (2026-12-23): **MD-1 (şikayet) kodlandı; kural yayında, cihazda denenmedi.** Gereksinim: US-17, US-43; iş kuralı `02` §5.5 (3 farklı şikayet → `under_review`). Veri: `04` §3.16.
+> Durum (2026-12-28): **Kodlandı; kurallar yayında, şikayet akışı simülatörde denendi; gerçek cihazda denenmedi.** Gereksinim: US-17, US-43; iş kuralı `02` §5.5 (3 farklı şikayet → `under_review`). Veri: `04` §3.16.
 
 ## 1. Aşamalar
 | Adım | İçerik | Durum |

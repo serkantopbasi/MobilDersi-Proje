@@ -305,19 +305,13 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 ## 6. Başlangıç (tohum) verisi
 `role_permissions` (4 rol) · `categories` (≈9) · `districts` (**Malatya'nın 13 ilçesi**, K-6) · `drop_off_points` (birkaç örnek) · `app_settings/global`. Tohum veri yönetici ekranından veya bir kerelik betikle yüklenir; ayrıntı `docs/modules/reference-data.md`.
 
-## 7. Uygulama durumu
-| Koleksiyon | Durum |
-|---|---|
-| `users` | **Kodlandı** (`lib/models/app_user.dart`, kural yayında). `phone`, `phoneVisible`, `districtId` profil düzenlemede, `isBlocked` yönetimde yazılır; create yine yalnız 4 alana izin verir |
-| `categories`, `districts`, `neighborhoods`, `drop_off_points` | **Kodlandı** (`lib/models/reference_models.dart`, `ReferenceRepository`); kurallar **yayında** (test edilmedi). Kategori modeli kodda `ItemCategory`. Yönetici silme yetkisi kapalı, pasifleştirilir |
-| `items` | **Kodlandı** (`lib/models/item.dart`, `ItemRepository`); fotoğraf hariç. Kurallar + 2 dizin yazıldı ve **2026-12-19'da `mobilders-app`'e yayınlandı** (emülatörle test edilmedi). `reviewedBy` alanı eklendi |
-| `matches`, `claims`, `handovers` | **Kodlandı** (`lib/models/claim_models.dart`, 3 repository, `ClaimsProvider`). Kurallar ve 7 dizin yazıldı, `firebase deploy --dry-run` ile derlendi; **yayınlanmadı**, emülatörle test edilmedi. `items` kurallarına `matched`/`returned` geçişleri ve `matchedClaimId` eklendi |
-| Diğer 9 | **Planlı**, kodlanmadı, kuralı yok (varsayılan: tüm erişim kapalı) |
+## 7. Uygulama durumu (2026-12-28)
+§3'teki koleksiyonların tümü kodlandı ve kuralları yayında; tek istisna `notifications`: bildirimler istemcide talep, eşleşme, teslim ve mesajlardan türetilir, yalnız okunan kimlikler `notification_state/{uid}` belgesinde tutulur. Kural testi: `test_rules/rules_test.py`. `items`, sorgu indeksleri `firestore.indexes.json` içinde.
 
 ## 8. Açık kararlar
 | No | Soru | Önerim |
 |---|---|---|
 | D-1 | `item_photos` ayrı koleksiyon | **Karar: ayrı koleksiyon** (K-1 onaylandı) |
-| D-4 | Storage mı, Firestore base64 mı? | **Fotoğraf için Firestore base64 uygulandı (2026-12-21)**; Storage teyitsiz/faturalandırma kapalı. Ses için karar hâlâ açık |
+| D-4 | Storage mı, Firestore base64 mı? | **Fotoğraf için Firestore base64 uygulandı (2026-12-21)**; Storage teyitsiz/faturalandırma kapalı. Ses de Firestore base64 (`messages.inlineAudio`) |
 | D-2 | `users.phone` tutulsun mu (KVKK)? | İsteğe bağlı + varsayılan gizli |
 | D-3 | `messages` alt koleksiyon mu, üst düzey mi? | Alt koleksiyon (konuşma bazlı kural kolaylığı) |

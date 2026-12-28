@@ -1,6 +1,6 @@
 # Modül 02 – Rol Bazlı Gezinti ve Ana Sayfa (`navigation-dashboard`)
 
-> Durum: **Kodlandı, otomatik testler geçti (93/93), cihazda denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/navigation-dashboard.md`](../prompts/navigation-dashboard.md).
+> Durum (2026-12-28): **Kodlandı; simülatörde denendi, gerçek cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/navigation-dashboard.md`](../prompts/navigation-dashboard.md).
 > Kaynaklar: `02` §2, §4 · `05` §2–3 · `06` · `03` ADR A-8, A-9.
 
 ## 1. Amaç ve kapsam

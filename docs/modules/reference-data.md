@@ -1,6 +1,6 @@
 # Modül 03 – Referans Veriler (`reference-data`)
 
-> Durum: **Kodlandı, otomatik testler geçti (148/148). Kurallar `mobilders-app` projesine yayınlandı (canlı kural geri okundu); cihazda ve Rules Playground'da denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/reference-data.md`](../prompts/reference-data.md).
+> Durum (2026-12-28): **Kodlandı; kurallar yayında, kural testiyle sınandı. Gerçek veri varsayılan veride (aşağıda); canlıya 2026-12-28'de yüklendi.** Ayrıntılı prompt: [`docs/prompts/reference-data.md`](../prompts/reference-data.md).
 > Kaynaklar: `02` §4 · `04` §3.3–3.6 · `05` S-19, S-26 · `03` A-6.
 
 ## Amaç ve kapsam
@@ -32,6 +32,11 @@ Pasifleştirme silmenin yerine geçer · ad benzersizliği istemcide denetlenir 
 - **Teslim noktaları** (kurumların kendi iletişim sayfalarından): [Battalgazi](https://www.battalgazi.bel.tr/iletisim), [Yeşilyurt](https://yesilyurt.bel.tr/iletisim/hizmet-binalari), [Büyükşehir](https://www.malatya.bel.tr/iletisim), [MOTAŞ](https://www.motas.com.tr/iletisim). Hepsi **pasif** yüklenir: hiçbir sayfa elden eşya kabul edildiğini yazmıyor (MOTAŞ yalnız [çevrimiçi kayıp başvurusu](https://motas.com.tr/kayip-esya) alıyor). Emniyet sayfası açılmadığından emniyet noktası eklenmedi.
 - **Mahalleler (yalnız Malatya, il 44):** [TurkiyeAPI v2](https://api.turkiyeapi.dev/v2/provinces/44/neighborhoods) (TÜİK tabanlı, veri sürümü 2025, proje MIT lisanslı; 2026-12-25'te indirildi). 13 ilçede 719 mahalle `lib/core/neighborhood_seed.dart` içinde; resmî kurum listesiyle tek tek karşılaştırılmadı. Yükleme: 400'lük toplu yazımlar, aynı ilçede aynı adlı kayıt varsa atlanır.
 - **Bilinen maliyet:** uygulama tüm mahalleleri canlı akışla okur (oturum başına ~719 okuma). Ücretsiz günlük kota (50.000 okuma) için ilçe seçilince okuma ileride yapılabilir.
+
+## Canlıya yükleme
+- **2026-12-28:** canlı veritabanı bu dört koleksiyonda boştu ve projede yönetici hesabı yoktu. Kullanıcının isteğiyle varsayılan veri proje sahibi yetkisiyle (Firebase CLI oturumu) **bir kez** doğrudan yazıldı: 9 kategori, 13 ilçe, 719 mahalle, 4 pasif teslim noktası; yalnız ekleme, sayılar oturumsuz okumayla doğrulandı. Bu yazım güvenlik kurallarından geçmez ve **işlem günlüğünde görünmez**.
+- Aynı gün, kullanıcının onayıyla projedeki tek hesabın rolü aynı yolla `admin` yapıldı (ilk yönetici; o da işlem günlüğünde görünmez).
+- Sonraki yüklemeler uygulamadan yapılır: yönetici → Yönetim → Tanımlar → menü → "Varsayılan verileri yükle" (tekrar basmak yineleme yapmaz).
 
 ## Test özeti
 Model, doğrulayıcı, provider, ekran ve rol görünürlüğü testleri; numaralar prompt §9'da. Kurallar emülatörle test **edilmez**, elle kontrol listesi vardır.

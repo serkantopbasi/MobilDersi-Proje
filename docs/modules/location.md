@@ -1,6 +1,6 @@
 # Modül 06 – Konum: İlan Konumu ve Teslimde Süreli Canlı Paylaşım (`location`)
 
-> Durum: **Kodlandı ve otomatik testlerden geçti (2026-12-21); kurallar 2026-12-21'de `mobilders-app`'e YAYINLANDI (emülatörde/Playground'da denenmedi), cihazda DENENMEDİ.** Ayrıntılı prompt: [`docs/prompts/location.md`](../prompts/location.md).
+> Durum (2026-12-28): **Kodlandı; kurallar yayında (`validGeo` düzeltmesiyle). Konum kuralları kural testiyle, konumlu ilan ve canlı paylaşım simülatörde denendi; gerçek cihazda GPS ve izin pencereleri denenmedi.** Ayrıntılı prompt: [`docs/prompts/location.md`](../prompts/location.md).
 > Kaynaklar: kullanıcı isteği (2026-12-21) · `02` §4–§5, §7 · `04` §3.7, §3.11 · `claims-handover` modülü (teslim).
 > Kullanıcı kararları: **K-8** ilana konum eklenir (öncelikli) · **K-9** canlı paylaşım yalnız teslimdeki iki taraf arasında, süreli · **K-10** uygulama içi harita **yok**; koordinat, mesafe ve "Haritada aç".
 
@@ -41,7 +41,7 @@ Kayıp/bulunan eşyanın **nerede** kaybolduğu/bulunduğunu ilana yaklaşık ko
 - Canlı paylaşım yalnız **ön planda** çalışır; arka plan konum iznine ve sürekli servis kullanımına girilmedi.
 - Yuvarlama ve "konumu sunucuya yazma" kuralları **istemci tarafında**; kural yalnız biçim ve aralığı denetler.
 - Harita uygulaması dış uygulamada açılır (`url_launcher`); cihazda harita yoksa tarayıcıya düşer.
-- Kurallar emülatörle test edilemeyecek (emülatör kurulmadı); Rules Playground ile elle denenmelidir.
+- Konum kuralları `test_rules/rules_test.py` içinde sınanır.
 - Konum verisi KVKK açısından **kişisel veridir**; saklama süresi ve aydınlatma metni projenin gizlilik metnine eklenmelidir (henüz yok).
 
 ## 6. İlişkiler
@@ -52,7 +52,7 @@ Yuvarlama, mesafe (Haversine), biçimlendirme, sınır denetimi; konum sağlayı
 
 ## Uygulama notları (kodla tutarlılık)
 - Kod: `lib/core/geo.dart`, `lib/models/live_location.dart`, `lib/services/location_service.dart`, `lib/repositories/live_location_repository.dart`, `lib/providers/{location,live_share}_provider.dart`, `lib/widgets/{location_field,item_location_block,live_location_card}.dart`; `ItemFormScreen`, `ItemDetailScreen`, `ItemsScreen`, `HandoverScreen` bağlandı.
-- Kurallar: `firestore.rules` içine `validGeo`, `items.location`, `handovers/{id}/live_locations/{uid}` eklendi. **Yalnız `firebase deploy --dry-run` ile derlendi; yayınlanmadı, emülatörde/Rules Playground'da denenmedi.**
+- Kurallar: `firestore.rules` içine `validGeo`, `items.location`, `handovers/{id}/live_locations/{uid}` eklendi; yayında.
 - Platform: Android `ACCESS_FINE/COARSE_LOCATION`, iOS `NSLocationWhenInUseUsageDescription`; `geolocator`, `url_launcher` (+ test için `fake_async`) eklendi.
 
 ## Açık maddeler

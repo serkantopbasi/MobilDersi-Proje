@@ -93,6 +93,15 @@ Logo yüksekliği 120 kalır; başlık w700; form alanları yeni `InputDecoratio
 - **Teslim noktası formu:** alanlar "Nokta", "Konum", "İletişim ve durum" bölüm kartlarında.
 - Davranış, doğrulama ve diyaloglar değişmez.
 
+### 5.10 Ortak görünüm yenilemesi (2026-12-26)
+- **Kartlar:** yumuşak teal gölge (`elevation` 2), daha açık kenar çizgisi.
+- **Bölüm başlığı:** solda teal→turuncu dikey vurgu çizgisi.
+- **Boş durum:** iç içe iki halka içinde teal geçişli dolgu daire.
+- **İkon kutusu ve ana sayfa eylem kartları:** ton rengiyle hafif geçiş.
+- **Profil:** menü satırlarında renkli ikon kutuları. **Yönetim:** "İçerik" ve "Sistem" bölümleri.
+- **Raporlar:** renkli sayaçlar, çözülme oranı halkası, yuvarlak uçlu çubuklar.
+- Alt çubuk: `motion-navigation.md` §6.
+
 ## 6. Erişilebilirlik
 Renk tek başına bilgi taşımaz (tür etiketi ve durum rozeti ikon + metin içerir). Tüm dokunulabilir kartlar `Semantics(button: true)` ve ≥ 48 dp. Süs ikonları `ExcludeSemantics`. Açık ve koyu temada kontrast korunur. Metin ölçeği 2.0'da taşma hatası yok.
 
@@ -136,3 +145,4 @@ Mevcut testler geçmelidir (davranış değişmedi; tek istisna: `H-1` testi, ka
 | 2026-12-24 | **Tanımlar (kullanıcı: "Tanımlar ekranına geç"):** §5.9; tüm testler 620 geçti, **cihazda gözle denenmedi**. |
 | 2026-12-24 | **Simulatörde bulunan hatalar:** durum çubuğu (saat, pil) beyaz zeminde beyazdı → koyu yapıldı. Cihazdaki uygulama adı ilk şablondan kalma "Abone Cep"/"abone_cep" idi → "Bulan Var" (K-7). Giriş ve kayıt iPhone 17 simulatöründe görüldü. |
 | 2026-12-24 | **Görünüm düzeltmeleri (kullanıcı: "Önce görünümü düzelt"):** "İlanlar" başlığı diğer sayfalarla aynı renk; arama alanına ince çerçeve; profilde ad/e-posta tekrarı kaldırıldı ("Hesap" yalnız ilçe/telefon varsa). 620 test geçti; İlanlar ve Profil iPhone 17 simulatöründe görüldü. |
+| 2026-12-26 | **Görünüm yenilemesi (kullanıcı: "sayfaları güzelleştir, bottom appbar çok şık olsun, tasarımı baştan sona incele, PDD güncelle"):** §5.10 ve `motion-navigation.md` §6 v2. 663 test geçti, analiz temiz. Misafir ana sayfası emülatörlü simülatörde, alt çubuk ve Yönetim ekranı test ortamında görüntü alınarak görüldü; giriş yapılmış diğer ekranlar gözle denenmedi. |

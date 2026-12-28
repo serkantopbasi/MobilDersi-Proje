@@ -15,6 +15,7 @@ import 'package:mobil_ders_projesi/screens/home/dashboard_screen.dart';
 import 'package:mobil_ders_projesi/screens/items/item_detail_screen.dart';
 import 'package:mobil_ders_projesi/services/auth_service.dart';
 
+import 'package:mobil_ders_projesi/widgets/floating_nav_bar.dart';
 import 'helpers/fake_auth_provider.dart';
 import 'helpers/fake_item_repository.dart';
 import 'helpers/pump_app.dart';
@@ -55,8 +56,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(LoginScreen), findsNothing);
       expect(find.byType(DashboardScreen), findsOneWidget);
-      expect(find.byType(NavigationDestination), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(FloatingNavItem), findsNothing);
+      expect(find.byType(FloatingNavBar), findsNothing);
       expect(find.text('Profil'), findsNothing);
       expect(find.text('Hoş geldin'), findsOneWidget);
       expect(find.text('Misafir'), findsOneWidget);
@@ -67,7 +68,7 @@ void main() {
     final a = FakeAuthProvider()..profile = testUser(role: UserRole.user);
     await t.pumpWidget(wrapAll(const AuthGate(), a));
     await t.pumpAndSettle();
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(FloatingNavItem), findsNWidgets(5));
   });
 
   testWidgets(
@@ -203,7 +204,7 @@ void main() {
         ..notifyListeners();
       await t.pumpAndSettle();
       expect(find.byType(LoginScreen), findsNothing);
-      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.byType(FloatingNavItem), findsNWidgets(5));
     },
   );
 
@@ -220,7 +221,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(ItemsScreen), findsOneWidget);
       expect(
-        find.byType(NavigationBar),
+        find.byType(FloatingNavBar),
         findsNothing,
       ); // sayfada da alt çubuk yok
       await t.tap(find.byType(BackButton));

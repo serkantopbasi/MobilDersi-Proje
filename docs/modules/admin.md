@@ -1,6 +1,6 @@
 # Modül: admin
 
-> Durum (2026-12-24): **A-1…A-4 kodlandı; kurallar yayında, cihazda denenmedi.** Gereksinim: US-50…55. Veri: `04` §3.1, §3.17.
+> Durum (2026-12-28): **Kodlandı; kurallar yayında, kural testi ve simülatörle denendi; gerçek cihazda denenmedi.** Gereksinim: US-50…55. Veri: `04` §3.1, §3.17.
 
 ## 1. Aşamalar
 | Adım | İçerik | Durum |

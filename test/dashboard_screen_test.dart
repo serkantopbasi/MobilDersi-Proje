@@ -12,19 +12,25 @@ import 'package:mobil_ders_projesi/screens/shell/app_shell.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mobil_ders_projesi/widgets/floating_nav_bar.dart';
 import 'helpers/fake_auth_provider.dart';
 import 'helpers/pump_app.dart';
 import 'statistics_test.dart' show FakeStats;
 
 void main() {
-  Future<AppTab?> pumpDash(WidgetTester t, UserRole r,
-      {String name = 'Ayşe Yılmaz', double scale = 1}) async {
+  Future<AppTab?> pumpDash(
+    WidgetTester t,
+    UserRole r, {
+    String name = 'Ayşe Yılmaz',
+    double scale = 1,
+  }) async {
     final a = FakeAuthProvider()..profile = testUser(role: r, name: name);
     t.view.physicalSize = const Size(800, 3000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-        wrapAll(DashboardScreen(onOpenTab: (_) {}), a, textScale: scale));
+      wrapAll(DashboardScreen(onOpenTab: (_) {}), a, textScale: scale),
+    );
     return null;
   }
 
@@ -43,7 +49,7 @@ void main() {
       'Kayıp ilanı ver',
       'Bulunan eşya ilanı ver',
       'Taleplerim',
-      'Eşleşme önerilerim'
+      'Eşleşme önerilerim',
     ],
     UserRole.viewer: ['İlanlara göz at'],
     UserRole.moderator: [
@@ -51,14 +57,14 @@ void main() {
       'Talepler',
       'Şikayetler',
       'Taleplerim',
-      'Eşleşme önerilerim'
+      'Eşleşme önerilerim',
     ],
     UserRole.admin: [
       'Kullanıcılar',
       'Tanımlar',
       'Raporlar',
       'Taleplerim',
-      'Eşleşme önerilerim'
+      'Eşleşme önerilerim',
     ],
   };
 
@@ -69,9 +75,11 @@ void main() {
         for (final title in e.value) {
           // Ortak kartlar (ör. "Taleplerim") birden çok rolde bulunur.
           final shown = cards[r]!.contains(title);
-          expect(find.text(title, skipOffstage: false),
-              shown ? findsOneWidget : findsNothing,
-              reason: '${e.key.name}/$title ($r bakıyor)');
+          expect(
+            find.text(title, skipOffstage: false),
+            shown ? findsOneWidget : findsNothing,
+            reason: '${e.key.name}/$title ($r bakıyor)',
+          );
         }
       }
     });
@@ -86,29 +94,38 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('İlanlara göz at'));
     await t.pumpAndSettle();
-    expect(t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 1);
+    expect(
+      t.widget<FloatingNavBar>(find.byType(FloatingNavBar)).selectedIndex,
+      1,
+    );
     expect(find.byType(ItemsScreen), findsOneWidget);
   });
 
-  testWidgets('D-7b "Taleplerim" ve "Eşleşme önerilerim" kartları ekranlarını açar',
-      (t) async {
-    await pumpDash(t, UserRole.user);
-    await t.tap(find.text('Taleplerim'));
-    await t.pumpAndSettle();
-    expect(find.byType(ClaimsScreen), findsOneWidget);
-    await t.pageBack();
-    await t.pumpAndSettle();
-    await t.tap(find.text('Eşleşme önerilerim'));
-    await t.pumpAndSettle();
-    expect(find.byType(MatchSuggestionsScreen), findsOneWidget);
-  });
+  testWidgets(
+    'D-7b "Taleplerim" ve "Eşleşme önerilerim" kartları ekranlarını açar',
+    (t) async {
+      await pumpDash(t, UserRole.user);
+      await t.tap(find.text('Taleplerim'));
+      await t.pumpAndSettle();
+      expect(find.byType(ClaimsScreen), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await t.tap(find.text('Eşleşme önerilerim'));
+      await t.pumpAndSettle();
+      expect(find.byType(MatchSuggestionsScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('RS-9b "Raporlar" kartı raporlar ekranını açar', (t) async {
-    await t.pumpWidget(Provider<StatsRepository>.value(
-      value: FakeStats(),
-      child: wrapAll(DashboardScreen(onOpenTab: (_) {}),
-          FakeAuthProvider()..profile = testUser(role: UserRole.admin)),
-    ));
+    await t.pumpWidget(
+      Provider<StatsRepository>.value(
+        value: FakeStats(),
+        child: wrapAll(
+          DashboardScreen(onOpenTab: (_) {}),
+          FakeAuthProvider()..profile = testUser(role: UserRole.admin),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Raporlar'));
     await t.pumpAndSettle();

@@ -1,6 +1,6 @@
 # Modül: profile-settings
 
-> Durum (2026-12-24): **P-1 kodlandı; kural yayında; ekran simulatörde görüldü, canlıda kaydetme denenmedi.** Gereksinim: US-04. Veri: `04` §3.1.
+> Durum (2026-12-28): **Kodlandı; kurallar yayında, telefon paylaşımı simülatörde denendi; canlıda denenmedi.** Gereksinim: US-04. Veri: `04` §3.1.
 
 ## 1. Aşamalar
 | Adım | İçerik | Durum |

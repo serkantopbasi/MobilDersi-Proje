@@ -133,36 +133,34 @@ void main() {
     return calls;
   }
 
-  testWidgets('M-5 çubuk: roldan sekme sayısı, M3 NavigationBar korunur', (
+  testWidgets('M-5 çubuk: roldan sekme sayısı, özel İlan Ver düğmesi', (
     t,
   ) async {
     await pumpBar(t, UserRole.user);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.byType(BackdropFilter), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget); // İlan Ver özel hapı
+    expect(find.byType(FloatingNavItem), findsNWidgets(5));
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    await pumpBar(t, UserRole.viewer);
+    expect(find.byType(FloatingNavItem), findsNWidgets(3));
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
   });
 
-  testWidgets(
-    'M-6 gösterge: İlan Ver seçiliyken şeffaf, diğerinde primaryContainer',
-    (t) async {
-      await pumpBar(t, UserRole.user);
-      Color? ind() =>
-          t.widget<NavigationBar>(find.byType(NavigationBar)).indicatorColor;
-      final theme = t.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
-      final data = NavigationBarTheme.of(t.element(find.byType(NavigationBar)));
-      expect(data.indicatorColor, theme.colorScheme.primaryContainer);
-      await t.tap(find.text('İlan Ver'));
-      await t.pumpAndSettle();
-      expect(
-        NavigationBarTheme.of(
-          t.element(find.byType(NavigationBar)),
-        ).indicatorColor,
-        Colors.transparent,
-      );
-      expect(ind(), isNull); // bileşen kendi rengini temadan alır
-    },
-  );
+  testWidgets('M-6 gösterge: seçili sekmeye kayar, İlan Ver\'de gizlenir', (
+    t,
+  ) async {
+    await pumpBar(t, UserRole.user);
+    double opacity() =>
+        t.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    double left() =>
+        t.widget<AnimatedPositioned>(find.byType(AnimatedPositioned)).left!;
+    expect(opacity(), 1);
+    final first = left();
+    await t.tap(find.text('İlanlar'));
+    await t.pumpAndSettle();
+    expect(left(), greaterThan(first));
+    await t.tap(find.text('İlan Ver'));
+    await t.pumpAndSettle();
+    expect(opacity(), 0);
+  });
 
   testWidgets(
     'M-7 sekme değişimi dokunsal geri bildirim verir, aynı sekme vermez',

@@ -1,6 +1,6 @@
 # Modül 05 – Eşleşme, Sahiplik Talebi ve Teslim (`claims-handover`)
 
-> Durum: **Kodlandı, otomatik testler geçti (360/360 toplam; bu modülün ~118 yeni testi) (2026-12-19). Kurallar ve 7 dizin yazıldı, `firebase deploy --dry-run` ile derlendi ama FIREBASE'E YAYINLANMADI; emülatörde ve cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/claims-handover.md`](../prompts/claims-handover.md).
+> Durum (2026-12-28): **Kodlandı; kurallar ve indeksler yayında. Talep → teslim akışı kural testi ve simülatörle denendi; gerçek cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/claims-handover.md`](../prompts/claims-handover.md).
 > Kaynaklar: `02` §3 (US-20…24), §4, §5.1, §5.3, §5.4, §7 · `04` §3.9–3.11, §4, §5 · `05` S-13…S-16, S-22, S-23 · `03` ADR A-6, A-8.
 
 ## 1. Amaç ve kapsam
@@ -53,7 +53,7 @@ Aynı ilana ikinci talep → "Bu ilana zaten talepte bulundunuz." (kimlik çakı
 - Aynı ilandaki rakip talepler otomatik reddedilmez; moderatör elle kapatır.
 - Kayıp ilan sahibi ilanı, teslimde otomatik `returned` olmaz (yalnız bulunan ilan); eşleşme `confirmed` ise kayıp ilanın kapatılması sonraki karar (Açık madde A-2).
 - Moderatör **kendi** talebini/ilanını onaylayabilir (items'taki bilinçli sınırla tutarlı; tek hesapla deneme).
-- Kurallar **yayınlanmadı** ve emülatörle **test edilmedi**. Özellikle `getAfter` ile çok belgeli batch doğrulamaları (talep onayı, teslim kapanışı/iptali) ilk gerçek denemede çalışmayabilir; **Rules Playground / emülatörle elle denenmeden yayına alınmamalı** (mevcut `items` kuralları da değiştiği için regresyon riski var).
+- Kurallar yayında; `getAfter` ile çok belgeli doğrulamalar kural testinde sınanır.
 - Talebi olan kullanıcı, ilan `matched/returned` olunca ilan belgesini **okuyamaz** (kural eklenmedi); ekranlar bu yüzden denormalize `itemTitle` kullanır. Eşleşme önerisinden açılan ilan yayında değilse "İlan bulunamadı" görünür.
 - Eşleşme yazımı tek tek yapılır (batch değil): biri kural reddine takılırsa diğerleri yazılır.
 

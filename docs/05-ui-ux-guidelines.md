@@ -15,7 +15,7 @@
 - Rol kısıtlı ekranlar menüde **hiç görünmez**; yetkisiz doğrudan erişimde "Bu sayfaya erişim izniniz yok" ekranı (asıl koruma backend'dedir).
 
 ## 2. Gezinti yapısı
-Oturum yoksa **misafir** alt çubuksuz tek sayfa (Ana Sayfa) görür; İlanlar arama alanından ayrı sayfa olarak açılır, `viewer` kartları görünür (login'e zorlanmaz; `prompts/guest-access.md`). Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur. Çubuk **yüzen, cam efektli** (bulanık arka plan) biçimdedir: kenarlardan 16 px içeride, köşe yarıçapı 28, ince çizgili, yumuşak gölgeli, seçili sekmede hap göstergeli ve sıçrayan ikonlu; **"İlan Ver" sekmesi turuncu hap olarak vurgulanır**; sekme değişimi dokunsal geri bildirim verir; etiketler her zaman görünür (ayrıntı: `prompts/motion-navigation.md` §6); renkler yalnızca temadan alınır (ayrıntı: `prompts/navigation-dashboard.md` §5.2.1).
+Oturum yoksa **misafir** alt çubuksuz tek sayfa (Ana Sayfa) görür; İlanlar arama alanından ayrı sayfa olarak açılır, `viewer` kartları görünür (login'e zorlanmaz; `prompts/guest-access.md`). Giriş sonrası `role_permissions/{rol}.screens` listesine göre **alt gezinme çubuğu** (en çok 4–5 sekme) + "Daha fazla" menüsü kurulur. Çubuk **yüzen beyaz kapsül** biçimindedir: yumuşak gölgeli, seçili sekmeye **kayan teal dolgulu** ve sıçrayan ikonlu; **"İlan Ver" çubuğun üstüne taşan turuncu yuvarlak düğmedir**; sekme değişimi dokunsal geri bildirim verir; etiketler her zaman görünür (ayrıntı: `prompts/motion-navigation.md` §6); renkler yalnızca temadan alınır (ayrıntı: `prompts/navigation-dashboard.md` §5.2.1).
 
 | Rol | Alt sekmeler |
 |---|---|
@@ -53,7 +53,7 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 |---|---|---|---|---|
 | S-10 ✔ | İlan ver / düzenle (Kayıp–Bulundu seçimi, form, **≤ 3 fotoğraf** seçici (kamera/galeri; `modules/photos.md`), ayırt edici özellik uyarısı) | U M A | items, categories, districts, neighborhoods | items |
 | S-11 ✔ | İlanlarım (durum rozetleri, düzenle/kapat/sil) | U M A | items | items |
-| S-12 | Favorilerim | U M A | favorites, items | items |
+| S-12 ✔ | Favorilerim | U M A | favorites, items | items |
 | S-13 ✔ | Eşleşme önerileri (kayıp ilanım için) | U M A | matches, items | claims-handover |
 | S-14 ✔ | Talep oluştur (kanıt formu) | U M A | claims | claims-handover |
 | S-15 ✔ | Taleplerim ve gelen talepler (iki sekme) | U M A | claims | claims-handover |

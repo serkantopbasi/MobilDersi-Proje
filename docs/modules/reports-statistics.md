@@ -1,6 +1,6 @@
 # Modül: reports-statistics
 
-> Durum (2026-12-25): **R-1 kodlandı ve otomatik testlerden geçti; cihazda ve gerçek veriyle denenmedi.** Gereksinim: US-53. Ekran: S-28. Veri: `04` §3.7.
+> Durum (2026-12-28): **Kodlandı; simülatörde açıldı. Canlı veriyle ve gerçek cihazda denenmedi.** Gereksinim: US-53. Ekran: S-28. Veri: `04` §3.7.
 
 ## 1. Aşamalar
 | Adım | İçerik | Durum |

@@ -32,17 +32,7 @@ class EmptyState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer.withValues(alpha: 0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 44, color: scheme.primary),
-                  ),
-                ),
+                ExcludeSemantics(child: _Halo(icon)),
                 const SizedBox(height: AppSpacing.toButton),
                 Text(
                   title,
@@ -66,6 +56,62 @@ class EmptyState extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// İç içe iki halka ve ortada dolgulu daire içinde ikon.
+class _Halo extends StatelessWidget {
+  const _Halo(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget ring(double size, double alpha, Widget child) => Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: scheme.primary.withValues(alpha: alpha),
+      ),
+      child: child,
+    );
+    return ring(
+      136,
+      0.05,
+      ring(
+        108,
+        0.08,
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                scheme.primary,
+                Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.22),
+                  scheme.primary,
+                ),
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: scheme.primary.withValues(alpha: 0.30),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Icon(icon, size: 38, color: scheme.onPrimary),
         ),
       ),
     );

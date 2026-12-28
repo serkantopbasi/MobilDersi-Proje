@@ -35,16 +35,14 @@ Sen kıdemli bir Flutter/Material 3 mühendisisin. Arayüz (bkz. `visual-design.
 - **Açılış ekranı:** ad yukarıdan solar; logo %85'ten büyüyerek solar (gecikme 150 ms); çubuk dolumu mevcut. Toplam süre değişmez (2 sn).
 - **Sekme geçişi** (`AppShell`): içerik `IndexedStack` kalır (durum korunur) ama sekme değişince tüm gövde `fast` sürede 0.0→1 solar ve 8 px yukarı kayar.
 
-## 6. Alt gezinme çubuğu (yeniden tasarım) – `_FloatingNavBar`
-**Korunanlar (testler buna bağlı):** Material 3 `NavigationBar` + `NavigationDestination`; sekme sayısı/sırası roldan; `selectedIndex`/`onDestinationSelected`; etiketler her zaman görünür; yüzen (kenarlardan 16, köşe 28).
-**Yenilikler:**
-1. **Cam efekti:** `BackdropFilter(blur σ=18)`; zemin `surfaceContainerHigh` %82 opaklık; 1 px `outlineVariant` hat çizgisi; gölge daha yumuşak (`shadow` %12, blur 28, offset (0, 10)).
-2. **İkon animasyonu:** seçilen sekmenin ikonu `normal` sürede 0.75→1 ölçeğinde **`easeOutBack` ile sıçrayarak** belirir; seçili ikon `selectedIcon`, rengi `onPrimaryContainer`.
-3. **Etiket:** seçili etiket w700 + `primary`; seçili olmayan w500 + `onSurfaceVariant`, 11 sp.
-4. **Vurgulu "İlan Ver" (`AppTab.create`):** ikonu, diğerlerinden ayrışan **turuncu hap** (44×32, `tertiary`→`tertiary` %80 gradyan, beyaz artı ikonu, hafif turuncu gölge). Seçiliyken ayrıca sıçrar. Seçili sekme "İlan Ver" ise M3 gösterge hapı **şeffaf** yapılır (çift hap görünmesin).
-5. **Dokunsal geri bildirim:** sekme değişiminde `HapticFeedback.selectionClick()`; aynı sekmeye tekrar dokunmada yok.
-6. Yükseklik 72. Renkler yalnız temadan (sabit renk yok). 360 px'te 5 sekme taşmaz; metin ölçeği 2.0'da hata yok.
-7. Bildirim rozeti için yer: `AppDestination` değişmez; rozet `messaging-notifications` modülünde (kapsam dışı).
+## 6. Alt gezinme çubuğu (v2, 2026-12-26) – `FloatingNavBar`
+**Korunanlar:** sekme sayısı/sırası roldan; `selectedIndex`/`onSelected`; etiketler her zaman görünür; yüzen çubuk.
+**Değişen:** Material 3 `NavigationBar` yerine özel çubuk; sekme bileşeni `FloatingNavItem` (testler buna bağlı).
+1. **Gövde:** beyaz (`surfaceContainerLowest`) tam yuvarlak kapsül (yükseklik 70), ince çizgi, teal tonlu yumuşak gölge. Cam efekti kaldırıldı.
+2. **Seçili sekme:** sekmeler arasında **kayan** teal geçişli dolgu (`normal` süre, `easeOutCubic`); ikon ve etiket `onPrimary`; ikon sıçrar.
+3. **İlan Ver:** çubuğun 20 px üstüne taşan, beyaz halkalı 56 px turuncu yuvarlak düğme. Seçiliyken teal dolgu gizlenir, etiket turuncu olur. Sekme yoksa (viewer, yönetici, moderatör, kapatılmış menü) taşma payı da yoktur.
+4. **Erişilebilirlik:** her sekme `button` + `selected` anlamı taşır; yazı ölçeği çubukta en çok 1,3; uzun etiket küçülerek sığar; hareket azaltmada animasyon yok.
+5. Dokunsal geri bildirim yalnız sekme değişince. Bildirim rozeti `NotificationsBadge`.
 
 ## 7. Erişilebilirlik
 Hareket azaltma tercihi tüm animasyonları kapatır; sekmelerin `Semantics` etiketi aynı kalır (etiket + seçili); "İlan Ver" vurgusu renk dışında konum ve etiketle de ayırt edilir.
@@ -54,7 +52,7 @@ Hareket azaltma tercihi tüm animasyonları kapatır; sekmelerin `Semantics` eti
 2. `enabled: false` ise animasyon yok.
 3. `FadeSlideIn` semantics: opaklık 0 iken bile çocuk anlam ağacında.
 4. `AppMotion` değerleri tabloya uygun.
-5. Alt çubuk: `NavigationBar` var, sekme sayısı roldan; "İlan Ver" ikonu özel hap; seçili "İlan Ver"de gösterge şeffaf, diğerinde `primaryContainer`.
+5. Alt çubuk: sekme sayısı roldan (`FloatingNavItem`); "İlan Ver" yuvarlak düğme; gösterge seçili sekmeye kayar, "İlan Ver"de gizlenir.
 6. Sekme değişimi `HapticFeedback.selectionClick` çağırır (platform kanalı dinlenir); aynı sekmeye dokunma çağırmaz.
 7. Sekme geçişinde durum korunur (IndexedStack) ve gövde solarak gelir (opaklık <1 → 1).
 8. Ana sayfa taşma testi (%200 yazı) animasyon varken de geçer.

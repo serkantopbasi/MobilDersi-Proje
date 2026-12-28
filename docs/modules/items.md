@@ -1,6 +1,6 @@
 # Modül 04 – İlanlar (`items`)
 
-> Durum: **Kodlandı, otomatik testler geçti (242/242). Kurallar ve dizinler 2026-12-19'da `mobilders-app`'e yayınlandı (emülatörle test edilmedi); cihazda denenmedi** (2026-12-17). Ayrıntılı prompt: [`docs/prompts/items.md`](../prompts/items.md).
+> Durum (2026-12-28): **Kodlandı; kurallar ve indeksler yayında. Kural testi ve simülatör senaryoları geçti; gerçek cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/items.md`](../prompts/items.md).
 > Kaynaklar: `02` §3 (US-10…15), §5.1–5.2 · `04` §3.7 · `05` S-06, S-07, S-10, S-11, S-21.
 
 ## Amaç ve kapsam

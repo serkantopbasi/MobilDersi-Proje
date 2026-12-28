@@ -71,7 +71,7 @@ Kural: **UI'daki gizleme asla tek koruma değildir.** Her yeni koleksiyonda önc
 | A-7 | Tek şehir (Malatya) | Kapsam | `districts` yönetici girişli |
 | A-8 | `go_router` ertelendi; kabuk `NavigationBar` (yüzen `_FloatingNavBar` ile sarılı) + `IndexedStack` | Derin bağlantı/URL yok, 5 sekmeli uygulama için fazla | Bildirimden ekrana gitme (derin yönlendirme) gerekirse `go_router` o modülde eklenir |
 | A-9 | Rol→ekran eşlemesi önce **Dart sabiti** (`RoleAccess`), sonra Firestore `role_permissions` | Rules/ tohum veri olmadan da çalışsın; kaynak arayüzü (`RoleAccessSource`) sayesinde değiştirilebilir | Menü Firestore'dan gelene kadar yönetici ekranı (S-27) yok |
-| A-10 | Dosya (foto/ses) depolama bir `MediaStore` arayüzü arkasında | Storage erişimi henüz teyit edilmedi | `StorageMediaStore` veya `InlineMediaStore` (Firestore base64) sonradan seçilir, ekran kodu değişmez |
+| A-10 | Dosya (foto/ses) depolama bir `MediaStore` arayüzü arkasında | Storage açılmadı; Firestore base64 kullanılıyor | `StorageMediaStore` veya `InlineMediaStore` (Firestore base64) sonradan seçilir, ekran kodu değişmez |
 
 ## 7. Güvenlik ve gizlilik
 - **Gizli dosyalar repoya girmez:** `google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`, `.env*`, keystore (`.gitignore`'da). Repo **herkese açık**. Commit öncesi tarama yapılır.

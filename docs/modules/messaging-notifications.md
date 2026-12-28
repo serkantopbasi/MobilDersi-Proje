@@ -1,6 +1,6 @@
 # Modül: messaging-notifications
 
-> Durum (2026-12-23): **M-1 (yazılı mesajlaşma) kodlandı ve otomatik testlerden geçti; kurallar 2026-12-23'te `mobilders-app`'e yayınlandı (emülatörde denenmedi), cihazda denenmedi.** Gereksinim: US-25, US-26, US-27, US-30. Ekranlar: S-17, S-18. Veri: `04` §3.12–3.14.
+> Durum (2026-12-28): **Kodlandı; kurallar yayında. Yazılı ve sesli mesaj simülatörde denendi; mikrofon kaydı ve çalma gerçek cihazda denenmedi.** Gereksinim: US-25, US-26, US-27, US-30. Ekranlar: S-17, S-18. Veri: `04` §3.12–3.14.
 
 ## 1. Aşamalar
 | Adım | İçerik | Durum |

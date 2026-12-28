@@ -6,6 +6,7 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/messages_provider.dart';
 import '../../providers/reference_provider.dart';
+import '../../widgets/action_tile.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/section_header.dart';
@@ -137,9 +138,10 @@ class ProfileStubScreen extends StatelessWidget {
                           child: Column(
                             children: [
                               ListTile(
-                                leading: Icon(
+                                leading: const IconBadge(
                                   Icons.inventory_2_outlined,
-                                  color: scheme.primary,
+                                  tone: ActionTone.accent,
+                                  size: 40,
                                 ),
                                 title: const Text('İlanlarım'),
                                 trailing: const Icon(Icons.chevron_right),
@@ -151,9 +153,10 @@ class ProfileStubScreen extends StatelessWidget {
                               ),
                               const Divider(height: 1),
                               ListTile(
-                                leading: Icon(
+                                leading: const IconBadge(
                                   Icons.forum_outlined,
-                                  color: scheme.primary,
+                                  tone: ActionTone.primary,
+                                  size: 40,
                                 ),
                                 title: const Text('Mesajlar'),
                                 trailing: unread > 0
@@ -167,9 +170,10 @@ class ProfileStubScreen extends StatelessWidget {
                               ),
                               const Divider(height: 1),
                               ListTile(
-                                leading: Icon(
+                                leading: const IconBadge(
                                   Icons.assignment_outlined,
-                                  color: scheme.primary,
+                                  tone: ActionTone.neutral,
+                                  size: 40,
                                 ),
                                 title: const Text('Talepler'),
                                 trailing: const Icon(Icons.chevron_right),

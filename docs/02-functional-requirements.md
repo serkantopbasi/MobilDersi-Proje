@@ -1,6 +1,6 @@
 # 02 – Fonksiyonel Gereksinimler
 
-> Durum: **Taslak v2 (2026-12-17)** – §9'daki kararlar kullanıcıyla netleştirildi ve işlendi; kalan açık madde yalnızca Storage erişimi.
+> Durum: **Taslak v2 (2026-12-17)** – §9'daki kararlar kullanıcıyla netleştirildi ve işlendi; sonraki açık maddeler §10'da.
 > Bu doküman, `docs/modules/*.md` ve `docs/prompts/*.md` dosyalarının **tek gereksinim kaynağıdır**. Çelişki olursa bu doküman esastır.
 
 ## 1. Ürün tanımı
@@ -172,7 +172,7 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 - **Push bildirim (US-31) ilk sürüme girmez**: FCM gönderimi sunucu gerektirir. İlk sürümde **uygulama içi bildirim** vardır.
 - **Sesli mesaj:** basılı tut–kaydet, sola kaydırarak iptal, süre sayacı, ≤ 60 sn, mikrofon izni reddedilirse açıklayıcı mesaj. Kullanıcıya "Sesli mesajlar şikayet halinde moderatörce incelenebilir" uyarısı gösterilir. Gerçek cihazda denenmelidir (iOS simülatörü sınırlı).
 - Mesajlar düzenlenemez/silinemez (moderasyon izi). "Yazıyor…" göstergesi ilk sürümde yok.
-- **Fotoğraf/ses depolama:** Firebase Storage tercih edilir. Proje faturalandırması kapalı olduğundan Storage açılamazsa yedek yöntem: sıkıştırılmış veriyi Firestore'a metin (base64) olarak yazmak (fotoğraf ≤ ~300 KB, ses ≤ ~400 KB; belge sınırı 1 MB). **Karar için Storage erişimi kullanıcıdan teyit bekliyor.**
+- **Fotoğraf/ses depolama:** Firebase Storage tercih edilir. Proje faturalandırması kapalı olduğundan Storage açılamazsa yedek yöntem: sıkıştırılmış veriyi Firestore'a metin (base64) olarak yazmak (fotoğraf ≤ ~300 KB, ses ≤ ~400 KB; belge sınırı 1 MB). **Uygulanan: Firestore base64 (fotoğraf ve ses).**
 - Harita görünümü ilk sürümde yok (harita API anahtarı gerekir); ilçe/mahalle seçimi liste ile yapılır.
 
 ## 8. Modül planı (PDD sırası)
@@ -181,14 +181,14 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 1 | `authentication.md` ✔ (giriş/kayıt yazıldı) | US-01…03 |
 | 2 | `navigation-dashboard.md` | rol bazlı menü, ana sayfa |
 | 3 | `reference-data.md` | kategori, ilçe, mahalle, teslim noktası (okuma + yönetici yönetimi), `role_permissions` |
-| 4 | `items.md` — US-14 tarih aralığı filtresi ✔, yeniden yayınlama ✔ (kural yayınlandı), 20'şerli gösterim ✔ (ekran düzeyinde); cihazda denenmedi | US-10…15 |
+| 4 | `items.md` — US-14 tarih aralığı filtresi ✔, yeniden yayınlama ✔, sunucu sayfalaması ✔, favoriler ✔ (simülatörde denendi) | US-10…16 |
 | 5 | `claims-handover.md` ✔ (kod + test; kurallar yayınlandı) | US-20…24 |
 | 6 | `messaging-notifications.md` — M-1 yazılı mesaj ✔ (kurallar yayınlandı) | US-25, US-26, US-27, US-30 ✔ (US-26 cihazda denenmedi) |
 | 7 | `moderation.md` | US-40…43 |
 | 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı), A-5 moderatör işlem günlüğü ✔ (kod + test; kural yayınlandı, canlıda denenmedi) | US-50…55 |
 | — | Aşama 8 (2026-12-25): favoriler (US-16), moderatörün günlük okuması (§4), yayındaki ilanlarda sunucu sayfalaması (§6) ✔ kod + test; kural ve indeksler `mobilders-app`'e yayınlandı | US-16, US-54 |
 | 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı), P-2 teslimde telefon paylaşımı ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
-| 10 | `reports-statistics.md` — R-1 istatistik ekranı ✔ (kod + test; cihazda denenmedi). `audit_logs` ekranı `admin` A-2'de yapıldı | US-53 |
+| 10 | `reports-statistics.md` — R-1 istatistik ekranı ✔ (simülatörde açıldı; canlı veriyle denenmedi). `audit_logs` ekranı `admin` A-2'de yapıldı | US-53 |
 
 ## 9. Kararlar
 | No | Konu | Karar (2026-12-17) |
@@ -198,9 +198,10 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | K-3 | Misafir görüntüleme | **Sonraya bırakıldı** (US-05, S) |
 | K-4 | Doğrudan buluşma | **Var**, yalnız moderatör onayıyla |
 | K-5 | İlan geçerlilik süresi | **60 gün**, yönetici değiştirebilir |
-| K-6 | Şehir | **Malatya**; ilçeler: Battalgazi, Yeşilyurt, Akçadağ, Arapgir, Arguvan, Darende, Doğanşehir, Doğanyol, Hekimhan, Kale, Kuluncak, Pütürge, Yazıhan (yüklemeden önce resmî kaynaktan doğrulanacak) |
+| K-6 | Şehir | **Malatya**; ilçeler: Battalgazi, Yeşilyurt, Akçadağ, Arapgir, Arguvan, Darende, Doğanşehir, Doğanyol, Hekimhan, Kale, Kuluncak, Pütürge, Yazıhan (2026-12-25'te Büyükşehir Belediyesi listesiyle karşılaştırıldı) |
 | K-7 | Uygulama adı | **Bulan Var** |
 
 ## 10. Açık maddeler
-- **Storage erişimi:** Firebase konsolunda Build → Storage açılabiliyor mu? (kullanıcı teyit edecek)
+- **Fotoğraf/ses depolama (kapandı):** Storage kullanılmadı; Firestore base64 uygulandı.
+- **Açık:** gerçek cihaz ve Android denemesi (`device-test.md`) · teslim noktalarının kurumlardan teyidi · konum verisi için KVKK aydınlatma metni ve saklama süresi.
 - Teslim noktası ve mahalle verisi (2026-12-25): mahalleler TurkiyeAPI'den (719, yalnız Malatya); teslim noktaları kurum sitelerinden, teyit edilene dek pasif (`modules/reference-data.md` "Gerçek veri").

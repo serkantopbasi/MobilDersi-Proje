@@ -1,17 +1,24 @@
-# mobil_ders_projesi
+# Bulan Var
 
-A new Flutter project.
+Malatya için kayıp ve bulunan eşya uygulaması (Flutter + Firebase). İlanlar moderatör onayıyla yayınlanır, eşleşmeler önerilir, teslim doğrulanarak kapatılır.
 
-## Getting Started
+## Çalıştırma
+```bash
+flutter pub get
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+## Test
+```bash
+flutter analyze
+flutter test
+```
+Kural testi ve simülatör senaryoları (Java 21 ve Firebase CLI gerekir): `docs/test-rules.md`.
 
-A few resources to get you started if this is your first Flutter project:
+## Dokümanlar
+`docs/01`…`06` genel tasarım, `docs/modules/` modül şartnameleri, `docs/prompts/` süreç kayıtları, `docs/device-test.md` gerçek cihaz deneme listesi.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Yayınlama
+```bash
+firebase deploy --only firestore:rules,firestore:indexes --project mobilders-app
+```

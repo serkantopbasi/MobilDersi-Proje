@@ -1,6 +1,6 @@
 # Modül 07 – Fotoğraf: İlana Kamera/Galeriden Görsel (`photos`)
 
-> Durum: **Kodlandı ve otomatik testlerden geçti (2026-12-21); kurallar 2026-12-21'de `mobilders-app`'e YAYINLANDI (emülatörde/Playground'da denenmedi); kamera/galeri gerçek cihazda DENENMEDİ.** Ayrıntılı prompt: [`docs/prompts/photos.md`](../prompts/photos.md).
+> Durum (2026-12-28): **Kodlandı; kurallar yayında. Kaydetme ve gösterme simülatörde denendi; kamera/galeri gerçek cihazda denenmedi.** Ayrıntılı prompt: [`docs/prompts/photos.md`](../prompts/photos.md).
 > Kaynaklar: `02` K-1 (fotoğraf var, ≤ 3, isteğe bağlı) · `03` A-10 (`MediaStore` arayüzü) · `04` §3.8 `item_photos`, D-4.
 > Kullanıcı isteği (2026-12-21): "kamera/belge erişimi ekle; kişi ilanına görsel yükleyebilsin."
 

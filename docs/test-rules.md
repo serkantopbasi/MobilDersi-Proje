@@ -56,3 +56,7 @@ Bu testte **denenmeyenler:** mikrofonla kayıt ve ses çalma, kamera/galeri seç
 - Tüm paket 663 test geçti; kural testi **113/113** (varsayılan teslim noktası yazımı eklendi).
 - "Varsayılan verileri yükle" düğmesine ekrandan basılmadı; aynı işlem S-10 ile emülatörde sınandı.
 - Mahalle yüklemesi: kural testi **114/114**; simülatörde **10/10** (S-10: yönetici varsayılan veriyi yükler, 719 mahalle ve 4 teslim noktası yazılır, ikinci yüklemede yinelenmez). Canlıda yüklenmedi.
+
+## 6. Aşama 10 (2026-12-28)
+- Analiz temiz, 663 birim testi ve 114 kural testi geçti. Simülatör senaryoları bu gün yeniden çalıştırılmadı.
+- iOS yayın (release) sürümü iPhone 13’e kuruldu ve açıldı. Ekranlar cihazda elle **henüz denenmedi**: `device-test.md`. Android denenmedi.
