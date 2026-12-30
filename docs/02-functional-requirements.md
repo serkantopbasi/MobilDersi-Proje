@@ -30,6 +30,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-03 | Şifremi unutursam sıfırlama e-postası alırım | M ✔ |
 | US-04 | Profilimi (ad, ilçe, telefon göster/gizle) görür ve düzenlerim | M |
 | US-05 | Misafir olarak girişsiz ilanlara göz atarım *(uygulandı 2026-12-20, `prompts/guest-access.md`; kurallar yayınlandı)* | S |
+| US-06 | Kişisel verilerimin nasıl işlendiğini ve ne kadar saklandığını uygulamada okurum (KVKK aydınlatma metni) | M |
 
 ### İlan
 | No | Hikâye | Ö |
@@ -60,6 +61,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 |---|---|---|
 | US-30 | Uygulama içi bildirim listemi görür, okundu işaretlerim | M |
 | US-31 | Cihaza push bildirimi alırım | S (ücretsiz plan kısıtı, bkz. §7) |
+| US-32 | Sohbette kötüye kullanımı şikayet ederim | S |
 
 ### Moderasyon (`moderator`)
 | No | Hikâye | Ö |
@@ -68,6 +70,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-41 | Sahiplik taleplerini ve eşleşmeleri inceler, onaylar/reddederim | M |
 | US-42 | Teslimleri doğrular, tamamlandı olarak kapatırım | M |
 | US-43 | Şikayetleri inceler, ilanı kaldırır veya şikayeti reddederim | M |
+| US-45 | Şikayet edilen sohbeti inceler, şikayeti sonuçlandırırım | S |
 | US-44 | Teslim noktalarını yönetirim (ekle/düzenle/pasif) | S |
 
 ### Yönetim (`admin`)
@@ -153,13 +156,20 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 ### 5.5 Güvenlik ve kötüye kullanım
 - Bir ilan **3 farklı kullanıcıdan şikayet** alırsa otomatik `under_review` (moderatör kuyruğunda öne çıkar).
 - Engellenen kullanıcı giriş yapabilir ama yalnızca "Hesabınız engellendi" ekranını görür.
+- Moderatör ve yönetici yayındaki ilanı **gerekçe yazarak** kaldırabilir; gerekçe ilan sahibine gösterilir (`modules/moderation.md` §5).
+- Moderatör bir sohbeti **yalnız katılımcılardan biri şikayet ettiyse ve şikayet açıkken** okuyabilir (mesaj yazamaz); şikayet sonuçlanınca erişim kapanır (`modules/moderation.md` §6).
 - Tüm moderatör/yönetici eylemleri `audit_logs`'a yazılır.
+
+### 5.6 Kişisel veri saklama (KVKK)
+- Canlı konum en geç paylaşım süresi (60 dk) dolunca karşı tarafa kapanır; teslim kapanınca silinir.
+- İlan konumu, ilan yayından kalkınca (kapatma, iade, kaldırma) silinir.
+- Ayrıntı ve sınırlar: `modules/privacy.md`.
 
 ## 6. Fonksiyonel olmayan gereksinimler
 | Alan | Gereksinim |
 |---|---|
 | Platform | Android ve iOS (iOS ≥ 15), Flutter |
-| Çevrimiçi | Tüm veri Firebase'de; çevrimdışıyken yazma yapılamaz, açık hata mesajı gösterilir |
+| Çevrimiçi | Tüm veri Firebase'de; çevrimdışıyken yazma yapılamaz, açık hata mesajı gösterilir (yöntem ve sınırlar: `03` §4) |
 | Güvenlik | Yetki backend'de; şifre/log sızıntısı yok; kişisel veri asgari (KVKK gözetimi) |
 | Performans | Liste ekranları sayfalı (20'şer kayıt); ilk liste ≤ 2 sn (iyi ağda) |
 | Erişilebilirlik | Dokunma hedefi ≥ 48 dp, %200 yazı büyütme, ekran okuyucu etiketleri |
@@ -184,8 +194,9 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 4 | `items.md` — US-14 tarih aralığı filtresi ✔, yeniden yayınlama ✔, sunucu sayfalaması ✔, favoriler ✔ (simülatörde denendi) | US-10…16 |
 | 5 | `claims-handover.md` ✔ (kod + test; kurallar yayınlandı) | US-20…24 |
 | 6 | `messaging-notifications.md` — M-1 yazılı mesaj ✔ (kurallar yayınlandı) | US-25, US-26, US-27, US-30 ✔ (US-26 cihazda denenmedi) |
-| 7 | `moderation.md` | US-40…43 |
+| 7 | `moderation.md` — MD-1 şikayet ✔, MD-2 görünüm ✔, MD-3 gerekçeyle kaldırma ✔ (kural yayınlandı), MD-4 sohbet şikayeti ✔ (kural yayınlandı) | US-40…43 |
 | 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı), A-5 moderatör işlem günlüğü ✔ (kod + test; kural yayınlandı, canlıda denenmedi) | US-50…55 |
+| 11 | `privacy.md` — KVKK aydınlatma metni ve konum saklama süresi ✔ (kod + test; kural yayınlandı) | US-06 |
 | — | Aşama 8 (2026-12-25): favoriler (US-16), moderatörün günlük okuması (§4), yayındaki ilanlarda sunucu sayfalaması (§6) ✔ kod + test; kural ve indeksler `mobilders-app`'e yayınlandı | US-16, US-54 |
 | 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı), P-2 teslimde telefon paylaşımı ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
 | 10 | `reports-statistics.md` — R-1 istatistik ekranı ✔ (simülatörde açıldı; canlı veriyle denenmedi). `audit_logs` ekranı `admin` A-2'de yapıldı | US-53 |
@@ -203,5 +214,5 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 
 ## 10. Açık maddeler
 - **Fotoğraf/ses depolama (kapandı):** Storage kullanılmadı; Firestore base64 uygulandı.
-- **Açık:** gerçek cihaz ve Android denemesi (`device-test.md`) · teslim noktalarının kurumlardan teyidi · konum verisi için KVKK aydınlatma metni ve saklama süresi.
+- **Açık:** gerçek cihaz ve Android denemesi (`device-test.md`) · teslim noktalarının kurumlardan teyidi · KVKK aydınlatma metninin hukukçu incelemesi (`modules/privacy.md` §3).
 - Teslim noktası ve mahalle verisi (2026-12-25): mahalleler TurkiyeAPI'den (719, yalnız Malatya); teslim noktaları kurum sitelerinden, teyit edilene dek pasif (`modules/reference-data.md` "Gerçek veri").

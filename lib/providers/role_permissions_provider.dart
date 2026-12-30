@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/data_errors.dart';
 import '../core/role_access.dart';
 import '../models/app_user.dart';
 import '../repositories/role_permissions_repository.dart';
@@ -81,8 +82,8 @@ class RolePermissionsProvider extends ChangeNotifier {
       visible ? after.add(tab.name) : after.remove(tab.name);
       await _repo.save(actor, role, before, after);
       return null;
-    } catch (_) {
-      return 'Kaydedilemedi. Tekrar deneyin.';
+    } catch (e) {
+      return isOffline(e) ? offlineText : 'Kaydedilemedi. Tekrar deneyin.';
     } finally {
       busy = false;
       notifyListeners();

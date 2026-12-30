@@ -81,6 +81,7 @@ Sütunlar: **Rol** = erişebilen roller (U user, V viewer, M moderator, A admin,
 | S-28 ✔ | İstatistik ve raporlar (özet sayılar, çözülme oranı, durum/ilçe/kategori dağılımı) | items | reports-statistics |
 | S-29 ✔ | İşlem günlüğü (yönetim ve moderatör işlemleri; filtreli, salt okunur) | audit_logs | admin |
 | S-30 | Uygulama ayarları | app_settings | admin |
+| S-31 | KVKK aydınlatma metni (kayıt ve profilden) | — | herkes |
 
 > S-03 (giriş içindeki akış) ve S-04 küçük ekranlar bağımsız sayılmasa bile **28 ekran** kalır; hedef (15) rahatça aşılır. Kapsamı daraltmak gerekirse çıkarma sırası: S-30, S-12, S-13, S-17/S-18 (K-2), S-28.
 

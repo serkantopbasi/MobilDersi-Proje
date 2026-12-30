@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/claim_models.dart';
 import '../models/item.dart';
 import 'audit_entry.dart';
@@ -68,7 +69,7 @@ class FirestoreHandoverRepository implements HandoverRepository {
     String? dropOffPointId,
     String? dropOffPointName,
     required DateTime scheduledAt,
-  }) {
+  }) => whenOnline(_db, () {
     final isDropOff = method == HandoverMethod.dropOff;
     return _col.doc(id).update({
       'method': method.value,
@@ -81,17 +82,19 @@ class FirestoreHandoverRepository implements HandoverRepository {
       'ownerConfirmed': false,
       'updatedAt': FieldValue.serverTimestamp(),
     });
-  }
+  });
 
   @override
-  Future<void> confirmMine(String id, {required bool isFinder}) =>
-      _col.doc(id).update({
-        isFinder ? 'finderConfirmed' : 'ownerConfirmed': true,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+  Future<void> confirmMine(String id, {required bool isFinder}) => whenOnline(
+    _db,
+    () => _col.doc(id).update({
+      isFinder ? 'finderConfirmed' : 'ownerConfirmed': true,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
 
   @override
-  Future<void> approveDirect(String id) async {
+  Future<void> approveDirect(String id) => whenOnline(_db, () async {
     final title = (await _col.doc(id).get()).data()?['itemTitle'];
     final batch = _db.batch()
       ..update(_col.doc(id), {
@@ -100,7 +103,7 @@ class FirestoreHandoverRepository implements HandoverRepository {
       });
     _log(batch, 'handover.approve_direct', id, title is String ? title : '');
     await batch.commit();
-  }
+  });
 
   void _log(
     WriteBatch batch,
@@ -120,8 +123,15 @@ class FirestoreHandoverRepository implements HandoverRepository {
     batch.set(log, entry);
   }
 
+  /// Teslim kapanınca iki tarafın canlı konumu silinir (privacy.md §2).
+  void _dropLiveLocations(WriteBatch batch, Handover h) {
+    for (final uid in [h.finderId, h.ownerId]) {
+      batch.delete(_col.doc(h.id).collection('live_locations').doc(uid));
+    }
+  }
+
   @override
-  Future<void> complete(Handover h, String reviewerUid) {
+  Future<void> complete(Handover h, String reviewerUid) => whenOnline(_db, () {
     final now = FieldValue.serverTimestamp();
     final batch = _db.batch();
     batch.update(_col.doc(h.id), {
@@ -132,31 +142,35 @@ class FirestoreHandoverRepository implements HandoverRepository {
     });
     batch.update(_db.collection('items').doc(h.itemId), {
       'status': ItemStatus.returned.value,
+      'location': FieldValue.delete(),
       'updatedAt': now,
     });
+    _dropLiveLocations(batch, h);
     _log(batch, 'handover.complete', h.id, h.itemTitle);
     return batch.commit();
-  }
+  });
 
   @override
-  Future<void> cancel(Handover h, String reviewerUid, String note) {
-    final now = FieldValue.serverTimestamp();
-    final batch = _db.batch();
-    batch.update(_col.doc(h.id), {
-      'status': HandoverStatus.cancelled.value,
-      'updatedAt': now,
-    });
-    batch.update(_db.collection('items').doc(h.itemId), {
-      'status': ItemStatus.active.value,
-      'updatedAt': now,
-    });
-    batch.update(_db.collection('claims').doc(h.claimId), {
-      'status': ClaimStatus.rejected.value,
-      'decisionNote': note,
-      'decidedBy': reviewerUid,
-      'updatedAt': now,
-    });
-    _log(batch, 'handover.cancel', h.id, h.itemTitle, note: note);
-    return batch.commit();
-  }
+  Future<void> cancel(Handover h, String reviewerUid, String note) =>
+      whenOnline(_db, () {
+        final now = FieldValue.serverTimestamp();
+        final batch = _db.batch();
+        batch.update(_col.doc(h.id), {
+          'status': HandoverStatus.cancelled.value,
+          'updatedAt': now,
+        });
+        batch.update(_db.collection('items').doc(h.itemId), {
+          'status': ItemStatus.active.value,
+          'updatedAt': now,
+        });
+        batch.update(_db.collection('claims').doc(h.claimId), {
+          'status': ClaimStatus.rejected.value,
+          'decisionNote': note,
+          'decidedBy': reviewerUid,
+          'updatedAt': now,
+        });
+        _dropLiveLocations(batch, h);
+        _log(batch, 'handover.cancel', h.id, h.itemTitle, note: note);
+        return batch.commit();
+      });
 }

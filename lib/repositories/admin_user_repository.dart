@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/app_user.dart';
 
 /// Yönetici kullanıcı işlemleri (docs/modules/admin.md §2).
@@ -47,7 +48,7 @@ class FirestoreAdminUserRepository implements AdminUserRepository {
     String action,
     Map<String, Object> before,
     Map<String, Object> after,
-  ) {
+  ) => whenOnline(_db, () {
     final batch = _db.batch()
       ..update(_db.collection('users').doc(target.uid), {
         ...after,
@@ -64,5 +65,5 @@ class FirestoreAdminUserRepository implements AdminUserRepository {
         'createdAt': FieldValue.serverTimestamp(),
       });
     return batch.commit();
-  }
+  });
 }

@@ -28,6 +28,13 @@ class FakeItemRepository implements ItemRepository {
   final deleted = <String>[];
   final approved = <(String, String, DateTime)>[];
   final rejected = <(String, String, String)>[];
+  final removed = <(String, String, String)>[];
+
+  @override
+  Future<void> remove(String id, String reviewerUid, String reason) async {
+    await _w();
+    removed.add((id, reviewerUid, reason));
+  }
 
   Stream<List<Item>> _s(List<Item> Function() cur) {
     if (streamError) return Stream.error(Exception('x'));

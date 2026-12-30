@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/app_user.dart';
 
 abstract class RolePermissionsRepository {
@@ -39,7 +40,7 @@ class FirestoreRolePermissionsRepository implements RolePermissionsRepository {
     UserRole role,
     Set<String> before,
     Set<String> after,
-  ) {
+  ) => whenOnline(_db, () {
     final batch = _db.batch()
       ..set(_db.collection('role_permissions').doc(role.name), {
         'screens': after.toList(),
@@ -57,5 +58,5 @@ class FirestoreRolePermissionsRepository implements RolePermissionsRepository {
         'createdAt': FieldValue.serverTimestamp(),
       });
     return batch.commit();
-  }
+  });
 }

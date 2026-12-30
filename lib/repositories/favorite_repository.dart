@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
+
 /// Favori ilanlar (docs/modules/items.md "Favoriler").
 abstract class FavoriteRepository {
   /// [uid] kullanıcısının favori ilan kimlikleri, en yeni eklenen önce.
@@ -31,14 +33,16 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
       });
 
   @override
-  Future<void> add(String uid, String itemId) =>
-      _col.doc('${uid}_$itemId').set({
-        'userId': uid,
-        'itemId': itemId,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+  Future<void> add(String uid, String itemId) => whenOnline(
+    _db,
+    () => _col.doc('${uid}_$itemId').set({
+      'userId': uid,
+      'itemId': itemId,
+      'createdAt': FieldValue.serverTimestamp(),
+    }),
+  );
 
   @override
   Future<void> remove(String uid, String itemId) =>
-      _col.doc('${uid}_$itemId').delete();
+      whenOnline(_db, () => _col.doc('${uid}_$itemId').delete());
 }

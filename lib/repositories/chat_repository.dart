@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/claim_models.dart';
 import '../models/message_models.dart';
 
@@ -100,7 +101,7 @@ class FirestoreChatRepository implements ChatRepository {
     bool isNew,
     String preview,
     Map<String, Object> content,
-  ) {
+  ) => whenOnline(_db, () {
     final doc = _conversations.doc(claim.id);
     final now = FieldValue.serverTimestamp();
     final peer = uid == claim.itemOwnerId
@@ -136,7 +137,7 @@ class FirestoreChatRepository implements ChatRepository {
       'createdAt': now,
     });
     return batch.commit();
-  }
+  });
 
   @override
   Future<void> markRead(String claimId, String uid) =>

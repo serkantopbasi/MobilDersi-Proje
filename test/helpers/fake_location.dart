@@ -54,6 +54,10 @@ class FakeLiveLocationRepository implements LiveLocationRepository {
   final pushed = <(String, String, GeoFix)>[];
   final stopped = <(String, String)>[];
   final watched = <(String, String)>[];
+  final purged = <(String, String)>[];
+
+  @override
+  Future<void> purge(String hid, String uid) async => purged.add((hid, uid));
 
   void emitPeer(LiveLocation? l) => peerController.add(l);
 

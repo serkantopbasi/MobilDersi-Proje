@@ -398,7 +398,9 @@ def complete():
     return (
         update("handovers/f1_owner1", {"status": "completed", "completedBy": "mod",
                                        "completedAt": NOW, "updatedAt": NOW}),
-        update("items/f1", {"status": "returned", "updatedAt": NOW}),
+        update("items/f1", {"status": "returned", "location": DEL, "updatedAt": NOW}),
+        delete("handovers/f1_owner1/live_locations/finder"),
+        delete("handovers/f1_owner1/live_locations/owner1"),
     )
 
 
@@ -412,6 +414,8 @@ def cancel_flow():
     allow("teslim iptali: teslim + ilan + talep + günlük", "mod",
           update("handovers/f2_owner1", {"status": "cancelled", "updatedAt": NOW}),
           update("items/f2", {"status": "active", "updatedAt": NOW}),
+          delete("handovers/f2_owner1/live_locations/finder"),
+          delete("handovers/f2_owner1/live_locations/owner1"),
           update("claims/f2_owner1", {"status": "rejected", "decisionNote": "Uyusmadi",
                                       "decidedBy": "mod", "updatedAt": NOW}),
           audit("mod", "moderator", "handover.cancel", "handovers", "f2_owner1"))
@@ -547,11 +551,132 @@ def seed_point_rules():
           audit("admin", "admin", "reference.seed", "reference", "defaults"))
 
 
+def remove_rules():
+    def gone(reason="Kurala aykiri ilan", by="mod"):
+        return {"status": "removed", "rejectionReason": reason, "reviewedBy": by,
+                "updatedAt": NOW}
+
+    item("rm1")
+    item("rm2", status="pending")
+    deny("sahibi ilanını kaldırılmış yapamaz", "finder", update("items/rm1", gone(by="finder")))
+    deny("kullanıcı ilan kaldıramaz", "other", update("items/rm1", gone(by="other")))
+    deny("gerekçesiz kaldırılamaz", "mod",
+         update("items/rm1", {"status": "removed", "reviewedBy": "mod", "updatedAt": NOW}))
+    deny("kısa gerekçe reddedilir", "mod", update("items/rm1", gone(reason="ab")))
+    deny("bekleyen ilan kaldırılamaz", "mod", update("items/rm2", gone()))
+    deny("kaldırırken içerik değişemez", "mod",
+         update("items/rm1", {**gone(), "title": "Baska baslik"}))
+    allow("moderatör gerekçeyle kaldırır + günlük", "mod",
+          update("items/rm1", gone()),
+          audit("mod", "moderator", "item.remove", "items", "rm1"))
+    read("kaldırılan ilan misafire kapalı", False, None, "items/rm1")
+    read("sahibi kaldırılan ilanını okur", True, "finder", "items/rm1")
+    deny("sahibi kaldırılan ilanı geri gönderemez", "finder",
+         update("items/rm1", {"status": "pending", "updatedAt": NOW}))
+
+
+def chat_report_rules():
+    cid, conv = "f1_owner1", "conversations/f1_owner1"
+    msg = f"{conv}/messages/m1"
+
+    def report(uid, **extra):
+        return create(f"chat_reports/{cid}_{uid}", {
+            "claimId": cid, "itemTitle": "Siyah cuzdan", "reason": "harassment",
+            "status": "open", "createdBy": uid, "createdAt": NOW, **extra})
+
+    flag = update(conv, {"reported": True})
+    closed = {"status": "closed", "reviewedBy": "mod", "updatedAt": NOW}
+    deny("üçüncü kişi sohbet şikayet edemez", "other", report("other"), flag)
+    deny("işaretsiz şikayet yazılamaz", "owner1", report("owner1"))
+    deny("şikayetsiz işaretlenemez", "owner1", flag)
+    deny("moderatör sohbeti işaretleyemez", "mod", flag)
+    deny("geçersiz sebep", "owner1", report("owner1", reason="x"), flag)
+    read("şikayetsiz sohbet moderatöre kapalı", False, "mod", conv)
+    allow("katılımcı şikayet eder", "owner1", report("owner1"), flag)
+    read("moderatör şikayet edilen sohbeti okur", True, "mod", conv)
+    read("moderatör mesajı okur", True, "mod", msg)
+    read("üçüncü kişi yine okuyamaz", False, "other", msg)
+    deny("moderatör mesaj yazamaz", "mod",
+         create(f"{conv}/messages/m9", {"senderId": "mod", "type": "text",
+                                        "text": "x", "createdAt": NOW}))
+    deny("aynı kişi ikinci kez şikayet edemez", "owner1", report("owner1"), flag)
+    allow("karşı taraf da şikayet eder", "finder", report("finder"), flag)
+    deny("katılımcı işareti kaldıramaz", "finder", update(conv, {"reported": False}))
+    deny("katılımcı şikayeti kapatamaz", "owner1",
+         update(f"chat_reports/{cid}_owner1", {**closed, "reviewedBy": "owner1"}))
+    read("şikayet eden kendi kaydına bakar", True, "owner1", f"chat_reports/{cid}_owner1")
+    read("başkasının kaydı kapalı", False, "other", f"chat_reports/{cid}_owner1")
+    allow("moderatör sonuçlandırır + günlük", "mod",
+          update(f"chat_reports/{cid}_owner1", closed),
+          update(f"chat_reports/{cid}_finder", closed),
+          update(conv, {"reported": False}),
+          audit("mod", "moderator", "chat_report.close", "conversations", cid))
+    read("sonuçlanınca sohbet kapanır", False, "mod", conv)
+    read("sonuçlanınca mesaj kapanır", False, "mod", msg)
+    read("katılımcı okumayı sürdürür", True, "owner1", msg)
+    # Uygulamanın sorguları: kural değişikliği listeyi bozmamalı.
+    mine = {"structuredQuery": {"from": [{"collectionId": "conversations"}], "where": {
+        "fieldFilter": {"field": {"fieldPath": "participantIds"}, "op": "ARRAY_CONTAINS",
+                        "value": {"stringValue": "owner1"}}}}}
+    check("katılımcı konuşma listesini sorgular", True,
+          call("POST", BASE + ":runQuery", "owner1", mine))
+    everything = {"structuredQuery": {"from": [{"collectionId": "conversations"}]}}
+    check("moderatör tüm konuşmaları tarayamaz", False,
+          call("POST", BASE + ":runQuery", "mod", everything))
+    read("katılımcı mesajları listeler", True, "owner1", f"{conv}/messages")
+
+
+def privacy_rules():
+    spot = Geo(38.35, 38.31)
+    item("pv1", location=spot)
+    deny("kapatırken konum değiştirilemez", "finder",
+         update("items/pv1", {"status": "closed", "location": Geo(38.4, 38.3), "updatedAt": NOW}))
+    allow("kapatırken konum silinir", "finder",
+          update("items/pv1", {"status": "closed", "location": DEL, "updatedAt": NOW}))
+    item("pv2", location=spot)
+    allow("kaldırırken konum silinir + günlük", "mod",
+          update("items/pv2", {"status": "removed", "rejectionReason": "Kurala aykiri",
+                               "location": DEL, "reviewedBy": "mod", "updatedAt": NOW}),
+          audit("mod", "moderator", "item.remove", "items", "pv2"))
+    item("pv3", location=spot, status="under_review", reportCount=3)
+    allow("şikayetle kaldırmada konum silinir + günlük", "mod",
+          update("items/pv3", {"status": "removed", "location": DEL,
+                               "reviewedBy": "mod", "updatedAt": NOW}),
+          audit("mod", "moderator", "report.uphold", "items", "pv3"))
+    item("pv4", status="matched", matchedClaimId="pv4_owner1", location=spot)
+    seed("claims/pv4_owner1", {"itemId": "pv4", "itemOwnerId": "finder",
+                               "claimantId": "owner1", "status": "approved"})
+    h = "handovers/pv4_owner1"
+    seed(h, {"itemId": "pv4", "participants": ["finder", "owner1"], "finderId": "finder",
+             "ownerId": "owner1", "status": "scheduled"})
+    deny("teslim iptalinde ilan konumu silinemez", "mod",
+         update(h, {"status": "cancelled", "updatedAt": NOW}),
+         update("items/pv4", {"status": "active", "location": DEL, "updatedAt": NOW}))
+    live = {"uid": "finder", "location": spot, "accuracy": 10, "startedAt": ts(minutes=-5),
+            "expiresAt": ts(minutes=30), "updatedAt": ts(minutes=-5)}
+    doc = f"{h}/live_locations/finder"
+    read("olmayan paylaşım boş okunur", True, "owner1", doc)
+    seed(doc, live)
+    read("süren paylaşım okunur", True, "owner1", doc)
+    deny("karşı taraf süren paylaşımı silemez", "owner1", delete(doc))
+    deny("üçüncü kişi silemez", "other", delete(doc))
+    seed(doc, {**live, "expiresAt": ts(minutes=-1)})
+    read("süresi dolan paylaşım karşı tarafa kapalı", False, "owner1", doc)
+    read("sahibi süresi dolan belgesini okur", True, "finder", doc)
+    allow("karşı taraf süresi dolan artığı siler", "owner1", delete(doc))
+    seed(doc, live)
+    seed(h, {"itemId": "pv4", "participants": ["finder", "owner1"], "status": "cancelled"})
+    read("teslim kapanınca karşı taraf okuyamaz", False, "owner1", doc)
+    allow("moderatör kapanışta siler", "mod", delete(doc))
+
+
 def main():
     setup()
     for scenario in (users_rules, audit_rules, item_rules, claim_flow, chat_rules,
+                     chat_report_rules,
                      contact_rules, handover_flow, cancel_flow, report_rules, config_rules,
-                     other_rules, favorite_rules, seed_point_rules):
+                     other_rules, favorite_rules, seed_point_rules,
+                     remove_rules, privacy_rules):
         scenario()
     failed = [n for n, ok in RESULTS if not ok]
     print(f"Kural testi: {len(RESULTS) - len(failed)}/{len(RESULTS)} geçti")

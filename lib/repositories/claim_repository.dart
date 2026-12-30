@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../core/claim_ids.dart';
 import '../models/claim_models.dart';
 import '../models/item.dart';
@@ -66,7 +67,7 @@ class FirestoreClaimRepository implements ClaimRepository {
     Item item,
     String claimantUid,
     String claimantName,
-  ) {
+  ) => whenOnline(_db, () {
     final now = FieldValue.serverTimestamp();
     return _col.doc(claimId(d.itemId, claimantUid)).set({
       'itemId': d.itemId,
@@ -79,84 +80,92 @@ class FirestoreClaimRepository implements ClaimRepository {
       'createdAt': now,
       'updatedAt': now,
     });
-  }
-
-  @override
-  Future<void> withdraw(String id) => _col.doc(id).update({
-    'status': ClaimStatus.withdrawn.value,
-    'updatedAt': FieldValue.serverTimestamp(),
   });
 
   @override
-  Future<void> setFinderNote(String id, String note) => _col.doc(id).update({
-    'finderNote': note,
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+  Future<void> withdraw(String id) => whenOnline(
+    _db,
+    () => _col.doc(id).update({
+      'status': ClaimStatus.withdrawn.value,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
 
   @override
-  Future<void> approve(Claim c, String reviewerUid, String? note) {
-    final now = FieldValue.serverTimestamp();
-    final batch = _db.batch();
-    batch.update(_col.doc(c.id), {
-      'status': ClaimStatus.approved.value,
-      'decisionNote': ?note,
-      'decidedBy': reviewerUid,
-      'updatedAt': now,
-    });
-    batch.update(_db.collection('items').doc(c.itemId), {
-      'status': ItemStatus.matched.value,
-      'matchedClaimId': c.id,
-      'updatedAt': now,
-    });
-    batch.set(_db.collection('handovers').doc(c.id), {
-      'claimId': c.id,
-      'itemId': c.itemId,
-      'itemTitle': c.itemTitle,
-      'finderId': c.itemOwnerId,
-      'ownerId': c.claimantId,
-      'participants': [c.itemOwnerId, c.claimantId],
-      'status': HandoverStatus.planning.value,
-      'directApproved': false,
-      'finderConfirmed': false,
-      'ownerConfirmed': false,
-      'createdAt': now,
-      'updatedAt': now,
-    });
-    final (log, entry) = auditEntry(
-      _db,
-      _actor,
-      action: 'claim.approve',
-      collection: 'claims',
-      targetId: c.id,
-      after: {'title': c.itemTitle, 'status': 'approved', 'note': ?note},
-    );
-    batch.set(log, entry);
-    return batch.commit();
-  }
+  Future<void> setFinderNote(String id, String note) => whenOnline(
+    _db,
+    () => _col.doc(id).update({
+      'finderNote': note,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
 
   @override
-  Future<void> reject(String id, String reviewerUid, String note) async {
-    final title = (await _col.doc(id).get()).data()?['itemTitle'];
-    final (log, entry) = auditEntry(
-      _db,
-      _actor,
-      action: 'claim.reject',
-      collection: 'claims',
-      targetId: id,
-      after: {
-        'title': title is String ? title : '',
-        'status': 'rejected',
-        'note': note,
-      },
-    );
-    await (_db.batch()
-          ..update(_col.doc(id), {
-            'status': ClaimStatus.rejected.value,
-            'decisionNote': note,
-            'decidedBy': reviewerUid,
-            'updatedAt': FieldValue.serverTimestamp(),
-          })
-          ..set(log, entry))
-        .commit();
-  }
+  Future<void> approve(Claim c, String reviewerUid, String? note) =>
+      whenOnline(_db, () {
+        final now = FieldValue.serverTimestamp();
+        final batch = _db.batch();
+        batch.update(_col.doc(c.id), {
+          'status': ClaimStatus.approved.value,
+          'decisionNote': ?note,
+          'decidedBy': reviewerUid,
+          'updatedAt': now,
+        });
+        batch.update(_db.collection('items').doc(c.itemId), {
+          'status': ItemStatus.matched.value,
+          'matchedClaimId': c.id,
+          'updatedAt': now,
+        });
+        batch.set(_db.collection('handovers').doc(c.id), {
+          'claimId': c.id,
+          'itemId': c.itemId,
+          'itemTitle': c.itemTitle,
+          'finderId': c.itemOwnerId,
+          'ownerId': c.claimantId,
+          'participants': [c.itemOwnerId, c.claimantId],
+          'status': HandoverStatus.planning.value,
+          'directApproved': false,
+          'finderConfirmed': false,
+          'ownerConfirmed': false,
+          'createdAt': now,
+          'updatedAt': now,
+        });
+        final (log, entry) = auditEntry(
+          _db,
+          _actor,
+          action: 'claim.approve',
+          collection: 'claims',
+          targetId: c.id,
+          after: {'title': c.itemTitle, 'status': 'approved', 'note': ?note},
+        );
+        batch.set(log, entry);
+        return batch.commit();
+      });
+
+  @override
+  Future<void> reject(String id, String reviewerUid, String note) =>
+      whenOnline(_db, () async {
+        final title = (await _col.doc(id).get()).data()?['itemTitle'];
+        final (log, entry) = auditEntry(
+          _db,
+          _actor,
+          action: 'claim.reject',
+          collection: 'claims',
+          targetId: id,
+          after: {
+            'title': title is String ? title : '',
+            'status': 'rejected',
+            'note': note,
+          },
+        );
+        await (_db.batch()
+              ..update(_col.doc(id), {
+                'status': ClaimStatus.rejected.value,
+                'decisionNote': note,
+                'decidedBy': reviewerUid,
+                'updatedAt': FieldValue.serverTimestamp(),
+              })
+              ..set(log, entry))
+            .commit();
+      });
 }

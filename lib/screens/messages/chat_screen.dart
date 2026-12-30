@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 import '../../core/app_theme.dart';
 import '../../models/claim_models.dart';
 import '../../models/message_models.dart';
+import '../../providers/chat_reports_provider.dart';
 import '../../providers/claims_provider.dart';
 import '../../providers/messages_provider.dart';
 import '../../services/voice_service.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/voice_widgets.dart';
+import '../items/report_dialog.dart';
 import 'chat_bubble.dart';
 import 'chat_style.dart';
 
@@ -142,6 +144,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final uid = messages.uid ?? '';
     final conversation = messages.byId(widget.claimId);
     final theme = Theme.of(context);
+    final chatReports = context.read<ChatReportsProvider?>();
 
     Claim? claim;
     for (final c in [...claims.myClaims, ...claims.incomingClaims]) {
@@ -172,6 +175,17 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
+        actions: [
+          // Konuşma başlamadan şikayet edilecek bir şey yoktur.
+          if (chatReports != null &&
+              (conversation?.participantIds.contains(uid) ?? false))
+            IconButton(
+              tooltip: 'Sohbeti şikayet et',
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: () =>
+                  showChatReportDialog(context, chatReports, widget.claimId),
+            ),
+        ],
         title: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.2,
           child: Row(

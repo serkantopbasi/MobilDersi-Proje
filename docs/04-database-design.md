@@ -107,9 +107,9 @@ Uygulama durumu: yalnız `screens`, `updatedBy`, `updatedAt` yazılır (`docs/mo
 | `keywords`* | list<str> | başlık+açıklamadan türetilen küçük harf kelimeler (arama/eşleşme) |
 | `photoCount`* | int | 0–3 |
 | `reportCount`* | int | şikayet sayacı (varsayılan 0) |
-| `rejectionReason` | str | ret gerekçesi (3–300); sahibi düzenleyip yeniden gönderince silinir |
+| `rejectionReason` | str | ret veya moderatörün kaldırma gerekçesi (3–300); ret sonrası sahibi düzenleyip gönderince silinir |
 | `reviewedBy` | ref → `users` | onaylayan/reddeden moderatör |
-| `location` | geopoint | **isteğe bağlı**, olayın yaklaşık yeri (≈110 m'ye yuvarlanmış); `location` modülüyle eklendi |
+| `location` | geopoint | **isteğe bağlı**, olayın yaklaşık yeri (≈110 m'ye yuvarlanmış); `location` modülüyle eklendi; ilan yayından kalkınca silinir (`modules/privacy.md`) |
 | `matchedClaimId` | str | `matched/returned` iken onaylı talebin kimliği (= `handovers` kimliği); kurallar `getAfter` ile bununla doğrular (`claims-handover` ile eklendi) |
 | `expiresAt`* | ts | `app_settings.itemValidityDays` ile |
 | `createdBy`* | ref → `users` | |
@@ -182,6 +182,7 @@ Belge kimliği = `claimId` (talep başına bir konuşma).
 | `lastMessage`, `lastMessageAt` | str, ts | liste önizlemesi (sesli mesajda "🎤 Sesli mesaj") |
 | `unreadCount` | map<uid,int> | kullanıcı başına okunmamış sayısı (karşı taraf artırır, sahibi sıfırlar) |
 | `isArchived`* | bool | teslim tamamlanınca `true` (salt okunur) |
+| `reported` | bool | açık sohbet şikayeti var; `true` iken moderatör okuyabilir |
 | `createdAt`* | ts | |
 
 ### 3.13 `messages` *(alt koleksiyon: `conversations/{id}/messages`)*
@@ -230,6 +231,18 @@ Okuma/ekleme/silme yalnız sahibi; yalnız yayındaki ilan eklenir (`modules/ite
 | `createdBy`*, `createdAt`* | ref, ts | |
 Bütünlük: belge kimliği `"{itemId}_{createdBy}"` → bir kullanıcı bir ilanı **bir kez** şikayet eder (sayaç şişirilemez).
 
+### 3.16a `chat_reports` *(sohbet şikayetleri)*
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `claimId`* | ref | konuşma |
+| `itemTitle`* | str | kuyrukta göstermek için kopya (konuşmayla eşit) |
+| `reason`* | str | `harassment` \| `fraud` \| `personal_data` \| `other` |
+| `details` | str | ≤ 300 |
+| `status`* | str | `open` \| `closed` |
+| `reviewedBy`, `updatedAt` | ref, ts | sonuçlandırılınca |
+| `createdBy`*, `createdAt`* | ref, ts | |
+Belge kimliği `"{claimId}_{createdBy}"`. Karar notu `audit_logs.after.note` içindedir.
+
 ### 3.17 `audit_logs` *(işlem günlüğü – değiştirilemez)*
 Uygulama durumu: yönetim ve moderatör işlemleri yazılır; eylem listesi `docs/modules/admin.md` §7. Moderatör işlemlerinde `after` alanı `title` ve gerekçe (`note`) taşır.
 | Alan | Tip | Açıklama |
@@ -257,7 +270,7 @@ Uygulama durumu: ilk dört alan ve `updatedBy`, `updatedAt` kullanılır; `maint
 | `location`* | geopoint | **tam hassasiyet**; yalnız teslimin iki tarafı okur |
 | `accuracy`* | number | metre (0–10000) |
 | `startedAt`*, `expiresAt`*, `updatedAt`* | ts | `expiresAt − startedAt ≤ 60 dk`; süre dolunca yazma kapanır |
-Bütünlük: yalnız teslim `scheduled` iken yazılır; moderatör okuyamaz; sahibi silerek paylaşımı durdurur. Kurallar: `docs/prompts/location.md` §6.2.
+Bütünlük: yalnız teslim `scheduled` iken yazılır; moderatör okuyamaz; sahibi silerek paylaşımı durdurur. Karşı taraf yalnız süresi dolmamış ve teslimi `scheduled` paylaşımı okur; süresi dolan artığı silebilir; moderatör teslim kapanışında siler. Kurallar: `docs/prompts/location.md` §6.2.
 
 ### 3.20 `contacts` *(alt koleksiyon: `handovers/{id}/contacts/{uid}` – `profile-settings` P-2)*
 | Alan | Tip | Açıklama |

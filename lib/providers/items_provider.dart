@@ -489,6 +489,14 @@ class ItemsProvider extends ChangeNotifier {
     return _run(() => _repo.reject(id, reviewerUid, normalizeReason(reason)));
   }
 
+  /// Yayındaki ilanı gerekçeyle kaldırır (moderatör/yönetici).
+  Future<bool> remove(String id, String reviewerUid, String reason) async {
+    if (busy) return false;
+    final problem = validateRejectionReason(reason);
+    if (problem != null) return _fail(problem);
+    return _run(() => _repo.remove(id, reviewerUid, normalizeReason(reason)));
+  }
+
   void clearError() {
     if (error != null) {
       error = null;

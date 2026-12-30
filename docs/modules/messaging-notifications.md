@@ -13,7 +13,7 @@
 - **K-M1 Ne zaman yazışılır:** yalnız **onaylanmış** talepte. Onaydan önce sohbet açılırsa talep eden, bulandan kanıt olacak ayrıntıyı öğrenebilir.
 - **K-M2 Salt okunur:** teslim `completed`/`cancelled` olunca veya talep `approved` değilse yazılamaz; geçmiş okunur. `isArchived` alanı tutulmaz, durum talep/teslimden türetilir (kural da aynı yerden bakar).
 - **K-M3 Okundu:** mesaj başına `readBy` yerine konuşmada `readAt.{uid}` zamanı; mesaj zamanı ≤ karşı tarafın `readAt`'i ise "Okundu". Mesajlar hiç güncellenmez.
-- **K-M4 Gizlilik:** yalnız iki taraf okur; moderatör erişimi yok (şikayet modülüyle ayrıca ele alınır). Kimlik/kart/IBAN/telefon içeren metin istemcide reddedilir.
+- **K-M4 Gizlilik:** yalnız iki taraf okur; moderatör yalnız **şikayet edilen** sohbeti, şikayet açıkken okur (`modules/moderation.md` §6). Kimlik/kart/IBAN/telefon içeren metin istemcide reddedilir.
 
 ## 3. Veri
 `conversations/{claimId}`: `claimId, itemId, itemTitle, participantIds [bulan, talep eden], lastMessage (≤120), lastMessageAt, lastSenderId, unreadCount{uid:int}, readAt{uid:ts}, createdAt`. İlk mesajla birlikte oluşur.

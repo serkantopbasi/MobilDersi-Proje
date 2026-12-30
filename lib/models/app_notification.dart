@@ -83,7 +83,9 @@ List<AppNotification> buildNotifications({
         'item:${i.id}:removed',
         NotificationKind.itemRemoved,
         'İlanın kaldırıldı',
-        i.title,
+        i.rejectionReason == null
+            ? i.title
+            : '${i.title} · ${i.rejectionReason}',
         i.id,
         at,
       );

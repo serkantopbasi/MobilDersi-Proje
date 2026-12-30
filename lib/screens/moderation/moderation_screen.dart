@@ -5,6 +5,7 @@ import '../admin/audit_log_screen.dart';
 
 import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
+import '../../providers/chat_reports_provider.dart';
 import '../../providers/claims_provider.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
@@ -46,6 +47,7 @@ class _Hub extends StatelessWidget {
     final items = context.watch<ItemsProvider>();
     final claims = context.watch<ClaimsProvider>();
     final reports = context.watch<ReportsProvider?>();
+    final chatReports = context.watch<ChatReportsProvider?>();
     String label(String t, int n) => n > 0 ? '$t ($n)' : t;
     return DefaultTabController(
       length: 5,
@@ -68,7 +70,13 @@ class _Hub extends StatelessWidget {
               Tab(text: label('Talepler', claims.pendingClaims.length)),
               Tab(text: label('Eşleşmeler', claims.suggestedMatches.length)),
               Tab(text: label('Teslimler', claims.openHandovers.length)),
-              Tab(text: label('Şikayetler', reports?.grouped.length ?? 0)),
+              Tab(
+                text: label(
+                  'Şikayetler',
+                  (reports?.grouped.length ?? 0) +
+                      (chatReports?.grouped.length ?? 0),
+                ),
+              ),
             ],
           ),
         ),

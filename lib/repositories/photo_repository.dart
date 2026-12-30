@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../core/photo_compress.dart';
 import '../models/item_photo.dart';
 
@@ -28,7 +29,7 @@ abstract class PhotoRepository {
 
 class FirestorePhotoRepository implements PhotoRepository {
   FirestorePhotoRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
@@ -52,11 +53,10 @@ class FirestorePhotoRepository implements PhotoRepository {
     String uid,
     List<PhotoSlot> photos,
     int previousCount,
-  ) {
-    final plan = planPhotoWrites(
-      [for (final p in photos) p.originalOrder],
-      previousCount,
-    );
+  ) => whenOnline(_db, () {
+    final plan = planPhotoWrites([
+      for (final p in photos) p.originalOrder,
+    ], previousCount);
     final batch = _db.batch();
     for (final i in plan.writes) {
       batch.set(_doc(itemId, i), {
@@ -76,5 +76,5 @@ class FirestorePhotoRepository implements PhotoRepository {
       'updatedAt': FieldValue.serverTimestamp(),
     });
     return batch.commit();
-  }
+  });
 }

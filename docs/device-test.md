@@ -20,3 +20,7 @@ Uygulama canlı `mobilders-app` projesine bağlanır; denemede yazılanlar gerç
 - [ ] Favoriye ekleme ve "Favorilerim"
 - [ ] Talep → moderatör onayı → teslim planı → iki tarafın onayı
 - [ ] Şikayet, engelleme, işlem günlüğü, istatistik
+- [ ] Uçak modunda ilan ver, favoriye ekle, mesaj gönder → "İnternet bağlantısı yok"; bağlantı gelince bu kayıtlar kendiliğinden **oluşmamalı**
+- [ ] Moderatör: yayındaki ilanı gerekçeyle kaldır → sahibi gerekçeyi görür
+- [ ] Sohbeti şikayet et → moderatör mesajı okur ve sesi dinler → "Sonuçlandır" → sohbet moderatöre kapanır
+- [ ] Kayıt ve Profil ekranından KVKK metni açılır; konumlu ilan kapatılınca konum kaybolur

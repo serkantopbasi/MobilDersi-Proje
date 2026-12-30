@@ -60,3 +60,20 @@ Bu testte **denenmeyenler:** mikrofonla kayıt ve ses çalma, kamera/galeri seç
 ## 6. Aşama 10 (2026-12-28)
 - Analiz temiz, 663 birim testi ve 114 kural testi geçti. Simülatör senaryoları bu gün yeniden çalıştırılmadı.
 - iOS yayın (release) sürümü iPhone 13’e kuruldu ve açıldı. Ekranlar cihazda elle **henüz denenmedi**: `device-test.md`. Android denenmedi.
+
+## 7. Aşama 11 (2026-12-28)
+- `test/item_remove_test.dart` (MD-T10…T14); tüm paket 669 test geçti, analiz temiz.
+- Kural testi **124/124**. İlk çalıştırmada iki sorun bulundu ve düzeltildi: şikayetle kaldırma kuralı gerekçesiz kaldırmaya da izin veriyordu (artık `reportCount > 0` ister); yeni koşul zincirin sonunda Firestore'un 1000 ifade sınırına takılıyordu (başa alındı).
+- Simülatörde ve cihazda denenmedi.
+## 8. Aşama 12 (2026-12-28)
+- `test/offline_test.dart` (CD-T1…T3, T5) ve `test/profile_test.dart` (CD-T4); tüm paket 674 test geçti, analiz temiz.
+- Gerçek Firestore ile çevrimdışı davranış **denenmedi** (simülatör/cihaz). Elle deneme: `device-test.md`.
+## 9. Aşama 13 (2026-12-28)
+- `test/chat_report_test.dart` (MD-T15…T19); tüm paket 679 test geçti, analiz temiz.
+- Kural testi **148/148** (sohbet şikayeti, moderatör erişiminin açılıp kapanması, konuşma listesi sorgusu).
+- Simülatörde ve cihazda denenmedi.
+
+## 10. Aşama 14 (2026-12-30)
+- `test/privacy_test.dart` (KV-T1…T3); tüm paket 683 test geçti, analiz temiz.
+- Kural testi **162/162** (ilan konumunun yayından kalkınca silinmesi, canlı konum okuma/silme; teslim kapanışı testleri artık gerçek uygulamanın yazdığı silmeleri de içerir).
+- Simülatörde ve cihazda denenmedi.

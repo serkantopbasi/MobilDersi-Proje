@@ -42,7 +42,7 @@ Kayıp/bulunan eşyanın **nerede** kaybolduğu/bulunduğunu ilana yaklaşık ko
 - Yuvarlama ve "konumu sunucuya yazma" kuralları **istemci tarafında**; kural yalnız biçim ve aralığı denetler.
 - Harita uygulaması dış uygulamada açılır (`url_launcher`); cihazda harita yoksa tarayıcıya düşer.
 - Konum kuralları `test_rules/rules_test.py` içinde sınanır.
-- Konum verisi KVKK açısından **kişisel veridir**; saklama süresi ve aydınlatma metni projenin gizlilik metnine eklenmelidir (henüz yok).
+- Konum verisi KVKK açısından **kişisel veridir**; saklama süresi ve aydınlatma metni: `modules/privacy.md`.
 
 ## 6. İlişkiler
 Girdi: `items` (form, detay, liste), `claims-handover` (teslim, katılımcılar). Çıktı: ileride `reports-statistics` (ilçe/bölge yoğunluğu), `messaging` (buluşma anlaşması).
@@ -57,6 +57,6 @@ Yuvarlama, mesafe (Haversine), biçimlendirme, sınır denetimi; konum sağlayı
 
 ## Açık maddeler
 - **A-1:** Uygulama içi harita istenirse ayrı modül (Google Maps/OSM seçimi, anahtar ve faturalandırma).
-- **A-2:** Gizlilik/aydınlatma metni (KVKK) ve konum saklama süresi.
+- **A-2 (kapandı, 2026-12-30):** aydınlatma metni ve saklama süresi `modules/privacy.md`.
 ## Düzeltme (2026-12-25)
 Emülatör kural testi `validGeo` hatasını buldu: `g.latitude` / `g.longitude` alan olarak okunuyordu; `latlng` için `latitude()` / `longitude()` gerekir. Canlı kural konumlu ilan yazmayı ve canlı konum paylaşımını reddediyordu. `firestore.rules` düzeltildi, emülatörde doğrulandı (`../test-rules.md`). **Canlıya yayınlandı (2026-12-25); canlıda denenmedi.**

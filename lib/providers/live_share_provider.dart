@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/data_errors.dart';
@@ -41,10 +42,25 @@ class LiveShareProvider extends ChangeNotifier {
     unbind();
     _handoverId = handoverId;
     _myUid = myUid;
+    // Önceki oturumdan kalan kendi belgem (uygulama kapandı/bağlantı koptu).
+    unawaited(_repo.purge(handoverId, myUid));
+    _listenPeer(handoverId, peerUid);
+  }
+
+  /// Süresi dolmuş artık belge okunamaz; bir kez silinip yeniden dinlenir.
+  void _listenPeer(String handoverId, String peerUid, {bool retry = true}) {
     _peerSub = _repo.watchPeer(handoverId, peerUid).listen((l) {
       peer = l;
       notifyListeners();
-    }, onError: (Object e) {
+    }, onError: (Object e) async {
+      if (retry && e is FirebaseException && e.code == 'permission-denied') {
+        await _peerSub?.cancel();
+        await _repo.purge(handoverId, peerUid);
+        if (_handoverId == handoverId) {
+          _listenPeer(handoverId, peerUid, retry: false);
+        }
+        return;
+      }
       error = dataErrorMessage(e);
       notifyListeners();
     });

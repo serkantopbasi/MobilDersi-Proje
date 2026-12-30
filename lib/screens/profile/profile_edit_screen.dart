@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/data_errors.dart';
 import '../../core/app_theme.dart';
 import '../../core/validators.dart';
 import '../../models/app_user.dart';
@@ -54,11 +55,13 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         const SnackBar(content: Text('Profil güncellendi.')),
       );
       navigator.pop();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Profil kaydedilemedi. Tekrar deneyin.';
+          _error = isOffline(e)
+              ? offlineText
+              : 'Profil kaydedilemedi. Tekrar deneyin.';
         });
       }
     }

@@ -182,6 +182,17 @@ class ItemDetailScreen extends StatelessWidget {
           label: const Text('Reddet'),
         ),
       ],
+      if (isStaff && !isOwner && item.status == ItemStatus.active)
+        OutlinedButton.icon(
+          onPressed: items.busy
+              ? null
+              : () => _remove(context, item, profile!.uid),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: theme.colorScheme.error,
+          ),
+          icon: const Icon(Icons.block),
+          label: const Text('Yayından kaldır'),
+        ),
       if (canReport)
         TextButton.icon(
           onPressed: () => showReportDialog(context, reports, item.id),
@@ -199,8 +210,7 @@ class ItemDetailScreen extends StatelessWidget {
               profile != null &&
               profile.role != UserRole.viewer &&
               !isOwner &&
-              (item.status == ItemStatus.active ||
-                  favorites.contains(item.id)))
+              (item.status == ItemStatus.active || favorites.contains(item.id)))
             IconButton(
               tooltip: favorites.contains(item.id)
                   ? 'Favorilerden çıkar'
@@ -248,10 +258,15 @@ class ItemDetailScreen extends StatelessWidget {
                   StatusChip(item.status, expired: expired),
                 ],
               ),
-              if (item.status == ItemStatus.rejected &&
+              if ((item.status == ItemStatus.rejected ||
+                      item.status == ItemStatus.removed) &&
                   item.rejectionReason != null) ...[
                 const SizedBox(height: AppSpacing.fieldGap),
-                ErrorBanner(message: 'Ret gerekçesi: ${item.rejectionReason}'),
+                ErrorBanner(
+                  message: item.status == ItemStatus.rejected
+                      ? 'Ret gerekçesi: ${item.rejectionReason}'
+                      : 'Kaldırma gerekçesi: ${item.rejectionReason}',
+                ),
               ],
               if (items.error != null) ...[
                 const SizedBox(height: AppSpacing.fieldGap),
@@ -446,6 +461,24 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _remove(BuildContext context, Item item, String uid) async {
+    final items = context.read<ItemsProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          const _ReasonDialog(title: 'Yayından kaldır', action: 'Kaldır'),
+    );
+    if (reason == null) return;
+    final ok = await items.remove(item.id, uid, reason);
+    if (ok) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('İlan yayından kaldırıldı.')),
+      );
+      if (context.mounted) Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _reject(BuildContext context, Item item, String uid) async {
     final items = context.read<ItemsProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -562,7 +595,10 @@ class _Row extends StatelessWidget {
 }
 
 class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog();
+  const _ReasonDialog({this.title = 'Ret gerekçesi', this.action = 'Reddet'});
+
+  final String title;
+  final String action;
 
   @override
   State<_ReasonDialog> createState() => _ReasonDialogState();
@@ -580,7 +616,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ret gerekçesi'),
+    title: Text(widget.title),
     content: Form(
       key: _key,
       child: TextFormField(
@@ -605,7 +641,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             Navigator.pop(context, _c.text);
           }
         },
-        child: const Text('Reddet'),
+        child: Text(widget.action),
       ),
     ],
   );

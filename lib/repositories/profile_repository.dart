@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
+
 /// Kullanıcının kendi profilini güncellemesi (docs/modules/profile-settings.md).
 abstract class ProfileRepository {
   /// Boş [phone] ve null [districtId] alanı siler.
@@ -25,11 +27,14 @@ class FirestoreProfileRepository implements ProfileRepository {
     required String phone,
     required bool phoneVisible,
     String? districtId,
-  }) => _db.collection('users').doc(uid).update({
-    'displayName': displayName,
-    'phone': phone.isEmpty ? FieldValue.delete() : phone,
-    'phoneVisible': phone.isNotEmpty && phoneVisible,
-    'districtId': districtId ?? FieldValue.delete(),
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+  }) => whenOnline(
+    _db,
+    () => _db.collection('users').doc(uid).update({
+      'displayName': displayName,
+      'phone': phone.isEmpty ? FieldValue.delete() : phone,
+      'phoneVisible': phone.isNotEmpty && phoneVisible,
+      'districtId': districtId ?? FieldValue.delete(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
 }

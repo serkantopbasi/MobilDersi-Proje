@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/live_location.dart';
 import '../services/location_service.dart';
 
@@ -9,21 +10,31 @@ abstract class LiveLocationRepository {
   Stream<LiveLocation?> watchPeer(String handoverId, String peerUid);
 
   Future<void> start(
-      String handoverId, String uid, GeoFix fix, DateTime expiresAt);
+    String handoverId,
+    String uid,
+    GeoFix fix,
+    DateTime expiresAt,
+  );
   Future<void> push(String handoverId, String uid, GeoFix fix);
 
   /// Paylaşımı durdurur (belgeyi siler).
   Future<void> stop(String handoverId, String uid);
+
+  /// Artakalan belgeyi temizlemeyi dener (privacy.md §2); kural reddederse sessizdir.
+  Future<void> purge(String handoverId, String uid);
 }
 
 class FirestoreLiveLocationRepository implements LiveLocationRepository {
   FirestoreLiveLocationRepository([FirebaseFirestore? db])
-      : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
-  DocumentReference<Map<String, dynamic>> _doc(String hid, String uid) =>
-      _db.collection('handovers').doc(hid).collection('live_locations').doc(uid);
+  DocumentReference<Map<String, dynamic>> _doc(String hid, String uid) => _db
+      .collection('handovers')
+      .doc(hid)
+      .collection('live_locations')
+      .doc(uid);
 
   @override
   Stream<LiveLocation?> watchPeer(String handoverId, String peerUid) =>
@@ -34,7 +45,11 @@ class FirestoreLiveLocationRepository implements LiveLocationRepository {
 
   @override
   Future<void> start(
-      String handoverId, String uid, GeoFix fix, DateTime expiresAt) {
+    String handoverId,
+    String uid,
+    GeoFix fix,
+    DateTime expiresAt,
+  ) => whenOnline(_db, () {
     final now = FieldValue.serverTimestamp();
     return _doc(handoverId, uid).set({
       'uid': uid,
@@ -44,7 +59,7 @@ class FirestoreLiveLocationRepository implements LiveLocationRepository {
       'expiresAt': Timestamp.fromDate(expiresAt),
       'updatedAt': now,
     });
-  }
+  });
 
   @override
   Future<void> push(String handoverId, String uid, GeoFix fix) =>
@@ -57,4 +72,11 @@ class FirestoreLiveLocationRepository implements LiveLocationRepository {
   @override
   Future<void> stop(String handoverId, String uid) =>
       _doc(handoverId, uid).delete();
+
+  @override
+  Future<void> purge(String handoverId, String uid) async {
+    try {
+      await _doc(handoverId, uid).delete();
+    } on FirebaseException catch (_) {}
+  }
 }

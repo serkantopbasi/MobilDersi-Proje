@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'providers/chat_reports_provider.dart';
 import 'providers/claims_provider.dart';
 import 'providers/items_provider.dart';
 import 'providers/live_share_provider.dart';
@@ -23,6 +24,7 @@ import 'repositories/audit_entry.dart';
 import 'providers/favorites_provider.dart';
 import 'repositories/audit_log_repository.dart';
 import 'repositories/favorite_repository.dart';
+import 'repositories/chat_report_repository.dart';
 import 'repositories/chat_repository.dart';
 import 'repositories/claim_repository.dart';
 import 'repositories/contact_repository.dart';
@@ -92,6 +94,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (c) => ReportsProvider(FirestoreReportRepository(_actor(c))),
+        ),
+        ChangeNotifierProvider(
+          create: (c) =>
+              ChatReportsProvider(FirestoreChatReportRepository(_actor(c))),
         ),
         ChangeNotifierProvider(
           create: (_) => PhotoProvider(

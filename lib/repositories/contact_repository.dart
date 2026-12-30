@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
+
 /// Teslimde paylaşılan telefon (`handovers/{id}/contacts/{uid}`).
 abstract class ContactRepository {
   /// Paylaşım yoksa `null`.
@@ -24,12 +26,15 @@ class FirestoreContactRepository implements ContactRepository {
   ).snapshots().map((d) => d.data()?['phone'] as String?);
 
   @override
-  Future<void> share(String handoverId, String uid, String phone) => _doc(
-    handoverId,
-    uid,
-  ).set({'phone': phone, 'updatedAt': FieldValue.serverTimestamp()});
+  Future<void> share(String handoverId, String uid, String phone) => whenOnline(
+    _db,
+    () => _doc(
+      handoverId,
+      uid,
+    ).set({'phone': phone, 'updatedAt': FieldValue.serverTimestamp()}),
+  );
 
   @override
   Future<void> stop(String handoverId, String uid) =>
-      _doc(handoverId, uid).delete();
+      whenOnline(_db, () => _doc(handoverId, uid).delete());
 }

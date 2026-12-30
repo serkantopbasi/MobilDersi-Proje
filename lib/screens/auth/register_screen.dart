@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/auth_shell.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/password_strength_meter.dart';
+import '../legal/privacy_screen.dart';
 
 /// Kayıt ekranı. Şartname: `docs/prompts/register-screen.md`.
 class RegisterScreen extends StatefulWidget {
@@ -201,6 +202,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ErrorBanner(message: auth.error!),
                 ],
                 const SizedBox(height: AppSpacing.toButton),
+                // Aydınlatma bilgilendirmedir; onay kutusu değildir.
+                TextButton(
+                  onPressed: auth.busy
+                      ? null
+                      : () => PrivacyScreen.open(context),
+                  child: const Text(
+                    'Verileriniz nasıl işlenir? KVKK Aydınlatma Metni',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
                 FilledButton(
                   onPressed: auth.busy ? null : _submit,
                   child: auth.busy

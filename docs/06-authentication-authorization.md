@@ -48,7 +48,7 @@ Yönetim koleksiyonları (`audit_logs`, `app_settings`, `role_permissions`): `do
 | update (sahibi düzenler) | sahibi | `pending/rejected → pending`; yalnız içerik alanları; `type`, `createdBy`, `createdAt`, `reportCount` değişmez |
 | update (sahibi kapatır) | sahibi | `active → closed`, yalnız `status, updatedAt` |
 | update (sahibi yeniden yayınlar) | sahibi | süresi dolmuş `active → pending`, yalnız `status, updatedAt` (2026-12-25, yayınlandı) |
-| update (onay/ret) | moderatör, admin | `pending → active` (+`expiresAt`, `reviewedBy`) veya `pending → rejected` (+gerekçe 3–300, `reviewedBy`) |
+| update (onay/ret) | moderatör, admin | `pending → active` (+`expiresAt`, `reviewedBy`) veya `pending → rejected` (+gerekçe 3–300, `reviewedBy`); `active → removed` (+gerekçe 3–300, `reviewedBy`) |
 | delete | sahibi | yalnız `pending/rejected` |
 
 Diğer tüm koleksiyonlar varsayılan olarak **kapalı** (`allow read, write: if false`). Yeni koleksiyon eklendikçe kural bu dosyaya ve bu tabloya eklenir.
@@ -63,3 +63,18 @@ Yazma: yalnız kendisi, katılımcı, açık teslim, profil izni açık ve numar
 - E-posta doğrulama henüz yok. (Şifre sıfırlama eklendi, cihazda denenmedi.)
 
 > **Misafir erişimi (2026-12-20):** referans veri ve `active` ilan okuması girişsiz açıldı (`prompts/guest-access.md` §3). `users`, `claims`, `matches`, `handovers` ve varsayılan "hepsi kapalı" kuralı değişmedi. Kural dosyası `mobilders-app` projesine **yayınlandı** (`firebase deploy --only firestore:rules`; derleme hatasız). Emülatör/Rules Playground testi yapılmadı; canlı doğrulama için misafir listesinin cihazda denenmesi gerekir.
+### Sohbet şikayeti (`chat_reports`, `modules/moderation.md` §6)
+| İşlem | Kim | Koşul |
+|---|---|---|
+| create | katılımcı, engelsiz | kimlik `{claimId}_{uid}`; aynı işlemde `conversations.reported = true` |
+| get | kendi kimliği, moderatör, admin | |
+| list | moderatör, admin | |
+| update | moderatör, admin (katılımcı değilse) | `open → closed` |
+| `conversations` ve `messages` okuma | moderatör, admin | yalnız `reported == true` iken |
+
+### Konum verisinin saklanması (`modules/privacy.md`)
+| İşlem | Kim |
+|---|---|
+| Karşı tarafın canlı konumunu okuma | katılımcı; yalnız teslim `scheduled` ve süre dolmamışken |
+| Canlı konum belgesini silme | sahibi her zaman · karşı taraf süre dolunca · moderatör/yönetici (okuyamaz) |
+| İlan konumunu silme | ilanı yayından kaldıran işlemle birlikte (sahip kapatır, moderatör kapatır/kaldırır) |

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/claim_validators.dart';
+import '../../models/chat_report.dart';
+import '../../providers/chat_reports_provider.dart';
 import '../../providers/reports_provider.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/claim_widgets.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/review_card.dart';
 import '../items/item_detail_screen.dart';
+import 'chat_review_screen.dart';
 
 /// Moderasyon · Şikayetler: ilana göre gruplu açık şikayetler.
 class ReportReviewTab extends StatelessWidget {
@@ -15,15 +19,52 @@ class ReportReviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reports = context.watch<ReportsProvider?>();
+    final chats = context.watch<ChatReportsProvider?>();
     final groups = reports?.grouped ?? const [];
+    final chatGroups = chats?.grouped ?? const <List<ChatReport>>[];
     return StateListBody(
       loading: reports?.loading ?? false,
-      error: reports?.error,
-      onRetry: () => reports?.restart(),
-      isEmpty: groups.isEmpty,
+      error: reports?.error ?? chats?.error,
+      onRetry: () {
+        reports?.restart();
+        chats?.restart();
+      },
+      isEmpty: groups.isEmpty && chatGroups.isEmpty,
       emptyIcon: Icons.verified_user_outlined,
       emptyTitle: 'Bekleyen şikayet yok.',
       children: [
+        for (final g in chatGroups)
+          ReviewCard(
+            key: ValueKey('chat-${g.first.claimId}'),
+            icon: Icons.forum_outlined,
+            tone: ActionTone.accent,
+            title: g.first.itemTitle,
+            subtitle: 'Sohbet şikayeti · ${g.length}',
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChatReviewScreen(claimId: g.first.claimId),
+                  ),
+                ),
+                child: const Text('Sohbeti incele'),
+              ),
+              FilledButton(
+                onPressed: chats!.busy
+                    ? null
+                    : () => _closeChat(context, chats, g),
+                child: const Text('Sonuçlandır'),
+              ),
+            ],
+            children: [
+              for (final r in g)
+                NoteBox(
+                  r.details == null
+                      ? '• ${r.reason.label}'
+                      : '• ${r.reason.label}: ${r.details}',
+                ),
+            ],
+          ),
         for (final (n, g) in groups.indexed)
           FadeSlideIn.staggered(
             n,
@@ -35,14 +76,13 @@ class ReportReviewTab extends StatelessWidget {
               subtitle: '${g.length} şikayet',
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            ItemDetailScreen(itemId: g.first.itemId),
-                      ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ItemDetailScreen(itemId: g.first.itemId),
                     ),
-                    child: const Text('İlanı gör'),
                   ),
+                  child: const Text('İlanı gör'),
+                ),
                 OutlinedButton(
                   onPressed: reports!.busy
                       ? null
@@ -71,6 +111,21 @@ class ReportReviewTab extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _closeChat(
+    BuildContext context,
+    ChatReportsProvider chats,
+    List<ChatReport> group,
+  ) async {
+    final note = await showNoteDialog(
+      context,
+      title: 'Şikayet sonucu',
+      label: 'Karar notu (işlem günlüğüne yazılır)',
+      validator: validateDecisionNote,
+      action: 'Sonuçlandır',
+    );
+    if (note != null) await chats.close(group, note);
   }
 
   Future<void> _confirmRemove(

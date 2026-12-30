@@ -1,5 +1,7 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobil_ders_projesi/core/data_errors.dart';
 import 'package:mobil_ders_projesi/core/validators.dart';
 import 'package:mobil_ders_projesi/models/app_user.dart';
 import 'package:mobil_ders_projesi/providers/reference_provider.dart';
@@ -15,6 +17,7 @@ import 'helpers/pump_app.dart';
 class FakeProfiles implements ProfileRepository {
   final saved = <List<Object?>>[];
   bool fail = false;
+  Object? error;
 
   @override
   Future<void> update(
@@ -24,6 +27,7 @@ class FakeProfiles implements ProfileRepository {
     required bool phoneVisible,
     String? districtId,
   }) async {
+    if (error != null) throw error!;
     if (fail) throw Exception('x');
     saved.add([uid, displayName, phone, phoneVisible, districtId]);
   }
@@ -87,6 +91,15 @@ void main() {
     await t.tap(find.text('Kaydet'));
     await t.pumpAndSettle();
     expect(find.text('Profil kaydedilemedi. Tekrar deneyin.'), findsOneWidget);
+  });
+
+  testWidgets('CD-T4 bağlantı yokken profil kaydı açık mesaj verir', (t) async {
+    final r = FakeProfiles()
+      ..error = FirebaseException(plugin: 'x', code: 'unavailable');
+    await pump(t, ProfileEditScreen(profile: testUser()), r);
+    await t.tap(find.text('Kaydet'));
+    await t.pumpAndSettle();
+    expect(find.text(offlineText), findsOneWidget);
   });
 
   testWidgets('P-T4 düzenle düğmesi: user görür, viewer görmez', (t) async {

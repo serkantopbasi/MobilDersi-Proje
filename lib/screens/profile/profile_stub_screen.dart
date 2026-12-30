@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../../core/privacy_notice.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/messages_provider.dart';
@@ -13,6 +14,7 @@ import '../../widgets/section_header.dart';
 import '../claims/claims_screen.dart';
 import '../items/my_items_screen.dart';
 import '../messages/conversations_screen.dart';
+import '../legal/privacy_screen.dart';
 import 'profile_edit_screen.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
@@ -240,6 +242,12 @@ class ProfileStubScreen extends StatelessWidget {
                         label: const Text('Profili düzenle'),
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.fieldGap),
+                    TextButton.icon(
+                      onPressed: () => PrivacyScreen.open(context),
+                      icon: const Icon(Icons.privacy_tip_outlined),
+                      label: const Text(privacyTitle),
+                    ),
                     const SizedBox(height: AppSpacing.sectionGap),
                     OutlinedButton.icon(
                       onPressed: auth.signOut,

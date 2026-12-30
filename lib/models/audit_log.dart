@@ -39,6 +39,8 @@ class AuditLog {
     'claim.reject': 'Talep reddi',
     'match.confirm': 'Eşleşme onayı',
     'match.dismiss': 'Eşleşme yoksayma',
+    'item.remove': 'İlan kaldırma',
+    'chat_report.close': 'Sohbet şikayeti sonucu',
     'handover.approve_direct': 'Buluşma onayı',
     'handover.complete': 'Teslim kapanışı',
     'handover.cancel': 'Teslim iptali',

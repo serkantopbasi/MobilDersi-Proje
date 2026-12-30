@@ -42,7 +42,7 @@ class LocationField extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'Eşyanın kaybolduğu/bulunduğu yeri yaklaşık (~100 m) olarak ekleyebilirsiniz. '
-          'Konum, ilanı gören herkese gösterilir.'
+          'Konum, ilanı gören herkese gösterilir; ilan yayından kalkınca silinir.'
           '${isFound ? ' Kendi evinizin/iş yerinizin konumunu işaretlemeyin.' : ''}',
           style: theme.textTheme.bodySmall,
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobil_ders_projesi/core/app_theme.dart';
 import 'package:mobil_ders_projesi/models/app_user.dart';
+import 'package:mobil_ders_projesi/providers/chat_reports_provider.dart';
 import 'package:mobil_ders_projesi/providers/auth_provider.dart';
 import 'package:mobil_ders_projesi/models/item.dart';
 import 'package:mobil_ders_projesi/models/claim_models.dart';
@@ -82,6 +83,7 @@ Widget wrapRef(Widget home, FakeAuthProvider auth, ReferenceProvider ref,
 /// akışlar `start()` çağrılmadıkça açılmaz.
 Widget wrapAll(Widget home, FakeAuthProvider auth,
     {ReportsProvider? reports,
+    ChatReportsProvider? chatReports,
     ReferenceProvider? ref,
     ItemsProvider? items,
     ClaimsProvider? claims,
@@ -117,6 +119,8 @@ Widget wrapAll(Widget home, FakeAuthProvider auth,
                   FakeHandoverRepository())),
       if (reports != null)
         ChangeNotifierProvider<ReportsProvider>.value(value: reports),
+      if (chatReports != null)
+        ChangeNotifierProvider<ChatReportsProvider>.value(value: chatReports),
       ChangeNotifierProvider<PhotoProvider>.value(
           value: photos ?? PhotoProvider(FakePhotoRepository(), FakePhotoPicker())),
       ChangeNotifierProvider<LocationProvider>.value(

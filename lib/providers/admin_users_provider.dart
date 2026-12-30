@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/data_errors.dart';
 import '../models/app_user.dart';
 import '../repositories/admin_user_repository.dart';
 
@@ -100,8 +101,10 @@ class AdminUsersProvider extends ChangeNotifier {
     try {
       await action();
       return null;
-    } catch (_) {
-      return 'İşlem tamamlanamadı. Tekrar deneyin.';
+    } catch (e) {
+      return isOffline(e)
+          ? offlineText
+          : 'İşlem tamamlanamadı. Tekrar deneyin.';
     } finally {
       busyUid = null;
       notifyListeners();

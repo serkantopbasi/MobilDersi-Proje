@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../models/item.dart';
 import 'audit_entry.dart';
 
@@ -45,6 +46,9 @@ abstract class ItemRepository {
   Future<void> delete(String id);
   Future<void> approve(String id, String reviewerUid, DateTime expiresAt);
   Future<void> reject(String id, String reviewerUid, String reason);
+
+  /// Yayındaki ilanı gerekçeyle kaldırır (ekip).
+  Future<void> remove(String id, String reviewerUid, String reason);
 }
 
 class FirestoreItemRepository implements ItemRepository {
@@ -131,7 +135,7 @@ class FirestoreItemRepository implements ItemRepository {
     String uid, {
     required List<String> keywords,
     required DateTime expiresAt,
-  }) async {
+  }) => whenOnline(_db, () async {
     final ref = await _col.add({
       'type': d.type.name,
       'status': ItemStatus.pending.value,
@@ -144,7 +148,7 @@ class FirestoreItemRepository implements ItemRepository {
       'updatedAt': FieldValue.serverTimestamp(),
     });
     return ref.id;
-  }
+  });
 
   @override
   Future<void> update(
@@ -152,7 +156,7 @@ class FirestoreItemRepository implements ItemRepository {
     ItemDraft d, {
     required List<String> keywords,
     required DateTime expiresAt,
-  }) {
+  }) => whenOnline(_db, () {
     // İsteğe bağlı alanlar boşaltılırsa belgeden silinir.
     return _col.doc(id).update({
       ..._content(d, keywords),
@@ -165,22 +169,31 @@ class FirestoreItemRepository implements ItemRepository {
       'expiresAt': Timestamp.fromDate(expiresAt),
       'updatedAt': FieldValue.serverTimestamp(),
     });
-  }
-
-  @override
-  Future<void> close(String id) => _col.doc(id).update({
-    'status': ItemStatus.closed.value,
-    'updatedAt': FieldValue.serverTimestamp(),
   });
 
   @override
-  Future<void> renew(String id) => _col.doc(id).update({
-    'status': ItemStatus.pending.value,
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+  Future<void> close(String id) => whenOnline(
+    _db,
+    () => _col.doc(id).update({
+      'status': ItemStatus.closed.value,
+      // Yayından kalkan ilanın konumu silinir (docs/modules/privacy.md §2).
+      'location': FieldValue.delete(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
 
   @override
-  Future<void> delete(String id) => _col.doc(id).delete();
+  Future<void> renew(String id) => whenOnline(
+    _db,
+    () => _col.doc(id).update({
+      'status': ItemStatus.pending.value,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
+
+  @override
+  Future<void> delete(String id) =>
+      whenOnline(_db, () => _col.doc(id).delete());
 
   @override
   Future<void> approve(String id, String reviewerUid, DateTime expiresAt) =>
@@ -198,13 +211,22 @@ class FirestoreItemRepository implements ItemRepository {
         'reviewedBy': reviewerUid,
       }, note: reason);
 
+  @override
+  Future<void> remove(String id, String reviewerUid, String reason) =>
+      _review(id, 'item.remove', {
+        'status': ItemStatus.removed.value,
+        'location': FieldValue.delete(),
+        'rejectionReason': reason,
+        'reviewedBy': reviewerUid,
+      }, note: reason);
+
   /// Karar ve günlük kaydı tek toplu işlemde yazılır.
   Future<void> _review(
     String id,
     String action,
     Map<String, Object> changes, {
     String? note,
-  }) async {
+  }) => whenOnline(_db, () async {
     final title = (await _col.doc(id).get()).data()?['title'];
     final (log, entry) = auditEntry(
       _db,
@@ -225,5 +247,5 @@ class FirestoreItemRepository implements ItemRepository {
           })
           ..set(log, entry))
         .commit();
-  }
+  });
 }

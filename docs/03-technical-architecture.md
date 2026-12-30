@@ -48,7 +48,9 @@ docs/                  01..06, modules/, prompts/
 - **Yazma:** tek belge `set/update`; **çok belgeli işlem = `WriteBatch` / `runTransaction`** (ör. talep onayı: talep + ilan durumu + bildirim + audit log birlikte).
 - **Zaman:** her zaman `FieldValue.serverTimestamp()`.
 - **Hata:** repository `FirebaseException`'ı fırlatır; provider **kullanıcı dostu Türkçe mesaja** çevirir (`core/` içindeki tek hata haritası, bkz. `auth_errors.dart` deseni). `permission-denied` genel mesajla gösterilir, ayrıntı sızdırılmaz.
-- **Çevrimdışı:** yazma başarısızsa açık mesaj; kuyruğa alma yok (kapsam dışı).
+- **Çevrimdışı:** Firestore çevrimdışı yazmayı hata vermeden sıraya aldığı için her kullanıcı yazmasından önce sunucu yoklanır (`core/connection_guard.dart`, `whenOnline`; `app_settings/global` sunucudan okunur, 8 sn). Yanıt yoksa yazma **hiç başlatılmaz**, "İnternet bağlantısı yok" gösterilir.
+  - Yoklamasız (arka plan kaydı, sıraya girmesi zararsız): okundu bilgisi (bildirim, sohbet), eşleşme önerisi, canlı konum güncellemesi ve durdurması.
+  - Sınırlar: yazma başına 1 ek okuma; bağlantı yoklama ile yazma arasında koparsa yazma yine sıraya girer.
 
 ## 5. Kimlik ve yetki mimarisi
 | Katman | Görev | Kimin kontrolünde |
@@ -76,6 +78,7 @@ Kural: **UI'daki gizleme asla tek koruma değildir.** Her yeni koleksiyonda önc
 ## 7. Güvenlik ve gizlilik
 - **Gizli dosyalar repoya girmez:** `google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`, `.env*`, keystore (`.gitignore`'da). Repo **herkese açık**. Commit öncesi tarama yapılır.
 - Kişisel veri asgari: telefon isteğe bağlı ve varsayılan gizli; kayıp ilan metninde kimlik/IBAN uyarısı (KVKK gözetimi).
+- Aydınlatma metni uygulama içindedir; konum verisi olaya bağlı silinir (zamanlanmış sunucu işi yok). Ayrıntı: `modules/privacy.md`.
 - Parola/e-posta günlüklere ve `audit_logs.before/after` alanına yazılmaz.
 - Brute-force: istemci tarafı kilit (5 hata/30 sn) **yalnızca deneyim**; asıl koruma Firebase Auth'un kendi sınırlamasıdır.
 - Firestore kuralı varsayılan **tümünü reddet**; her koleksiyon için açıkça izin yazılır.

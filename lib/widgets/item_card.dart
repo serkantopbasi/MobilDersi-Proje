@@ -204,7 +204,8 @@ class ItemCard extends StatelessWidget {
                               if (showStatus) ...[
                                 const SizedBox(height: 8),
                                 StatusChip(item.status, expired: expired),
-                                if (item.status == ItemStatus.rejected &&
+                                if ((item.status == ItemStatus.rejected ||
+                                        item.status == ItemStatus.removed) &&
                                     (item.rejectionReason ?? '')
                                         .trim()
                                         .isNotEmpty) ...[
@@ -221,7 +222,7 @@ class ItemCard extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
-                                          'Ret nedeni: ${item.rejectionReason!.trim()}',
+                                          '${item.status == ItemStatus.rejected ? 'Ret' : 'Kaldırma'} nedeni: ${item.rejectionReason!.trim()}',
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: muted,

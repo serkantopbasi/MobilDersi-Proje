@@ -65,8 +65,10 @@ service cloud.firestore {
     // İşlem günlüğü: eklenir, değiştirilemez ve silinemez.
     // Moderatörün de yazabildiği eylemler ve hedef koleksiyonları (docs/modules/admin.md §7).
     function staffAction(d) {
-      return (d.action in ['item.approve', 'item.reject', 'report.uphold', 'report.dismiss']
+      return (d.action in ['item.approve', 'item.reject', 'item.remove',
+              'report.uphold', 'report.dismiss']
             && d.targetCollection == 'items')
+        || (d.action == 'chat_report.close' && d.targetCollection == 'conversations')
         || (d.action in ['claim.approve', 'claim.reject'] && d.targetCollection == 'claims')
         || (d.action in ['match.confirm', 'match.dismiss'] && d.targetCollection == 'matches')
         || (d.action in ['handover.approve_direct', 'handover.complete', 'handover.cancel']
@@ -252,11 +254,18 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && validItemKeys(request.resource.data) && validItemContent(request.resource.data);
     }
+    // Konum saklama süresi (docs/modules/privacy.md §2): konum aynen kalır ya da silinir.
+    function locationKeptOrDropped() {
+      return !('location' in request.resource.data)
+        || request.resource.data.location == resource.data.location;
+    }
     function ownerClosesItem() {
       return resource.data.createdBy == request.auth.uid
         && resource.data.status == 'active'
         && request.resource.data.status == 'closed'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt', 'location'])
+        && locationKeptOrDropped()
         && request.resource.data.updatedAt == request.time;
     }
     // Süresi dolan yayın, sahibi tarafından yeniden onaya gönderilir (docs/02 §5.1).
@@ -300,13 +309,15 @@ service cloud.firestore {
     // Teslim kapanışı: matched -> returned (teslim completed) veya matched -> active (teslim cancelled).
     function staffClosesDelivery() {
       return isModerator() && resource.data.status == 'matched'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt', 'location'])
         && request.resource.data.updatedAt == request.time
         && (
-          (request.resource.data.status == 'returned'
+          (request.resource.data.status == 'returned' && locationKeptOrDropped()
             && getAfter(/databases/$(database)/documents/handovers/$(resource.data.matchedClaimId)).data.status == 'completed')
           ||
           (request.resource.data.status == 'active'
+            && request.resource.data.get('location', null) == resource.data.get('location', null)
             && getAfter(/databases/$(database)/documents/handovers/$(resource.data.matchedClaimId)).data.status == 'cancelled')
         );
     }
@@ -326,14 +337,30 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && !exists(reportPath(id)) && existsAfter(reportPath(id));
     }
+    // Yayındaki ilanı gerekçeyle kaldırma (docs/modules/moderation.md §5).
+    // Ucuz koşullar önce: zincirin başında durur (ifade sınırı).
+    function staffRemovesItem() {
+      return resource.data.status == 'active'
+        && request.resource.data.status == 'removed'
+        && isModerator()
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'rejectionReason', 'reviewedBy', 'updatedAt', 'location'])
+        && locationKeptOrDropped()
+        && isStr(request.resource.data.rejectionReason, 3, 300);
+    }
     function staffResolvesReports() {
       return isModerator() && resource.data.status in ['active', 'under_review']
         && request.resource.data.updatedAt == request.time
         && request.resource.data.reviewedBy == request.auth.uid
         && (
+          // Gerekçesiz kaldırma yalnız şikayet edilmiş ilanda.
           (request.resource.data.status == 'removed'
+            && resource.data.reportCount > 0
             && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['status', 'reviewedBy', 'updatedAt']))
+                .hasOnly(['status', 'reviewedBy', 'updatedAt', 'location'])
+            && locationKeptOrDropped())
           ||
           (request.resource.data.status == 'active'
             && request.resource.data.reportCount == 0
@@ -386,7 +413,7 @@ service cloud.firestore {
         && !('rejectionReason' in request.resource.data.keys())
         && !('reviewedBy' in request.resource.data.keys());
       allow update: if signedIn() && notBlocked()
-        && (ownerEditsItem() || ownerClosesItem() || ownerRenewsItem() || staffReviewsItem()
+        && (staffRemovesItem() || ownerEditsItem() || ownerClosesItem() || ownerRenewsItem() || staffReviewsItem()
           || staffMatchesItem(id) || staffClosesDelivery()
           || reporterFlagsItem(id) || staffResolvesReports());
       allow delete: if signedIn() && notBlocked()
@@ -664,7 +691,10 @@ service cloud.firestore {
       }
 
       match /live_locations/{uid} {
-        allow read: if signedIn() && isHandoverParticipant(id);
+        // Karşı taraf yalnız süresi dolmamış ve teslimi açık paylaşımı görür (privacy.md §2).
+        allow read: if signedIn() && isHandoverParticipant(id)
+          && (request.auth.uid == uid || resource == null
+            || (handoverScheduled(id) && resource.data.expiresAt > request.time));
         allow create: if signedIn() && notBlocked() && request.auth.uid == uid
           && isHandoverParticipant(id) && handoverScheduled(id)
           && request.resource.data.keys().hasOnly(['uid', 'location', 'accuracy', 'startedAt', 'expiresAt', 'updatedAt'])
@@ -686,7 +716,11 @@ service cloud.firestore {
           && validGeo(request.resource.data.location)
           && request.resource.data.accuracy is number
           && request.resource.data.accuracy >= 0 && request.resource.data.accuracy <= 10000;
-        allow delete: if signedIn() && request.auth.uid == uid && isHandoverParticipant(id);
+        // Sahibi her zaman; karşı taraf süresi dolan artığı; moderatör teslim kapanışında.
+        allow delete: if signedIn()
+          && ((isHandoverParticipant(id)
+              && (request.auth.uid == uid || resource.data.expiresAt <= request.time))
+            || canWriteStaff());
       }
     }
 
@@ -749,6 +783,20 @@ service cloud.firestore {
             .hasOnly([request.auth.uid])
         && request.resource.data.readAt[request.auth.uid] == request.time;
     }
+    // Şikayet: yalnız `reported = true`, aynı işlemde yeni açık şikayetle.
+    function conversationOnReport(id) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reported'])
+        && request.resource.data.reported == true
+        && !exists(/databases/$(database)/documents/chat_reports/$(id + '_' + request.auth.uid))
+        && getAfter(/databases/$(database)/documents/chat_reports/$(id + '_' + request.auth.uid))
+            .data.status == 'open';
+    }
+    // Sonuçlandırma: katılımcı olmayan ekip erişimi kapatır.
+    function conversationOnReviewed() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reported'])
+        && request.resource.data.reported == false
+        && canWriteStaff() && !(request.auth.uid in resource.data.participantIds);
+    }
     // Yazı ya da sesli mesaj (base64, ≤ 60 sn).
     function validMessageContent(d) {
       return (d.type == 'text'
@@ -762,15 +810,21 @@ service cloud.firestore {
           && d.durationSec is int && d.durationSec >= 1 && d.durationSec <= 60);
     }
     match /conversations/{id} {
-      allow read: if signedIn() && request.auth.uid in resource.data.participantIds;
+      // Moderatör yalnız şikayet edilen sohbeti okur (docs/modules/moderation.md §6).
+      allow read: if signedIn() && (request.auth.uid in resource.data.participantIds
+        || (resource.data.get('reported', false) == true && canWriteStaff()));
       allow create: if chatParty(id) && notBlocked() && chatOpen(id)
         && validConversationCreate(request.resource.data, id);
-      allow update: if chatParty(id) && notBlocked()
-        && (conversationOnSend(id) || conversationOnRead());
+      allow update: if (chatParty(id) && notBlocked()
+          && (conversationOnReport(id) || conversationOnSend(id) || conversationOnRead()))
+        || conversationOnReviewed();
       allow delete: if false;
 
       match /messages/{mid} {
-        allow read: if chatParty(id);
+        allow read: if chatParty(id)
+          || (canWriteStaff()
+              && get(/databases/$(database)/documents/conversations/$(id))
+                  .data.get('reported', false) == true);
         allow create: if chatParty(id) && notBlocked() && chatOpen(id)
           && validMessageContent(request.resource.data)
           && request.resource.data.senderId == request.auth.uid
@@ -779,6 +833,40 @@ service cloud.firestore {
               == request.auth.uid;
         allow update, delete: if false;
       }
+    }
+
+    // Sohbet şikayeti (docs/modules/moderation.md §6).
+    function validChatReport(d, rid) {
+      return d.keys().hasOnly(['claimId', 'itemTitle', 'reason', 'details', 'status', 'createdBy', 'createdAt'])
+        && d.keys().hasAll(['claimId', 'itemTitle', 'reason', 'status', 'createdBy', 'createdAt'])
+        && rid == d.claimId + '_' + request.auth.uid
+        && d.createdBy == request.auth.uid
+        && d.status == 'open'
+        && d.createdAt == request.time
+        && d.reason in ['harassment', 'fraud', 'personal_data', 'other']
+        && (!('details' in d.keys()) || isStr(d.details, 1, 300))
+        && request.auth.uid
+            in get(/databases/$(database)/documents/conversations/$(d.claimId)).data.participantIds
+        && d.itemTitle
+            == get(/databases/$(database)/documents/conversations/$(d.claimId)).data.itemTitle
+        && getAfter(/databases/$(database)/documents/conversations/$(d.claimId)).data.reported == true;
+    }
+    match /chat_reports/{rid} {
+      // Kimlik: {itemId}_{claimantId}_{uid}.
+      allow get: if signedIn()
+        && (isModerator() || rid.split('_')[2] == request.auth.uid);
+      allow list: if isModerator();
+      allow create: if signedIn() && notBlocked() && validChatReport(request.resource.data, rid);
+      allow update: if canWriteStaff() && resource.data.status == 'open'
+        && request.resource.data.status == 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reviewedBy', 'updatedAt'])
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && !(request.auth.uid
+            in get(/databases/$(database)/documents/conversations/$(resource.data.claimId))
+                .data.participantIds);
+      allow delete: if false;
     }
 
     // Okunan bildirim kimlikleri (messaging-notifications §7); yalnız sahibi.

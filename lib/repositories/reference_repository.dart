@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/connection_guard.dart';
 import '../core/reference_seed.dart';
 import '../models/reference_models.dart';
 import 'audit_entry.dart';
@@ -37,27 +38,28 @@ class FirestoreReferenceRepository implements ReferenceRepository {
       .map((s) => [for (final d in s.docs) from(d.id, d.data())]);
 
   /// Tanım ve günlük kaydı tek toplu işlemde yazılır.
-  Future<void> _save(String col, String id, Map<String, dynamic> data) {
-    final doc = id.isEmpty
-        ? _db.collection(col).doc()
-        : _db.collection(col).doc(id);
-    final kind = col == 'drop_off_points' ? 'drop_off_point' : 'reference';
-    final (log, entry) = auditEntry(
-      _db,
-      _actor,
-      action: '$kind.${id.isEmpty ? 'create' : 'update'}',
-      collection: col,
-      targetId: doc.id,
-      after: {
-        'title': data['name'] as String,
-        'isActive': data['isActive'] as bool,
-      },
-    );
-    return (_db.batch()
-          ..set(doc, data)
-          ..set(log, entry))
-        .commit();
-  }
+  Future<void> _save(String col, String id, Map<String, dynamic> data) =>
+      whenOnline(_db, () {
+        final doc = id.isEmpty
+            ? _db.collection(col).doc()
+            : _db.collection(col).doc(id);
+        final kind = col == 'drop_off_points' ? 'drop_off_point' : 'reference';
+        final (log, entry) = auditEntry(
+          _db,
+          _actor,
+          action: '$kind.${id.isEmpty ? 'create' : 'update'}',
+          collection: col,
+          targetId: doc.id,
+          after: {
+            'title': data['name'] as String,
+            'isActive': data['isActive'] as bool,
+          },
+        );
+        return (_db.batch()
+              ..set(doc, data)
+              ..set(log, entry))
+            .commit();
+      });
 
   @override
   Stream<List<ItemCategory>> watchCategories() =>
@@ -85,7 +87,7 @@ class FirestoreReferenceRepository implements ReferenceRepository {
       _save('drop_off_points', p.id, p.toMap());
 
   @override
-  Future<int> seedDefaults() async {
+  Future<int> seedDefaults() => whenOnline(_db, () async {
     // Teslim noktası kuralı ilçenin var olmasını ister; ilçeler önce yazılır.
     final base = await _seed({
       'categories': {
@@ -110,7 +112,7 @@ class FirestoreReferenceRepository implements ReferenceRepository {
       },
     });
     return base + points + neighborhoods;
-  }
+  });
 
   /// Olmayan kayıtları yazar; her parça günlüğüyle birlikte tek toplu işlemdir.
   /// (Toplu işlem sınırı 500 yazmadır.)

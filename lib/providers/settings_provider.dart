@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/data_errors.dart';
 import '../models/app_settings.dart';
 import '../models/app_user.dart';
 import '../repositories/settings_repository.dart';
@@ -67,8 +68,10 @@ class SettingsProvider extends ChangeNotifier {
     try {
       await _repo.save(actor, value, next);
       return null;
-    } catch (_) {
-      return 'Ayarlar kaydedilemedi. Tekrar deneyin.';
+    } catch (e) {
+      return isOffline(e)
+          ? offlineText
+          : 'Ayarlar kaydedilemedi. Tekrar deneyin.';
     } finally {
       busy = false;
       notifyListeners();
