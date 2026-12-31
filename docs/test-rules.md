@@ -77,3 +77,8 @@ Bu testte **denenmeyenler:** mikrofonla kayıt ve ses çalma, kamera/galeri seç
 - `test/privacy_test.dart` (KV-T1…T3); tüm paket 683 test geçti, analiz temiz.
 - Kural testi **162/162** (ilan konumunun yayından kalkınca silinmesi, canlı konum okuma/silme; teslim kapanışı testleri artık gerçek uygulamanın yazdığı silmeleri de içerir).
 - Simülatörde ve cihazda denenmedi.
+
+## 11. Aşama 16–20 (2026-12-31)
+- AD-T1…T3, TK-1…TK-3, KA-T1…T4, PY-T1…T2, HR-T1; tüm paket 698 test geçti, analiz temiz.
+- Kural testi **189/189**.
+- Simülatörde ve cihazda denenmedi.

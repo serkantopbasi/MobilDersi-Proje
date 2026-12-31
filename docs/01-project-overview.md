@@ -34,6 +34,7 @@ Ayrıntılı test kaydı: `test-rules.md`. "Simülatörde denendi" = yerel Fireb
 - [x] Veri: 9 kategori, 13 ilçe, 719 mahalle, 4 pasif teslim noktası varsayılan veride
 - [x] Canlıya varsayılan veri yüklendi (2026-12-28)
 - [x] İlk yönetici hesabı atandı (2026-12-28)
+- [x] Aşama 16–20: hesap silme, teslim kodu, kayıtlı arama, ilan paylaşma, harita; kural yayınlandı, cihazda denenmedi (2026-12-31)
 - [x] Aşama 14: KVKK aydınlatma metni ve konum saklama süresi; kural yayınlandı, cihazda denenmedi (2026-12-30)
 - [x] Aşama 13: sohbet şikayeti ve moderatör incelemesi (kural yayınlandı; cihazda denenmedi)
 - [x] Aşama 12: çevrimdışıyken yazma engellenip açık mesaj gösteriliyor; kod + test, cihazda denenmedi (2026-12-28)

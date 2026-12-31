@@ -67,3 +67,11 @@ Girdi: `items` (durum, tür, sahip), `reference-data` (`drop_off_points`, ilçe/
 - **A-1 (kapandı, 2026-12-19):** `matches`/`claims`/`handovers` ek alanları `04` §3.9–3.11 ve §5'e işlendi.
 - **A-2:** Eşleşme `confirmed` olunca kayıp ilan da kapansın mı? (Öneri: ilk sürümde hayır.)
 - **A-3:** Moderatörün kendi talebini onaylaması engellensin mi? (Öneri: ilk sürümde hayır, `items` ile tutarlı.)
+
+## Teslim kodu (US-28, 2026-12-31)
+- **Yalnız doğrudan buluşmada.** Teslim noktasında iki taraf aynı anda bulunmadığı için kod yoktur.
+- Eşyanın sahibi (talep eden) teslim ekranında 6 haneli kodu görür; buluşmada bulana söyler.
+- Bulan "teslim ettim" derken kodu girer; yanlışsa onay yazılmaz.
+- Veri: `handovers/{id}/codes/receipt` = `{code, createdAt}`; yalnız sahibi okur ve bir kez oluşturur.
+- **Sınır:** deneme sayısı sınırlanmaz (kuralda sayaç yok). Sahibi teslim ekranını hiç açmadıysa kod yoktur.
+- Test: TK-T1…T3, kural testi.

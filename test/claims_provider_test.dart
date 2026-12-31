@@ -330,6 +330,37 @@ void main() {
       expect(r.p.error, 'Önce teslim planı kaydedilmeli.');
     });
 
+    test('TK-1 doğrudan teslimde bulan kod girmeden onaylayamaz', () async {
+      final finder = await Rig().start(uid: 'u1');
+      final h = testHandover(
+          status: HandoverStatus.scheduled, method: HandoverMethod.direct);
+      expect(await finder.p.confirmMine(h), isFalse);
+      expect(finder.p.error, '6 haneli teslim kodunu girin.');
+      expect(finder.h.confirms, isEmpty);
+      expect(await finder.p.confirmMine(h, code: '123456'), isTrue);
+      expect(finder.h.codes.single, '123456');
+    });
+
+    test('TK-2 yanlış kod açık mesaj verir', () async {
+      final finder = await Rig().start(uid: 'u1');
+      finder.h.writeError = FirebaseException(
+          plugin: 'cloud_firestore', code: 'permission-denied');
+      final h = testHandover(
+          status: HandoverStatus.scheduled, method: HandoverMethod.direct);
+      expect(await finder.p.confirmMine(h, code: '000000'), isFalse);
+      expect(finder.p.error,
+          'Teslim kodu hatalı. Kodu eşyanın sahibinden isteyin.');
+    });
+
+    test('TK-3 kodu yalnız eşyanın sahibi alır', () async {
+      final h = testHandover(
+          status: HandoverStatus.scheduled, method: HandoverMethod.direct);
+      final owner = await Rig().start(uid: 'u2');
+      expect(await owner.p.receiptCode(h), '123456');
+      final finder = await Rig().start(uid: 'u1');
+      expect(await finder.p.receiptCode(h), isNull);
+    });
+
     test('CP-27 doğrudan buluşma onayı yalnız staff ve planlı doğrudan teslimde', () async {
       final user = await Rig().start();
       final h = testHandover(status: HandoverStatus.scheduled, method: HandoverMethod.direct);

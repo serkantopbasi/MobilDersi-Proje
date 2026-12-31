@@ -670,13 +670,68 @@ def privacy_rules():
     allow("moderatör kapanışta siler", "mod", delete(doc))
 
 
+def account_rules():
+    user("leaver")
+    user("banned", isBlocked=True)
+    seed("favorites/leaver_x", {"userId": "leaver", "itemId": "x"})
+    seed("notification_state/leaver", {"readIds": []})
+    item("ac1", owner="leaver", status="closed")
+    seed("item_photos/ac1_0", {"itemId": "ac1", "createdBy": "leaver"})
+    item("ac2", owner="leaver")
+    seed("item_photos/ac2_0", {"itemId": "ac2", "createdBy": "leaver"})
+    deny("yayındaki ilanın fotoğrafı silinemez", "leaver", delete("item_photos/ac2_0"))
+    allow("kapalı ilanın fotoğrafını sahibi siler", "leaver", delete("item_photos/ac1_0"))
+    deny("başkasının profili silinemez", "other", delete("users/leaver"))
+    deny("moderatör kendi profilini silemez", "mod", delete("users/mod"))
+    deny("engelli kullanıcı profilini silemez", "banned", delete("users/banned"))
+    deny("başkasının bildirim durumu silinemez", "other", delete("notification_state/leaver"))
+    allow("favorisini siler", "leaver", delete("favorites/leaver_x"))
+    allow("bildirim durumunu siler", "leaver", delete("notification_state/leaver"))
+    allow("kendi profilini siler", "leaver", delete("users/leaver"))
+
+
+def code_rules():
+    h = "handovers/kd_owner1"
+    seed(h, {"itemId": "kd", "participants": ["finder", "owner1"], "finderId": "finder",
+             "ownerId": "owner1", "status": "scheduled", "method": "direct",
+             "finderConfirmed": False, "ownerConfirmed": False})
+    doc = f"{h}/codes/receipt"
+    body = {"code": "482913", "createdAt": NOW}
+    ok = {"finderConfirmed": True, "updatedAt": NOW}
+    deny("kod yokken bulan onaylayamaz", "finder", update(h, {**ok, "receiptCode": "482913"}))
+    deny("bulan kod oluşturamaz", "finder", create(doc, body))
+    deny("biçimsiz kod reddedilir", "owner1", create(doc, {**body, "code": "12"}))
+    allow("sahibi kod oluşturur", "owner1", create(doc, body))
+    read("sahibi kodu okur", True, "owner1", doc)
+    read("bulan kodu okuyamaz", False, "finder", doc)
+    read("moderatör kodu okuyamaz", False, "mod", doc)
+    deny("kod değiştirilemez", "owner1", update(doc, {"code": "111111"}))
+    deny("kodsuz onay reddedilir", "finder", update(h, ok))
+    deny("yanlış kod reddedilir", "finder", update(h, {**ok, "receiptCode": "000000"}))
+    allow("doğru kodla onaylanır", "finder", update(h, {**ok, "receiptCode": "482913"}))
+
+
+def search_rules():
+    doc = "saved_searches/finder"
+    ok = {"entries": [{"type": "found"}], "updatedAt": NOW}
+    allow("sahibi arama kaydeder", "finder", write("set", doc, ok))
+    read("sahibi okur", True, "finder", doc)
+    read("başkası okuyamaz", False, "other", doc)
+    deny("başkası yazamaz", "other", write("set", doc, ok))
+    deny("5'ten fazla arama yazılamaz", "finder",
+         write("set", doc, {**ok, "entries": [{"type": "found"}] * 6}))
+    deny("fazla alan reddedilir", "finder", write("set", doc, {**ok, "x": 1}))
+    allow("sahibi siler", "finder", delete(doc))
+
+
 def main():
     setup()
     for scenario in (users_rules, audit_rules, item_rules, claim_flow, chat_rules,
                      chat_report_rules,
                      contact_rules, handover_flow, cancel_flow, report_rules, config_rules,
                      other_rules, favorite_rules, seed_point_rules,
-                     remove_rules, privacy_rules):
+                     remove_rules, privacy_rules, account_rules,
+                     code_rules, search_rules):
         scenario()
     failed = [n for n, ok in RESULTS if not ok]
     print(f"Kural testi: {len(RESULTS) - len(failed)}/{len(RESULTS)} geçti")

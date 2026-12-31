@@ -78,3 +78,12 @@ Yazma: yalnız kendisi, katılımcı, açık teslim, profil izni açık ve numar
 | Karşı tarafın canlı konumunu okuma | katılımcı; yalnız teslim `scheduled` ve süre dolmamışken |
 | Canlı konum belgesini silme | sahibi her zaman · karşı taraf süre dolunca · moderatör/yönetici (okuyamaz) |
 | İlan konumunu silme | ilanı yayından kaldıran işlemle birlikte (sahip kapatır, moderatör kapatır/kaldırır) |
+
+### Aşama 16–20 izinleri
+| İşlem | Kim |
+|---|---|
+| Kendi profilini silme | `user`/`viewer`, engelsiz |
+| Yayında olmayan ilanının fotoğrafını silme | ilan sahibi |
+| Bildirim durumunu silme, kayıtlı arama okuma/yazma/silme | yalnız sahibi |
+| Teslim kodu okuma ve bir kez oluşturma | yalnız eşyanın sahibi (talep eden) |
+| Doğrudan teslimde bulanın onayı | yalnız doğru kodla |

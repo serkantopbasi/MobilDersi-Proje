@@ -14,6 +14,7 @@ import '../claims/claims_screen.dart';
 import '../../providers/items_provider.dart';
 import '../../providers/reference_provider.dart';
 import '../../providers/reports_provider.dart';
+import '../../services/share_service.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/fade_slide_in.dart';
@@ -205,6 +206,20 @@ class ItemDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text('${item.type.label} ilanı'),
         actions: [
+          if (item.status == ItemStatus.active)
+            Builder(
+              builder: (button) => IconButton(
+                tooltip: 'Paylaş',
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () {
+                  final box = button.findRenderObject() as RenderBox?;
+                  (button.read<TextSharer?>() ?? systemShare)(
+                    itemShareText(item),
+                    box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+                  );
+                },
+              ),
+            ),
           // Yalnız yayındaki başka birinin ilanı eklenir; eklenen çıkarılabilir.
           if (favorites != null &&
               profile != null &&

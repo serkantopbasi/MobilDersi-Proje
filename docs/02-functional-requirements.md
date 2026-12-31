@@ -31,6 +31,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-04 | Profilimi (ad, ilçe, telefon göster/gizle) görür ve düzenlerim | M |
 | US-05 | Misafir olarak girişsiz ilanlara göz atarım *(uygulandı 2026-12-20, `prompts/guest-access.md`; kurallar yayınlandı)* | S |
 | US-06 | Kişisel verilerimin nasıl işlendiğini ve ne kadar saklandığını uygulamada okurum (KVKK aydınlatma metni) | M |
+| US-07 | Hesabımı ve kişisel verilerimi uygulamadan silerim (`modules/account.md`) | M |
 
 ### İlan
 | No | Hikâye | Ö |
@@ -41,6 +42,8 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-13 | İlanlar listesini kayıp/bulunan sekmelerine göre görürüm | M |
 | US-14 | İlanları kategori, ilçe, tarih aralığı ve anahtar kelimeyle ararım/filtrelerim | M |
 | US-15 | İlan detayını görürüm; iletişim bilgisi yalnızca onaylı süreçte açılır | M |
+| US-18 | Konumlu ilanları haritada görürüm (`modules/location.md`) | S |
+| US-17 | Yayındaki bir ilanı başka uygulamalardan paylaşırım (`modules/items.md`) | S |
 | US-16 | İlanı favorilere eklerim | S |
 | US-17 | Uygunsuz/sahte ilanı şikayet ederim | M |
 
@@ -52,6 +55,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 | US-22 | Bulan kişi olarak gelen talepleri görür, kanıtı inceler, kabul/ret öneririm | M |
 | US-23 | Teslim yöntemini seçerim: **teslim noktasına bırakma** veya doğrudan buluşma | M |
 | US-24 | Teslim iki taraf onayıyla tamamlanır; tamamlanan teslim arşivlenir | M |
+| US-28 | Doğrudan teslimde bulan kişi, eşyanın sahibindeki **teslim kodunu** girmeden "teslim ettim" diyemez | S |
 | US-25 | Talep sürecinde karşı tarafla **metin mesajı** ile yazışırım (gün ayırıcı, gönderildi/okundu, başarısızsa yeniden dene) | M |
 | US-26 | Aynı konuşmada **sesli mesaj** (en çok 60 sn) kaydeder, gönderir ve dinlerim | M |
 | US-27 | Konuşma listesinde son mesajı ve okunmamış sayısını görürüm | M |
@@ -59,6 +63,7 @@ Kural: **Yetki yalnızca üst rolden atanır**; kullanıcı kendi rolünü yazam
 ### Bildirim
 | No | Hikâye | Ö |
 |---|---|---|
+| US-33 | Aradığım tür/kategori/ilçede yeni ilan yayınlanınca uygulama içinde haber alırım (`modules/saved-search.md`) | S |
 | US-30 | Uygulama içi bildirim listemi görür, okundu işaretlerim | M |
 | US-31 | Cihaza push bildirimi alırım | S (ücretsiz plan kısıtı, bkz. §7) |
 | US-32 | Sohbette kötüye kullanımı şikayet ederim | S |
@@ -197,6 +202,7 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 | 7 | `moderation.md` — MD-1 şikayet ✔, MD-2 görünüm ✔, MD-3 gerekçeyle kaldırma ✔ (kural yayınlandı), MD-4 sohbet şikayeti ✔ (kural yayınlandı) | US-40…43 |
 | 8 | `admin.md` — A-1 kullanıcılar ✔, A-2 işlem günlüğü ✔, A-3 ayarlar ✔, A-4 roller ✔ (kod + test; kurallar yayınlandı), A-5 moderatör işlem günlüğü ✔ (kod + test; kural yayınlandı, canlıda denenmedi) | US-50…55 |
 | 11 | `privacy.md` — KVKK aydınlatma metni ve konum saklama süresi ✔ (kod + test; kural yayınlandı) | US-06 |
+| 12 | Aşama 16–20 (2026-12-31): hesap silme (`account.md`), teslim kodu (`claims-handover.md`), kayıtlı arama (`saved-search.md`), ilan paylaşma (`items.md`), harita (`location.md`) ✔ kod + test; kural yayınlandı, cihazda denenmedi | US-07, US-17, US-18, US-28, US-33 |
 | — | Aşama 8 (2026-12-25): favoriler (US-16), moderatörün günlük okuması (§4), yayındaki ilanlarda sunucu sayfalaması (§6) ✔ kod + test; kural ve indeksler `mobilders-app`'e yayınlandı | US-16, US-54 |
 | 9 | `profile-settings.md` — P-1 profil düzenleme ✔ (kod + test; kural yayınlandı), P-2 teslimde telefon paylaşımı ✔ (kod + test; kural yayınlandı) | US-04, ayarlar |
 | 10 | `reports-statistics.md` — R-1 istatistik ekranı ✔ (simülatörde açıldı; canlı veriyle denenmedi). `audit_logs` ekranı `admin` A-2'de yapıldı | US-53 |

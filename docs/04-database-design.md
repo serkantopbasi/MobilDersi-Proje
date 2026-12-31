@@ -328,3 +328,9 @@ Anahtar kelime araması: `keywords` üzerinde `array-contains` (tek kelime) + is
 | D-4 | Storage mı, Firestore base64 mı? | **Fotoğraf için Firestore base64 uygulandı (2026-12-21)**; Storage teyitsiz/faturalandırma kapalı. Ses de Firestore base64 (`messages.inlineAudio`) |
 | D-2 | `users.phone` tutulsun mu (KVKK)? | İsteğe bağlı + varsayılan gizli |
 | D-3 | `messages` alt koleksiyon mu, üst düzey mi? | Alt koleksiyon (konuşma bazlı kural kolaylığı) |
+
+### `saved_searches/{uid}` (`modules/saved-search.md`)
+`entries` (en çok 5: `type`, `categoryId?`, `categoryName?`, `districtId?`, `districtName?`, `createdAt`), `updatedAt`.
+
+### `handovers/{id}/codes/receipt` (`modules/claims-handover.md` "Teslim kodu")
+`code` (6 hane), `createdAt`. Teslim belgesine bulanın girdiği `receiptCode` yazılır.

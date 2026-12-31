@@ -15,7 +15,9 @@ import '../claims/claims_screen.dart';
 import '../items/my_items_screen.dart';
 import '../messages/conversations_screen.dart';
 import '../legal/privacy_screen.dart';
+import 'delete_account_screen.dart';
 import 'profile_edit_screen.dart';
+import 'saved_searches_screen.dart';
 
 /// Geçici profil sayfası (profile-settings modülü gelene kadar):
 /// avatar, ad, e-posta, rol ve çıkış.
@@ -173,6 +175,21 @@ class ProfileStubScreen extends StatelessWidget {
                               const Divider(height: 1),
                               ListTile(
                                 leading: const IconBadge(
+                                  Icons.saved_search,
+                                  tone: ActionTone.primary,
+                                  size: 40,
+                                ),
+                                title: const Text('Kayıtlı aramalar'),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const SavedSearchesScreen(),
+                                  ),
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const IconBadge(
                                   Icons.assignment_outlined,
                                   tone: ActionTone.neutral,
                                   size: 40,
@@ -248,6 +265,20 @@ class ProfileStubScreen extends StatelessWidget {
                       icon: const Icon(Icons.privacy_tip_outlined),
                       label: const Text(privacyTitle),
                     ),
+                    // Yetkili hesap önce rolünü bıraktırır (docs/modules/account.md).
+                    if (profile.role == UserRole.user)
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                DeleteAccountScreen(uid: profile.uid),
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.error,
+                        ),
+                        child: const Text('Hesabımı sil'),
+                      ),
                     const SizedBox(height: AppSpacing.sectionGap),
                     OutlinedButton.icon(
                       onPressed: auth.signOut,

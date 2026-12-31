@@ -120,6 +120,20 @@ class _HandoverScreenState extends State<HandoverScreen>
     }
   }
 
+  /// Doğrudan buluşmada bulan, sahibindeki kodu girer (US-28).
+  Future<void> _confirmAsFinder(Handover h) async {
+    final claims = context.read<ClaimsProvider>();
+    if (h.method != HandoverMethod.direct) {
+      await claims.confirmMine(h);
+      return;
+    }
+    final code = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CodeDialog(),
+    );
+    if (code != null) await claims.confirmMine(h, code: code);
+  }
+
   @override
   Widget build(BuildContext context) {
     final claims = context.watch<ClaimsProvider>();
@@ -309,9 +323,12 @@ class _HandoverScreenState extends State<HandoverScreen>
                         uid == h.finderId &&
                         h.status == HandoverStatus.scheduled &&
                         !h.finderConfirmed,
-                    onChanged: () =>
-                        context.read<ClaimsProvider>().confirmMine(h),
+                    onChanged: () => _confirmAsFinder(h),
                   ),
+                  if (h.method == HandoverMethod.direct &&
+                      h.status == HandoverStatus.scheduled &&
+                      uid == h.ownerId)
+                    _ReceiptCode(key: ValueKey(h.id), handover: h),
                   _ConfirmTile(
                     label: 'Sahibi: eşyayı teslim aldım',
                     value: h.ownerConfirmed,
@@ -531,5 +548,79 @@ class _StepStrip extends StatelessWidget {
         : done
         ? s.primary
         : s.outlineVariant,
+  );
+}
+
+/// Eşyanın sahibine teslim kodunu gösterir.
+class _ReceiptCode extends StatefulWidget {
+  const _ReceiptCode({super.key, required this.handover});
+
+  final Handover handover;
+
+  @override
+  State<_ReceiptCode> createState() => _ReceiptCodeState();
+}
+
+class _ReceiptCodeState extends State<_ReceiptCode> {
+  String? _code;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final code = await context.read<ClaimsProvider>().receiptCode(
+        widget.handover,
+      );
+      if (mounted) setState(() => _code = code);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: const Icon(Icons.pin_outlined),
+    title: Text('Teslim kodu: ${_code ?? '…'}'),
+    subtitle: const Text('Eşyayı alırken bulan kişiye söyleyin.'),
+  );
+}
+
+class _CodeDialog extends StatefulWidget {
+  const _CodeDialog();
+
+  @override
+  State<_CodeDialog> createState() => _CodeDialogState();
+}
+
+class _CodeDialogState extends State<_CodeDialog> {
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Teslim kodu'),
+    content: TextField(
+      controller: _code,
+      autofocus: true,
+      maxLength: 6,
+      keyboardType: TextInputType.number,
+      decoration: const InputDecoration(
+        labelText: 'Sahibinin söylediği 6 haneli kod',
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Vazgeç'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_code.text.trim()),
+        child: const Text('Onayla'),
+      ),
+    ],
   );
 }

@@ -18,7 +18,9 @@ import 'providers/photo_provider.dart';
 import 'providers/reference_provider.dart';
 import 'providers/reports_provider.dart';
 import 'providers/role_permissions_provider.dart';
+import 'providers/saved_search_provider.dart';
 import 'providers/settings_provider.dart';
+import 'repositories/account_repository.dart';
 import 'repositories/admin_user_repository.dart';
 import 'repositories/audit_entry.dart';
 import 'providers/favorites_provider.dart';
@@ -38,6 +40,7 @@ import 'repositories/profile_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/report_repository.dart';
 import 'repositories/role_permissions_repository.dart';
+import 'repositories/saved_search_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/stats_repository.dart';
 import 'screens/auth/blocked_screen.dart';
@@ -115,8 +118,12 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
+          create: (_) => SavedSearchProvider(FirestoreSavedSearchRepository()),
+        ),
+        ChangeNotifierProvider(
           create: (_) => FavoritesProvider(FirestoreFavoriteRepository()),
         ),
+        Provider<AccountRepository>(create: (_) => FirebaseAccountRepository()),
         Provider<AdminUserRepository>(
           create: (_) => FirestoreAdminUserRepository(),
         ),

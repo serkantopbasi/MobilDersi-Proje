@@ -24,3 +24,9 @@ Uygulama canlı `mobilders-app` projesine bağlanır; denemede yazılanlar gerç
 - [ ] Moderatör: yayındaki ilanı gerekçeyle kaldır → sahibi gerekçeyi görür
 - [ ] Sohbeti şikayet et → moderatör mesajı okur ve sesi dinler → "Sonuçlandır" → sohbet moderatöre kapanır
 - [ ] Kayıt ve Profil ekranından KVKK metni açılır; konumlu ilan kapatılınca konum kaybolur
+
+- [ ] Deneme hesabıyla "Hesabımı sil" → yayındaki ilanı kapanır, aynı e-postayla giriş olmaz
+- [ ] Doğrudan buluşmada sahibi kodu görür; bulan yanlış kodla onaylayamaz, doğruyla onaylar
+- [ ] Kayıtlı arama kaydet → başka hesap uyan ilan versin, onaylansın → bildirim gelir
+- [ ] İlanda Paylaş → sistem paylaşım sayfası açılır
+- [ ] İlanlar → Harita: karolar ve konumlu ilanlar görünür, işaret detayı açar

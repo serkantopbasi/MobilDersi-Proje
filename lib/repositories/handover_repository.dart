@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/connection_guard.dart';
@@ -18,7 +20,10 @@ abstract class HandoverRepository {
     String? dropOffPointName,
     required DateTime scheduledAt,
   });
-  Future<void> confirmMine(String id, {required bool isFinder});
+  Future<void> confirmMine(String id, {required bool isFinder, String? code});
+
+  /// Teslim kodu (US-28); yoksa üretilir. Yalnız eşyanın sahibi çağırabilir.
+  Future<String> receiptCode(String id);
   Future<void> approveDirect(String id);
 
   /// Tek batch: teslim `completed` + ilan `returned`.
@@ -85,13 +90,31 @@ class FirestoreHandoverRepository implements HandoverRepository {
   });
 
   @override
-  Future<void> confirmMine(String id, {required bool isFinder}) => whenOnline(
+  Future<void> confirmMine(
+    String id, {
+    required bool isFinder,
+    String? code,
+  }) => whenOnline(
     _db,
     () => _col.doc(id).update({
       isFinder ? 'finderConfirmed' : 'ownerConfirmed': true,
+      'receiptCode': ?code,
       'updatedAt': FieldValue.serverTimestamp(),
     }),
   );
+
+  @override
+  Future<String> receiptCode(String id) async {
+    final doc = _col.doc(id).collection('codes').doc('receipt');
+    final old = (await doc.get()).data()?['code'];
+    if (old is String) return old;
+    final code = Random.secure().nextInt(1000000).toString().padLeft(6, '0');
+    await whenOnline(
+      _db,
+      () => doc.set({'code': code, 'createdAt': FieldValue.serverTimestamp()}),
+    );
+    return code;
+  }
 
   @override
   Future<void> approveDirect(String id) => whenOnline(_db, () async {

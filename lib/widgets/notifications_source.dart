@@ -6,6 +6,7 @@ import '../providers/claims_provider.dart';
 import '../providers/items_provider.dart';
 import '../providers/messages_provider.dart';
 import '../providers/notifications_provider.dart';
+import '../providers/saved_search_provider.dart';
 
 /// Açık sağlayıcılardan güncel bildirim listesini toplar ve değişimleri izler.
 List<AppNotification> watchNotifications(BuildContext context) {
@@ -22,6 +23,8 @@ List<AppNotification> watchNotifications(BuildContext context) {
     matches: claims.visibleMyMatches,
     handovers: claims.myHandovers,
     conversations: messages.conversations,
+    searches: context.watch<SavedSearchProvider?>()?.entries ?? const [],
+    activeItems: items.activeItems,
   );
 }
 

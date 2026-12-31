@@ -60,3 +60,10 @@ Yuvarlama, mesafe (Haversine), biçimlendirme, sınır denetimi; konum sağlayı
 - **A-2 (kapandı, 2026-12-30):** aydınlatma metni ve saklama süresi `modules/privacy.md`.
 ## Düzeltme (2026-12-25)
 Emülatör kural testi `validGeo` hatasını buldu: `g.latitude` / `g.longitude` alan olarak okunuyordu; `latlng` için `latitude()` / `longitude()` gerekir. Canlı kural konumlu ilan yazmayı ve canlı konum paylaşımını reddediyordu. `firestore.rules` düzeltildi, emülatörde doğrulandı (`../test-rules.md`). **Canlıya yayınlandı (2026-12-25); canlıda denenmedi.**
+
+## Harita görünümü (US-18, 2026-12-31)
+- Kullanıcı kararıyla **K-10 değişti:** İlanlar ekranında **Harita** düğmesi.
+- `flutter_map` + OpenStreetMap karoları (API anahtarı yok); köşede "© OpenStreetMap katkıcıları". Merkez Malatya.
+- Listedeki süzgeçlere uyan, **konumlu** ilanlar işaretlenir (kayıp/bulunan ayrı renk); işarete dokununca detay. Konumsuz sayısı belirtilir.
+- **Sınır:** yalnız yüklü ilanlar; karolar için internet gerekir. OSM kamu karo sunucusu yoğun kullanım için uygun değildir.
+- Test: HR-T1 (karolar kapalı); gerçek karolarla denenmedi.

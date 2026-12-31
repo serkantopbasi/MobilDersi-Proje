@@ -39,7 +39,8 @@ const privacySections = <(String, String)>[
   (
     'Nerede saklanır',
     'Veriler Google Firebase hizmetinde tutulur; sunucular Türkiye dışında '
-        'bulunabilir.',
+        'bulunabilir. Harita açılınca görüntüler OpenStreetMap sunucularından '
+        'istenir; bu sırada IP adresiniz onlara ulaşır.',
   ),
   (
     'Ne kadar saklanır',
@@ -48,9 +49,8 @@ const privacySections = <(String, String)>[
         'açıldığında ya da teslim kapanınca silinir.\n'
         '• İlan konumu: ilan kapatılınca, eşya iade edilince veya ilan '
         'kaldırılınca silinir.\n'
-        '• Diğer veriler: hesabınız ve kayıtlarınız silinene kadar saklanır. '
-        'Uygulamada hesap silme düğmesi yoktur; silme isteğinizi yöneticiye '
-        'iletin.',
+        '• Diğer veriler: hesabınızı Profil ekranından silene kadar saklanır. '
+        'Geçmiş talep, teslim ve mesaj kayıtları karşı tarafta kalır.',
   ),
   (
     'Haklarınız (KVKK m.11)',

@@ -99,3 +99,4 @@ Durum rozeti yalnız renk değil metin taşır; kartlar `Semantics` etiketli; %2
 
 ## Ek (Aşama 8): favoriler ve sunucu sayfalaması
 Şartname: `docs/modules/items.md` "Favoriler" ve "Sayfalama". Dosyalar: `favorite_repository.dart`, `favorites_provider.dart`, `favorites_screen.dart`, `item_resolver.dart`; `ItemRepository.watchActive(type, limit)`, `countActive`, `fetchActive`, `watchItem`.
+| 2026-12-31 | **İlan paylaşma (US-17)** kodlandı (`share_plus`); PY-T1…T2; cihazda denenmedi. |

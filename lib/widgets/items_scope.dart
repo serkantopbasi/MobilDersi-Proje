@@ -8,6 +8,7 @@ import '../providers/favorites_provider.dart';
 import '../providers/items_provider.dart';
 import '../providers/reports_provider.dart';
 import '../providers/role_permissions_provider.dart';
+import '../providers/saved_search_provider.dart';
 import '../providers/settings_provider.dart';
 
 /// Giriş yapmış kullanıcı için ilan akışlarını açar; kullanıcı/yetki değişirse
@@ -28,6 +29,7 @@ class _ItemsScopeState extends State<ItemsScope> {
   FavoritesProvider? _favorites;
   SettingsProvider? _settings;
   RolePermissionsProvider? _roles;
+  SavedSearchProvider? _searches;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _ItemsScopeState extends State<ItemsScope> {
     _favorites = context.read<FavoritesProvider?>();
     _settings = context.read<SettingsProvider?>();
     _roles = context.read<RolePermissionsProvider?>();
+    _searches = context.read<SavedSearchProvider?>();
   }
 
   @override
@@ -51,6 +54,7 @@ class _ItemsScopeState extends State<ItemsScope> {
       _favorites?.stop();
       _settings?.stop();
       _roles?.stop();
+      _searches?.stop();
       // Misafir: yalnız yayındaki ilanlar. Giriş yapılıyorsa profil gelene dek bekle.
       if (auth.isGuest) _items.startGuest();
       return;
@@ -67,6 +71,9 @@ class _ItemsScopeState extends State<ItemsScope> {
         : _favorites?.start(profile.uid);
     _settings?.start();
     _roles?.start();
+    profile.role == UserRole.viewer
+        ? _searches?.stop()
+        : _searches?.start(profile.uid);
   }
 
   @override
@@ -77,6 +84,7 @@ class _ItemsScopeState extends State<ItemsScope> {
     _favorites?.stop();
     _settings?.stop();
     _roles?.stop();
+    _searches?.stop();
     super.dispose();
   }
 

@@ -323,7 +323,19 @@ class ClaimsProvider extends ChangeNotifier {
   }
 
   /// Kullanıcı yalnız **kendi** tarafının onayını verebilir.
-  Future<bool> confirmMine(Handover h) async {
+  /// Eşyanın sahibine gösterilecek teslim kodu; alınamazsa `null`.
+  Future<String?> receiptCode(Handover h) async {
+    if (_uid != h.ownerId) return null;
+    try {
+      return await _handovers.receiptCode(h.id);
+    } catch (e) {
+      error = dataErrorMessage(e);
+      notifyListeners();
+      return null;
+    }
+  }
+
+  Future<bool> confirmMine(Handover h, {String? code}) async {
     if (busy) return false;
     final uid = _uid;
     if (uid == null || !h.isParticipant(uid)) {
@@ -332,8 +344,20 @@ class ClaimsProvider extends ChangeNotifier {
     if (h.status != HandoverStatus.scheduled) {
       return _fail('Önce teslim planı kaydedilmeli.');
     }
+    final isFinder = uid == h.finderId;
+    final needsCode = isFinder && h.method == HandoverMethod.direct;
+    if (needsCode && !RegExp(r'^[0-9]{6}$').hasMatch(code ?? '')) {
+      return _fail('6 haneli teslim kodunu girin.');
+    }
     return _run(
-      () => _handovers.confirmMine(h.id, isFinder: uid == h.finderId),
+      () => _handovers.confirmMine(
+        h.id,
+        isFinder: isFinder,
+        code: needsCode ? code : null,
+      ),
+      onPermissionDenied: needsCode
+          ? 'Teslim kodu hatalı. Kodu eşyanın sahibinden isteyin.'
+          : null,
     );
   }
 

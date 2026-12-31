@@ -117,3 +117,5 @@ Rozetler ikon+metin; puan çubuğu metinli; dokunma hedefi ≥ 48 dp; %200 yazı
 | 2026-12-19 | Test: **360 test geçti** (önceki 242 + 118 yeni), `flutter analyze` temiz. **Kurallar emülatörle test EDİLMEDİ, yayınlanmadı; cihazda ve gerçek Firestore'da denenmedi.** §9 kural ve cihaz kontrol listeleri işaretsiz. |
 | 2026-12-21 | **Yayınlandı:** `firebase deploy --only firestore --project mobilders-app` başarılı ("released rules", dizinler de). **Dosya bütün olarak yayınlandığından önceden yayınlanmamış `claims-handover` kuralları da canlıya çıktı.** Canlı kural geri okunmadı (kullanılabilir MCP aracı başka projeye bağlıydı); kurallar emülatör/Playground'da denenmedi, gerçek cihazda akış denenmedi. |
 | 2026-12-21 | Talepler, talep formu ve eşleşme önerileri görseli yenilendi (`user-role.md` §5e); davranış değişmedi, teslim planı ekranına dokunulmadı. |
+| 2026-12-31 | **Teslim kodu (US-28)** kodlandı; TK-1…TK-3 ve kural testi geçti; kural yayını bekliyor. |
+| 2026-12-31 | **Kural yayınlandı:** kullanıcı onayıyla ("Yayınla ve kur"), `mobilders-app`; derleme hatasız. Uygulama iPhone 13'e kuruldu; akış henüz denenmedi. |

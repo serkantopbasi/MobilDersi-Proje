@@ -22,7 +22,8 @@ class NotificationsScreen extends StatelessWidget {
   static Widget _target(AppNotification n) => switch (n.kind) {
     NotificationKind.itemActive ||
     NotificationKind.itemRejected ||
-    NotificationKind.itemRemoved => ItemDetailScreen(itemId: n.refId),
+    NotificationKind.itemRemoved ||
+    NotificationKind.savedSearch => ItemDetailScreen(itemId: n.refId),
     NotificationKind.claimReceived => const ClaimsScreen(initialTab: 1),
     NotificationKind.claimApproved ||
     NotificationKind.claimRejected => const ClaimsScreen(),
@@ -66,6 +67,7 @@ class NotificationsScreen extends StatelessWidget {
       ActionTone.neutral,
     ),
     NotificationKind.message => (Icons.chat_bubble_outline, ActionTone.accent),
+    NotificationKind.savedSearch => (Icons.saved_search, ActionTone.primary),
   };
 
   @override

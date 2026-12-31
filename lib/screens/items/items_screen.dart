@@ -13,6 +13,7 @@ import '../../widgets/fade_slide_in.dart';
 import '../../widgets/item_card.dart';
 import '../../widgets/paged_list_view.dart';
 import 'item_detail_screen.dart';
+import 'item_map_screen.dart';
 
 /// İlanlar (S-06): Kayıp/Bulunan sekmeleri, arama ve filtre.
 class ItemsScreen extends StatefulWidget {
@@ -283,8 +284,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
   @override
   Widget build(BuildContext context) {
     final items = context.watch<ItemsProvider>();
-    final browsing =
-        items.query.trim().isEmpty && items.activeFilterCount == 0;
+    final browsing = items.query.trim().isEmpty && items.activeFilterCount == 0;
     int count(ItemType t) => items.loading
         ? 0
         : (browsing ? items.countOf(t) : items.filtered(t).length);
@@ -373,19 +373,33 @@ class _ItemsScreenState extends State<ItemsScreen> {
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: FilterChip(
-                  avatar: context.watch<LocationProvider>().locating
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.near_me_outlined, size: 18),
-                  label: const Text('Yakınlık'),
-                  selected: items.nearby,
-                  onSelected: context.watch<LocationProvider>().locating
-                      ? null
-                      : _toggleNearby,
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    FilterChip(
+                      avatar: context.watch<LocationProvider>().locating
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.near_me_outlined, size: 18),
+                      label: const Text('Yakınlık'),
+                      selected: items.nearby,
+                      onSelected: context.watch<LocationProvider>().locating
+                          ? null
+                          : _toggleNearby,
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.map_outlined, size: 18),
+                      label: const Text('Harita'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ItemMapScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

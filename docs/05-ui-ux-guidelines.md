@@ -114,3 +114,6 @@ Mevcut: `ErrorBanner`, `PasswordStrengthMeter`, `EmptyState`, `ItemCard`, `Statu
 |---|---|---|
 | U-1 | Alt sekme sayısı rol başına 5'i geçmesin; Moderatör/Yönetici "İlan Ver"i Profil'den mi açsın? | Evet, yukarıdaki gibi |
 | U-2 | Uygulama görünen adı | **Karar: "Bulan Var"** |
+
+### Ek ekranlar (2026-12-31)
+S-32 Hesabımı sil · S-33 Kayıtlı aramalar · S-34 Harita.

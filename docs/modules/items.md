@@ -69,3 +69,9 @@ YS-1 sağlayıcı yenileme koşulları · YS-2 detayda düğme görünürlüğü
 
 ## Test özeti
 Model, anahtar kelime, hassas veri, doğrulayıcı, provider, ekran (liste, detay matrisi, form, ilanlarım, kuyruk, rozet) testleri; numaralar prompt §9'da.
+
+## İlan paylaşma (US-17, 2026-12-31)
+- Yayındaki ilanın detayında **Paylaş** düğmesi; misafir de kullanabilir. Sistemin paylaşım sayfası açılır.
+- Metin: tür, başlık, ilçe, kategori, tarih ve "Bulan Var". **Açıklama, konum ve kişi bilgisi eklenmez.**
+- Uygulamaya açan bağlantı (deep link) yoktur.
+- Paket: `share_plus`. Test: PY-T1…T2.

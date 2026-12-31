@@ -1,6 +1,7 @@
 import 'claim_models.dart';
 import 'item.dart';
 import 'message_models.dart';
+import 'saved_search.dart';
 
 // Türetilmiş uygulama içi bildirimler
 // (docs/modules/messaging-notifications.md §7).
@@ -17,6 +18,7 @@ enum NotificationKind {
   handoverCompleted,
   handoverCancelled,
   message,
+  savedSearch,
 }
 
 class AppNotification {
@@ -47,6 +49,8 @@ List<AppNotification> buildNotifications({
   List<ItemMatch> matches = const [],
   List<Handover> handovers = const [],
   List<Conversation> conversations = const [],
+  List<SavedSearch> searches = const [],
+  List<Item> activeItems = const [],
 }) {
   final list = <AppNotification>[];
   void add(
@@ -178,6 +182,18 @@ List<AppNotification> buildNotifications({
         '${c.itemTitle} · ${c.lastMessage}',
         c.id,
         c.lastMessageAt,
+      );
+    }
+  }
+  for (final i in activeItems) {
+    if (i.createdBy != uid && searches.any((s) => s.matches(i))) {
+      add(
+        'search:${i.id}',
+        NotificationKind.savedSearch,
+        'Aramanıza uyan ilan',
+        i.title,
+        i.id,
+        i.updatedAt ?? i.createdAt,
       );
     }
   }

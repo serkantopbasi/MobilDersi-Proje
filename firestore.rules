@@ -59,7 +59,10 @@ service cloud.firestore {
           && validOwnProfile(request.resource.data))
       );
 
-      allow delete: if canWriteAdmin() && request.auth.uid != uid;
+      // Kendi hesabını silme (docs/modules/account.md): yalnız sıradan ve engelsiz kullanıcı.
+      allow delete: if (canWriteAdmin() && request.auth.uid != uid)
+        || (signedIn() && request.auth.uid == uid && notBlocked()
+            && resource.data.role in ['user', 'viewer']);
     }
 
     // İşlem günlüğü: eklenir, değiştirilemez ve silinemez.
@@ -443,7 +446,7 @@ service cloud.firestore {
         && validPhoto(request.resource.data, pid);
       allow delete: if signedIn() && notBlocked()
         && ((photoItem(pid).createdBy == request.auth.uid
-              && photoItem(pid).status in ['pending', 'rejected'])
+              && photoItem(pid).status in ['pending', 'rejected', 'closed', 'returned', 'removed'])
             || isModerator());
     }
 
@@ -618,7 +621,11 @@ service cloud.firestore {
         && (
           (resource.data.finderId == request.auth.uid
             && resource.data.finderConfirmed == false && request.resource.data.finderConfirmed == true
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['finderConfirmed', 'updatedAt']))
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['finderConfirmed', 'receiptCode', 'updatedAt'])
+            // Doğrudan buluşmada sahibindeki teslim kodu gerekir (US-28).
+            && (resource.data.method != 'direct'
+              || request.resource.data.receiptCode == get(/databases/$(database)/documents/handovers/$(resource.id)/codes/receipt).data.code))
           ||
           (resource.data.ownerId == request.auth.uid
             && resource.data.ownerConfirmed == false && request.resource.data.ownerConfirmed == true
@@ -657,6 +664,20 @@ service cloud.firestore {
         && (participantPlans() || participantConfirms() || staffApprovesDirect()
             || staffCompletesHandover() || staffCancelsHandover());
       allow delete: if false;
+
+      // Teslim kodu (claims-handover.md): yalnız eşyanın sahibi okur, bir kez yazar.
+      match /codes/{cid} {
+        function isReceiver() {
+          return signedIn()
+            && get(/databases/$(database)/documents/handovers/$(id)).data.ownerId == request.auth.uid;
+        }
+        allow read: if isReceiver();
+        allow create: if isReceiver() && notBlocked() && cid == 'receipt'
+          && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+          && request.resource.data.code is string
+          && request.resource.data.code.matches('^[0-9]{6}$')
+          && request.resource.data.createdAt == request.time;
+      }
 
       // Teslimde süreli canlı konum (docs/prompts/location.md §6.2).
       // Yalnız teslimin iki tarafı okur; moderatör/yönetici okuyamaz.
@@ -877,7 +898,18 @@ service cloud.firestore {
         && request.resource.data.readIds is list
         && request.resource.data.readIds.size() <= 500
         && request.resource.data.updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Kayıtlı aramalar (docs/modules/saved-search.md): yalnız sahibi.
+    match /saved_searches/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && notBlocked() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['entries', 'updatedAt'])
+        && request.resource.data.entries is list
+        && request.resource.data.entries.size() <= 5
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // Varsayılan: açıkça izin verilmeyen her şey kapalı.

@@ -148,10 +148,20 @@ class FakeHandoverRepository implements HandoverRepository {
   }
 
   @override
-  Future<void> confirmMine(String id, {required bool isFinder}) async {
+  Future<void> confirmMine(
+    String id, {
+    required bool isFinder,
+    String? code,
+  }) async {
     await _w();
     confirms.add((id, isFinder));
+    codes.add(code);
   }
+
+  final codes = <String?>[];
+
+  @override
+  Future<String> receiptCode(String id) async => '123456';
 
   @override
   Future<void> approveDirect(String id) async {

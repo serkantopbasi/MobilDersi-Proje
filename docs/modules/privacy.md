@@ -24,7 +24,7 @@ Sunucuda zamanlanmış iş olmadığından (Cloud Functions yok) süreler **olay
 - Bu değişiklikten **önce** kapanmış ilanların konumu silinmez (istemci kuralı izin vermez).
 - Konum alanını silmek **istemcinin** işidir; kural silmeye izin verir ama zorlamaz (eski sürümler çalışmaya devam etsin).
 - Canlı konum belgesi teslim açık kaldıkça ve ekran yeniden açılmadıkça sunucuda durabilir; süresi dolduysa karşı taraf okuyamaz.
-- Uygulamada hesap silme yoktur.
+- Hesap silme: `modules/account.md` (geçmiş talep, teslim ve mesaj kayıtları kalır).
 - Metin ders projesi taslağıdır; hukukçu incelemesinden geçmemiştir.
 
 ## 4. Test
