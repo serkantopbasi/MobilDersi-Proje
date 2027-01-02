@@ -29,3 +29,9 @@ Sunucuda zamanlanmış iş olmadığından (Cloud Functions yok) süreler **olay
 
 ## 4. Test
 KV-T1 metin bölümleri ve erişim (kayıt, profil) · KV-T2 küçük ekran ×2 taşma yok · KV-T3 ekran açılınca artakalan konum temizliği · KV-T4 kural testi (okuma, silme, konumun ilanla birlikte kalkması).
+
+## 5. Veri, yetki ve ilişkiler
+- **Veri:** yeni koleksiyon yok; `items.location` ve `handovers/{id}/live_locations/{uid}` silinir.
+- **Yetki:** metni herkes (girişsiz) okur. Konum silme yetkileri §2 tablosundaki gibidir ve kurallarda tanımlıdır.
+- **Hata:** konum silme durum değişikliğiyle aynı yazmadadır; yazma başarısızsa işlem de gerçekleşmez.
+- **İlişkiler:** kimlik (kayıt), `profile-settings`, `items`, `location`, `claims-handover`, `account`.

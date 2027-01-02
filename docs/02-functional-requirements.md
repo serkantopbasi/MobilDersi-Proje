@@ -188,7 +188,7 @@ Yeni `active` ilan oluşunca, karşı türdeki ilanlarla kategori **aynı**, il�
 - **Sesli mesaj:** basılı tut–kaydet, sola kaydırarak iptal, süre sayacı, ≤ 60 sn, mikrofon izni reddedilirse açıklayıcı mesaj. Kullanıcıya "Sesli mesajlar şikayet halinde moderatörce incelenebilir" uyarısı gösterilir. Gerçek cihazda denenmelidir (iOS simülatörü sınırlı).
 - Mesajlar düzenlenemez/silinemez (moderasyon izi). "Yazıyor…" göstergesi ilk sürümde yok.
 - **Fotoğraf/ses depolama:** Firebase Storage tercih edilir. Proje faturalandırması kapalı olduğundan Storage açılamazsa yedek yöntem: sıkıştırılmış veriyi Firestore'a metin (base64) olarak yazmak (fotoğraf ≤ ~300 KB, ses ≤ ~400 KB; belge sınırı 1 MB). **Uygulanan: Firestore base64 (fotoğraf ve ses).**
-- Harita görünümü ilk sürümde yok (harita API anahtarı gerekir); ilçe/mahalle seçimi liste ile yapılır.
+- İlanlar haritada görülebilir (US-18; OpenStreetMap, API anahtarı gerekmez). İlçe/mahalle seçimi liste ile yapılır. (Önceki "harita yok" kararı 2026-12-31'de kullanıcı isteğiyle değişti.)
 
 ## 8. Modül planı (PDD sırası)
 | Sıra | Modül dokümanı (`docs/modules/`) | Kapsadığı hikâyeler |

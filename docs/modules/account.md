@@ -25,3 +25,15 @@ Adımlar tek işlem değildir; yarıda kalırsa yeniden denenir. Kural, açık t
 
 ## 5. Test
 AD-T1 engel iletisi · AD-T2 şifre ve onay akışı · AD-T3 düğme yalnız `user` rolünde · kural testi.
+
+## 6. Amaç, veri ve ekran
+- **Amaç:** kullanıcı hesabını ve kişisel verilerini kendisi silebilsin (KVKK).
+- **Veri:** `users`, `items`, `item_photos`, `claims`, `favorites`, `notification_state`, `saved_searches`; `handovers` yalnız engel denetimi için okunur.
+- **Ekran:** `DeleteAccountScreen`. Kod: `repositories/account_repository.dart`.
+
+## 7. Yetki ve hata
+- Kurallar: `users` belgesini yalnız sahibi siler; fotoğraf yalnız yayında olmayan kendi ilanında silinir.
+- Boş ya da yanlış şifre, süren teslim ve bağlantı yokluğu ayrı iletiyle bildirilir.
+
+## 8. İlişkiler
+`items`, `photos`, `claims-handover`, `messaging-notifications`, `saved-search`, `privacy`.

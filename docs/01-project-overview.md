@@ -25,6 +25,11 @@ Kullanıcı kayıt olurken yalnızca `user` rolü alır; `moderator`/`admin` ata
 `lib/models` → `lib/repositories` / `lib/services` (Firebase erişimi) → `lib/providers` (durum) → `lib/screens` (UI).
 Ekranlar Firebase'e doğrudan erişmez; yalnızca provider üzerinden. Ayrıntı: `03-technical-architecture.md`.
 
+## PDD doküman düzeni
+Gereksinim (`02`) → modül şartnamesi (`modules/`) → prompt ve süreç kaydı (`prompts/`) → kod → test.
+Komut günlüğü: `prompts/00-prompt-history.md` · Ortak kurallar: `prompts/00-common-rules.md` · Genel prompt'lar: `prompts/project-setup.md`, `database-implementation.md`, `testing.md`.
+Bazı prompt metinleri 2027-01-02'de sonradan derlendi; dosyalarda belirtilmiştir.
+
 ## Durum (2026-12-28)
 Ayrıntılı test kaydı: `test-rules.md`. "Simülatörde denendi" = yerel Firebase emülatörüne bağlı iOS simülatöründe.
 
